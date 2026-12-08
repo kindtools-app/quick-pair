@@ -22,7 +22,7 @@ internal sealed class TrayIcon : IDisposable
 
     public TrayIcon()
     {
-        _notifyIcon = new Forms.NotifyIcon { Text = "Device Tray" };
+        _notifyIcon = new Forms.NotifyIcon { Text = "Quick Pair" };
         _notifyIcon.MouseUp += OnMouseUp;
         _notifyIcon.BalloonTipClicked += (_, _) => TakeBalloonAction()?.Invoke();
         _notifyIcon.BalloonTipClosed += (_, _) => TakeBalloonAction();

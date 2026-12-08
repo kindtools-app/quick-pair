@@ -232,7 +232,7 @@ public sealed class UpdateCheckerTests
         Version.Parse(version),
         _time);
 
-    private static string Release(string tag, bool prerelease = false, string url = "https://github.com/kindtools-app/device-tray/releases/tag/v1.2.0") =>
+    private static string Release(string tag, bool prerelease = false, string url = "https://github.com/kindtools-app/quick-pair/releases/tag/v1.2.0") =>
         $$"""{"tag_name":"{{tag}}","prerelease":{{(prerelease ? "true" : "false")}},"draft":false,"html_url":"{{url}}"}""";
 
     [Theory]
@@ -261,7 +261,7 @@ public sealed class UpdateCheckerTests
 
         Assert.Equal(UpdateCheckStatus.UpdateAvailable, result.Status);
         Assert.Equal(new Version(1, 2, 0), result.Update!.Version);
-        Assert.Equal("https://github.com/kindtools-app/device-tray/releases/tag/v1.2.0", result.Update.PageUrl);
+        Assert.Equal("https://github.com/kindtools-app/quick-pair/releases/tag/v1.2.0", result.Update.PageUrl);
     }
 
     [Theory]

@@ -17,9 +17,9 @@
   <data name="About_ReportProblem" xml:space="preserve"><value>Informar de un problema</value></data>
   <data name="About_Skip" xml:space="preserve"><value>Omitir esta versión</value></data>
   <data name="About_SupportButton" xml:space="preserve"><value>Apoyar en Ko-fi</value></data>
-  <data name="About_SupportText" xml:space="preserve"><value>Device Tray es gratis. Si te ahorra unos clics cada día, puedes invitarme a un café. Eso ayuda a mantener la aplicación.</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair es gratis. Si te ahorra unos clics cada día, puedes invitarme a un café. Eso ayuda a mantener la aplicación.</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Dispositivos Bluetooth y de audio con un clic. Gratis, sin anuncios ni rastreo.</value></data>
-  <data name="About_Title" xml:space="preserve"><value>Acerca de Device Tray</value></data>
+  <data name="About_Title" xml:space="preserve"><value>Acerca de Quick Pair</value></data>
   <data name="About_UpToDate" xml:space="preserve"><value>Tienes la versión más reciente.</value></data>
   <data name="About_UpdateAvailable" xml:space="preserve"><value>La versión {0} está disponible.</value></data>
   <data name="About_UpdatesHint" xml:space="preserve"><value>Buscar una versión más reciente en GitHub.</value></data>
@@ -46,9 +46,9 @@
   <data name="Audio_VolumeOf" xml:space="preserve"><value>Volumen de {0}</value></data>
   <data name="Balloon_RunningHotkey" xml:space="preserve"><value>O pulsa {0} en cualquier momento.</value></data>
   <data name="Balloon_RunningText" xml:space="preserve"><value>Haz clic en el icono de Bluetooth en el área de notificación.</value></data>
-  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Device Tray se está ejecutando</value></data>
+  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Quick Pair se está ejecutando</value></data>
   <data name="Balloon_UpdateText" xml:space="preserve"><value>Haz clic aquí para ver las novedades y descargarla.</value></data>
-  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Device Tray {0} está disponible</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Quick Pair {0} está disponible</value></data>
   <data name="Bt_CantConnectKind" xml:space="preserve"><value>Windows no permite que las aplicaciones conecten este tipo de dispositivo. Enciéndelo y se volverá a conectar solo.</value></data>
   <data name="Bt_CantDisconnectKind" xml:space="preserve"><value>Windows no permite que las aplicaciones desconecten este tipo de dispositivo. Apágalo o usa la configuración de Bluetooth.</value></data>
   <data name="Bt_Connect" xml:space="preserve"><value>Conectar</value></data>
@@ -108,7 +108,7 @@
   <data name="Item_RestoreName" xml:space="preserve"><value>Restaurar el nombre original</value></data>
   <data name="Item_Show" xml:space="preserve"><value>Mostrar en la lista</value></data>
   <data name="Language_System" xml:space="preserve"><value>Idioma de Windows</value></data>
-  <data name="Menu_About" xml:space="preserve"><value>Acerca de Device Tray</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>Acerca de Quick Pair</value></data>
   <data name="Menu_BluetoothSettings" xml:space="preserve"><value>Configuración de Bluetooth</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Salir</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Abrir</value></data>
@@ -119,9 +119,9 @@
   <data name="Notice_LoadFailed" xml:space="preserve"><value>No se pudieron cargar algunos dispositivos. Consulta el registro para más detalles.</value></data>
   <data name="Osd_PlaybackDevice" xml:space="preserve"><value>Dispositivo de reproducción</value></data>
   <data name="Settings_About" xml:space="preserve"><value>Acerca de</value></data>
-  <data name="Settings_AboutButton" xml:space="preserve"><value>Acerca de Device Tray</value></data>
+  <data name="Settings_AboutButton" xml:space="preserve"><value>Acerca de Quick Pair</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Buscar actualizaciones automáticamente</value></data>
-  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Una vez al día, Device Tray consulta a GitHub si hay una versión más reciente. No se envía ningún dato sobre ti ni sobre tus dispositivos.</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Una vez al día, Quick Pair consulta a GitHub si hay una versión más reciente. No se envía ningún dato sobre ti ni sobre tus dispositivos.</value></data>
   <data name="Settings_CycleOutput" xml:space="preserve"><value>Cambiar al siguiente dispositivo de reproducción</value></data>
   <data name="Settings_Devices" xml:space="preserve"><value>Dispositivos</value></data>
   <data name="Settings_DevicesHint" xml:space="preserve"><value>Haz clic con el botón derecho en un dispositivo del panel para cambiarle el nombre, ocultarlo, fijarlo arriba o cambiar a él automáticamente al conectarse.</value></data>
@@ -149,10 +149,10 @@
   <data name="Settings_StartupError" xml:space="preserve"><value>No se pudo cambiar el inicio automático: {0}</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>«Sistema» sigue el color de la barra de tareas de Windows.</value></data>
-  <data name="Settings_Title" xml:space="preserve"><value>Configuración de Device Tray</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Configuración de Quick Pair</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>El inicio lo controla una directiva de tu organización.</value></data>
-  <data name="Startup_DisabledByUser" xml:space="preserve"><value>El inicio se desactivó en el Administrador de tareas. Vuelve a activarlo allí: Administrador de tareas → Aplicaciones de arranque → Device Tray.</value></data>
-  <data name="Startup_TaskMissing" xml:space="preserve"><value>Esta copia de Device Tray no puede iniciarse con Windows.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>El inicio se desactivó en el Administrador de tareas. Vuelve a activarlo allí: Administrador de tareas → Aplicaciones de arranque → Kindtools Quick Pair.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>Esta copia de Quick Pair no puede iniciarse con Windows.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Oscuro</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Claro</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Sistema</value></data>

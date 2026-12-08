@@ -30,8 +30,9 @@ public partial class App : Application
     private SingleInstance? _singleInstance;
     private JsonSettingsStore? _store;
     private SettingsManager? _settings;
-    private WinRtBluetoothService? _bluetooth;
-    private CoreAudioService? _audio;
+    private IBluetoothService? _bluetooth;
+    private IAudioService? _audio;
+    private bool _demo;
     private FlyoutViewModel? _flyoutViewModel;
     private SettingsViewModel? _settingsViewModel;
     private FlyoutWindow? _flyout;
@@ -63,7 +64,10 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        _singleInstance = new SingleInstance();
+
+        // --demo: made-up devices for screenshots. Runs next to a normal instance; leaves autostart and hotkeys alone.
+        _demo = e.Args.Any(a => string.Equals(a, "--demo", StringComparison.OrdinalIgnoreCase));
+        _singleInstance = new SingleInstance(_demo ? ".Demo" : string.Empty);
         if (!_singleInstance.IsFirstInstance)
         {
             _singleInstance.SignalFirstInstance();
@@ -106,10 +110,20 @@ public partial class App : Application
         _theme.Apply(_settings.Current.Theme);
         _theme.Changed += (_, _) => OnThemeChanged();
 
-        _bluetooth = new WinRtBluetoothService();
-        _bluetooth.Error += (_, message) => Log.Error(message);
-        _audio = new CoreAudioService();
-        _audio.Error += (_, message) => Log.Error(message);
+        if (_demo)
+        {
+            _bluetooth = new DemoBluetoothService();
+            _audio = new DemoAudioService();
+        }
+        else
+        {
+            var bluetooth = new WinRtBluetoothService();
+            bluetooth.Error += (_, message) => Log.Error(message);
+            var audio = new CoreAudioService();
+            audio.Error += (_, message) => Log.Error(message);
+            _bluetooth = bluetooth;
+            _audio = audio;
+        }
 
         _flyoutViewModel = new FlyoutViewModel(_bluetooth, _audio, _settings, new WpfDispatcher(Dispatcher));
         _flyoutViewModel.OutputSwitched += OnOutputSwitched;
@@ -122,7 +136,10 @@ public partial class App : Application
         _startup = packaged
             ? new PackagedStartupRegistration()
             : new StartupRegistration(Environment.ProcessPath ?? string.Empty);
-        TryRepairStartup();
+        if (!_demo)
+        {
+            TryRepairStartup();
+        }
 
         _hotkeys = new HotkeyRegistrar();
         _hotkeys.Pressed += OnHotkeyPressed;
@@ -140,7 +157,10 @@ public partial class App : Application
                 _theme.Apply(_settings.Current.Theme);
             }
         };
-        _settingsViewModel.ApplyStoredHotkeys();
+        if (!_demo)
+        {
+            _settingsViewModel.ApplyStoredHotkeys();
+        }
 
         _tray = new TrayIcon();
         _tray.LeftClick += (_, p) => ToggleFlyout(new PixelPoint(p.X, p.Y));
@@ -420,7 +440,7 @@ public partial class App : Application
             ShowActivated = true,
             AllowsTransparency = true,
             Background = System.Windows.Media.Brushes.Transparent,
-            Title = "Device Tray menu",
+            Title = "Quick Pair menu",
         };
         host.SourceInitialized += (_, _) => NativeMethods.HideFromAltTab(new WindowInteropHelper(host).Handle);
         return host;
@@ -527,7 +547,7 @@ public partial class App : Application
         }
 
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DeviceTray", AppVersion.ToString(3)));
+        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("QuickPair", AppVersion.ToString(3)));
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         _updates = new UpdateChecker(FetchLatestReleaseAsync, _settings, AppVersion);
 

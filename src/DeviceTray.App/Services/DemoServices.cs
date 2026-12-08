@@ -1,0 +1,132 @@
+using DeviceTray.Core.Models;
+using DeviceTray.Core.Services;
+
+namespace DeviceTray.App.Services;
+
+/// <summary>
+/// <c>--demo</c>: made-up devices for screenshots and store listings. Nothing on the real system is read or changed.
+/// </summary>
+internal sealed class DemoBluetoothService : IBluetoothService
+{
+    private readonly Lock _gate = new();
+    private List<BluetoothDeviceInfo> _devices =
+    [
+        new("demo-bt-headphones", "Studio Headphones", DeviceKind.Headphones, BluetoothTransport.Classic, IsConnected: true, BatteryPercent: 80, HasAudio: true, CanConnect: true),
+        new("demo-bt-speaker", "Travel Speaker", DeviceKind.Speaker, BluetoothTransport.Classic, IsConnected: false, HasAudio: true, CanConnect: true),
+        new("demo-bt-mouse", "Wireless Mouse", DeviceKind.Mouse, BluetoothTransport.LowEnergy, IsConnected: true, BatteryPercent: 55),
+        new("demo-bt-keyboard", "Compact Keyboard", DeviceKind.Keyboard, BluetoothTransport.LowEnergy, IsConnected: false),
+    ];
+
+    public event EventHandler<IReadOnlyList<BluetoothDeviceInfo>>? DevicesChanged;
+
+    public event EventHandler<RadioState>? RadioStateChanged;
+
+    public RadioState RadioState { get; private set; } = RadioState.On;
+
+    public IReadOnlyList<BluetoothDeviceInfo> Devices
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return [.. _devices];
+            }
+        }
+    }
+
+    public void Start()
+    {
+        RadioStateChanged?.Invoke(this, RadioState);
+        DevicesChanged?.Invoke(this, Devices);
+    }
+
+    public Task<ConnectResult> ConnectAsync(string deviceId, CancellationToken cancellationToken = default) => SetConnectedAsync(deviceId, true, cancellationToken);
+
+    public Task<ConnectResult> DisconnectAsync(string deviceId, CancellationToken cancellationToken = default) => SetConnectedAsync(deviceId, false, cancellationToken);
+
+    public Task<bool> SetRadioStateAsync(bool turnOn)
+    {
+        RadioState = turnOn ? RadioState.On : RadioState.Off;
+        RadioStateChanged?.Invoke(this, RadioState);
+        return Task.FromResult(true);
+    }
+
+    public void Dispose()
+    {
+    }
+
+    private async Task<ConnectResult> SetConnectedAsync(string deviceId, bool connected, CancellationToken cancellationToken)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken).ConfigureAwait(false);
+        lock (_gate)
+        {
+            _devices = [.. _devices.Select(d => d.Id == deviceId ? d with { IsConnected = connected } : d)];
+        }
+
+        DevicesChanged?.Invoke(this, Devices);
+        return ConnectResult.Ok;
+    }
+}
+
+/// <inheritdoc cref="DemoBluetoothService"/>
+internal sealed class DemoAudioService : IAudioService
+{
+    private readonly Lock _gate = new();
+    private List<AudioEndpointInfo> _endpoints =
+    [
+        new("demo-out-speakers", "Speakers", "High Definition Audio Device", AudioFlow.Render, DeviceKind.Speaker, IsDefault: false, IsDefaultCommunications: false, Volume: 0.45f, IsMuted: false),
+        new("demo-out-headphones", "Headphones", "Studio Headphones", AudioFlow.Render, DeviceKind.Headphones, IsDefault: true, IsDefaultCommunications: true, Volume: 0.7f, IsMuted: false),
+        new("demo-out-monitor", "Monitor", "Display Audio", AudioFlow.Render, DeviceKind.Display, IsDefault: false, IsDefaultCommunications: false, Volume: 0.3f, IsMuted: false),
+        new("demo-in-mic", "Microphone", "USB Microphone", AudioFlow.Capture, DeviceKind.Microphone, IsDefault: true, IsDefaultCommunications: true, Volume: 0.8f, IsMuted: false),
+    ];
+
+    public event EventHandler<IReadOnlyList<AudioEndpointInfo>>? EndpointsChanged;
+
+    public event EventHandler<VolumeChangedEventArgs>? VolumeChanged;
+
+    public IReadOnlyList<AudioEndpointInfo> Endpoints
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return [.. _endpoints];
+            }
+        }
+    }
+
+    public void Start() => EndpointsChanged?.Invoke(this, Endpoints);
+
+    public void SetDefault(string endpointId)
+    {
+        lock (_gate)
+        {
+            var flow = _endpoints.FirstOrDefault(e => e.Id == endpointId)?.Flow;
+            _endpoints = [.. _endpoints.Select(e => e.Flow == flow ? e with { IsDefault = e.Id == endpointId, IsDefaultCommunications = e.Id == endpointId } : e)];
+        }
+
+        EndpointsChanged?.Invoke(this, Endpoints);
+    }
+
+    public void SetVolume(string endpointId, float volume) => Change(endpointId, e => e with { Volume = volume });
+
+    public void SetMute(string endpointId, bool muted) => Change(endpointId, e => e with { IsMuted = muted });
+
+    public void Dispose()
+    {
+    }
+
+    private void Change(string endpointId, Func<AudioEndpointInfo, AudioEndpointInfo> change)
+    {
+        AudioEndpointInfo? changed = null;
+        lock (_gate)
+        {
+            _endpoints = [.. _endpoints.Select(e => e.Id == endpointId ? changed = change(e) : e)];
+        }
+
+        if (changed is not null)
+        {
+            VolumeChanged?.Invoke(this, new VolumeChangedEventArgs(changed.Id, changed.Volume, changed.IsMuted));
+        }
+    }
+}

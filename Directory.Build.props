@@ -7,9 +7,9 @@
     <!-- CA1309: display sorting is intentionally culture aware. CA1848/CA2254: no logging framework. -->
     <NoWarn>$(NoWarn);CA1309;CA1822</NoWarn>
     <Deterministic>true</Deterministic>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Company>Kindtools</Company>
-    <Product>Device Tray</Product>
+    <Product>Kindtools Quick Pair</Product>
     <Copyright>© 2026 Kindtools. PolyForm Strict License 1.0.0.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>

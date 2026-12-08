@@ -350,7 +350,7 @@ public sealed class FlyoutViewModelTests : IDisposable
         PublishAudio(Devices.Out("o", "Speakers", isDefault: true));
 
         var tooltip = _vm.BuildTooltip();
-        Assert.Equal("Device Tray\nBuds · 70%\nOutput: Speakers", tooltip);
+        Assert.Equal("Quick Pair\nBuds · 70%\nOutput: Speakers", tooltip);
 
         PublishBt(Enumerable.Range(0, 20).Select(i => Devices.Bt("d" + i, "A very long device name " + i, connected: true)).ToArray());
         Assert.True(_vm.BuildTooltip().Length <= 127);

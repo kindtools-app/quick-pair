@@ -1,6 +1,6 @@
-# Builds the Microsoft Store package (MSIX) from an already published DeviceTray.exe.
+# Builds the Microsoft Store package (MSIX) from an already published QuickPair.exe.
 # Usage (normally called by ..\publish.ps1):
-#   powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build-msix.ps1 -Exe dist\1.1.0\DeviceTray.exe -Version 1.1.0 -OutDir dist\1.1.0
+#   powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build-msix.ps1 -Exe dist\1.2.0\QuickPair.exe -Version 1.2.0 -OutDir dist\1.2.0
 # The package is unsigned: Partner Center signs Store submissions. For a local test install see README ("Store package").
 param(
     [Parameter(Mandatory)][string]$Exe,
@@ -28,7 +28,7 @@ if ($identity.IdentityName -like '*PLACEHOLDER*') {
 $layout = Join-Path $OutDir 'msix-layout'
 if (Test-Path $layout) { Remove-Item $layout -Recurse -Force }   # temporary folder of this build only
 New-Item -ItemType Directory -Force (Join-Path $layout 'Assets') | Out-Null
-Copy-Item $Exe (Join-Path $layout 'DeviceTray.exe')
+Copy-Item $Exe (Join-Path $layout 'QuickPair.exe')
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $layout 'LICENSE.txt')
 Copy-Item (Join-Path $root 'PRIVACY.md') (Join-Path $layout 'PRIVACY.md')
 
@@ -70,7 +70,7 @@ $manifest = $manifest.Replace('{{IdentityName}}', $identity.IdentityName).
 [System.IO.File]::WriteAllText((Join-Path $layout 'AppxManifest.xml'), $manifest, (New-Object System.Text.UTF8Encoding $false))
 
 # --- pack
-$msix = Join-Path $OutDir "DeviceTray-$Version.msix"
+$msix = Join-Path $OutDir "KindtoolsQuickPair-$Version.msix"
 & $makeappx.FullName pack /o /d $layout /p $msix | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed ($LASTEXITCODE)" }
 Remove-Item $layout -Recurse -Force

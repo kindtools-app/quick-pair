@@ -17,9 +17,9 @@
   <data name="About_ReportProblem" xml:space="preserve"><value>Segnala un problema</value></data>
   <data name="About_Skip" xml:space="preserve"><value>Salta questa versione</value></data>
   <data name="About_SupportButton" xml:space="preserve"><value>Sostieni su Ko-fi</value></data>
-  <data name="About_SupportText" xml:space="preserve"><value>Device Tray è gratuito. Se ti fa risparmiare qualche clic ogni giorno, puoi offrirmi un caffè. Aiuta l’app ad andare avanti.</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair è gratuito. Se ti fa risparmiare qualche clic ogni giorno, puoi offrirmi un caffè. Aiuta l’app ad andare avanti.</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Dispositivi Bluetooth e audio con un clic. Gratis, senza pubblicità né tracciamento.</value></data>
-  <data name="About_Title" xml:space="preserve"><value>Informazioni su Device Tray</value></data>
+  <data name="About_Title" xml:space="preserve"><value>Informazioni su Quick Pair</value></data>
   <data name="About_UpToDate" xml:space="preserve"><value>Hai la versione più recente.</value></data>
   <data name="About_UpdateAvailable" xml:space="preserve"><value>È disponibile la versione {0}.</value></data>
   <data name="About_UpdatesHint" xml:space="preserve"><value>Cerca una versione più recente su GitHub.</value></data>
@@ -46,9 +46,9 @@
   <data name="Audio_VolumeOf" xml:space="preserve"><value>Volume di {0}</value></data>
   <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Oppure premi {0} ovunque.</value></data>
   <data name="Balloon_RunningText" xml:space="preserve"><value>Fai clic sull’icona Bluetooth nell’area di notifica.</value></data>
-  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Device Tray è in esecuzione</value></data>
+  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Quick Pair è in esecuzione</value></data>
   <data name="Balloon_UpdateText" xml:space="preserve"><value>Fai clic qui per vedere le novità e scaricarla.</value></data>
-  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Device Tray {0} è disponibile</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Quick Pair {0} è disponibile</value></data>
   <data name="Bt_CantConnectKind" xml:space="preserve"><value>Windows non consente alle app di connettere questo tipo di dispositivo. Accendilo e si riconnetterà da solo.</value></data>
   <data name="Bt_CantDisconnectKind" xml:space="preserve"><value>Windows non consente alle app di disconnettere questo tipo di dispositivo. Spegnilo o usa le impostazioni Bluetooth.</value></data>
   <data name="Bt_Connect" xml:space="preserve"><value>Connetti</value></data>
@@ -108,7 +108,7 @@
   <data name="Item_RestoreName" xml:space="preserve"><value>Ripristina il nome originale</value></data>
   <data name="Item_Show" xml:space="preserve"><value>Mostra nell’elenco</value></data>
   <data name="Language_System" xml:space="preserve"><value>Lingua di Windows</value></data>
-  <data name="Menu_About" xml:space="preserve"><value>Informazioni su Device Tray</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>Informazioni su Quick Pair</value></data>
   <data name="Menu_BluetoothSettings" xml:space="preserve"><value>Impostazioni Bluetooth</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Esci</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Apri</value></data>
@@ -121,7 +121,7 @@
   <data name="Settings_About" xml:space="preserve"><value>Informazioni</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>Informazioni</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Cerca aggiornamenti automaticamente</value></data>
-  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Una volta al giorno Device Tray chiede a GitHub se esiste una versione più recente. Non viene inviato alcun dato su di te o sui tuoi dispositivi.</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Una volta al giorno Quick Pair chiede a GitHub se esiste una versione più recente. Non viene inviato alcun dato su di te o sui tuoi dispositivi.</value></data>
   <data name="Settings_CycleOutput" xml:space="preserve"><value>Passa al dispositivo di riproduzione successivo</value></data>
   <data name="Settings_Devices" xml:space="preserve"><value>Dispositivi</value></data>
   <data name="Settings_DevicesHint" xml:space="preserve"><value>Fai clic con il pulsante destro su un dispositivo nel pannello per rinominarlo, nasconderlo, fissarlo in alto o passarvi automaticamente quando si connette.</value></data>
@@ -149,10 +149,10 @@
   <data name="Settings_StartupError" xml:space="preserve"><value>Impossibile modificare l’avvio automatico: {0}</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>«Sistema» segue il colore della barra delle applicazioni di Windows.</value></data>
-  <data name="Settings_Title" xml:space="preserve"><value>Impostazioni di Device Tray</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Impostazioni di Quick Pair</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>L’avvio è gestito da un criterio della tua organizzazione.</value></data>
-  <data name="Startup_DisabledByUser" xml:space="preserve"><value>L’avvio è stato disattivato in Gestione attività. Riattivalo lì: Gestione attività → App di avvio → Device Tray.</value></data>
-  <data name="Startup_TaskMissing" xml:space="preserve"><value>Questa copia di Device Tray non può avviarsi con Windows.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>L’avvio è stato disattivato in Gestione attività. Riattivalo lì: Gestione attività → App di avvio → Kindtools Quick Pair.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>Questa copia di Quick Pair non può avviarsi con Windows.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Scuro</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Chiaro</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Sistema</value></data>

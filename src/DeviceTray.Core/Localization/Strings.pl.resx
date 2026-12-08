@@ -17,9 +17,9 @@
   <data name="About_ReportProblem" xml:space="preserve"><value>Zgłoś problem</value></data>
   <data name="About_Skip" xml:space="preserve"><value>Pomiń tę wersję</value></data>
   <data name="About_SupportButton" xml:space="preserve"><value>Wesprzyj na Ko-fi</value></data>
-  <data name="About_SupportText" xml:space="preserve"><value>Device Tray jest darmowy. Jeśli oszczędza Ci kilka kliknięć dziennie, możesz postawić mi kawę. To pomaga rozwijać aplikację.</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair jest darmowy. Jeśli oszczędza Ci kilka kliknięć dziennie, możesz postawić mi kawę. To pomaga rozwijać aplikację.</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Urządzenia Bluetooth i audio jednym kliknięciem. Za darmo, bez reklam i śledzenia.</value></data>
-  <data name="About_Title" xml:space="preserve"><value>O programie Device Tray</value></data>
+  <data name="About_Title" xml:space="preserve"><value>O programie Quick Pair</value></data>
   <data name="About_UpToDate" xml:space="preserve"><value>Masz najnowszą wersję.</value></data>
   <data name="About_UpdateAvailable" xml:space="preserve"><value>Dostępna jest wersja {0}.</value></data>
   <data name="About_UpdatesHint" xml:space="preserve"><value>Sprawdź, czy na GitHubie jest nowsza wersja.</value></data>
@@ -46,9 +46,9 @@
   <data name="Audio_VolumeOf" xml:space="preserve"><value>Głośność: {0}</value></data>
   <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Albo naciśnij {0} w dowolnym miejscu.</value></data>
   <data name="Balloon_RunningText" xml:space="preserve"><value>Kliknij ikonę Bluetooth w obszarze powiadomień.</value></data>
-  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Device Tray działa</value></data>
+  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Quick Pair działa</value></data>
   <data name="Balloon_UpdateText" xml:space="preserve"><value>Kliknij, aby zobaczyć nowości i pobrać.</value></data>
-  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Dostępna jest wersja Device Tray {0}</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Dostępna jest wersja Quick Pair {0}</value></data>
   <data name="Bt_CantConnectKind" xml:space="preserve"><value>Windows nie pozwala aplikacjom łączyć tego rodzaju urządzeń. Włącz je, a połączy się samo.</value></data>
   <data name="Bt_CantDisconnectKind" xml:space="preserve"><value>Windows nie pozwala aplikacjom rozłączać tego rodzaju urządzeń. Wyłącz je albo użyj ustawień Bluetooth.</value></data>
   <data name="Bt_Connect" xml:space="preserve"><value>Połącz</value></data>
@@ -108,7 +108,7 @@
   <data name="Item_RestoreName" xml:space="preserve"><value>Przywróć oryginalną nazwę</value></data>
   <data name="Item_Show" xml:space="preserve"><value>Pokaż na liście</value></data>
   <data name="Language_System" xml:space="preserve"><value>Język systemu Windows</value></data>
-  <data name="Menu_About" xml:space="preserve"><value>O programie Device Tray</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>O programie Quick Pair</value></data>
   <data name="Menu_BluetoothSettings" xml:space="preserve"><value>Ustawienia Bluetooth</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Zakończ</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Otwórz</value></data>
@@ -121,7 +121,7 @@
   <data name="Settings_About" xml:space="preserve"><value>Informacje</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>O programie</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Automatycznie sprawdzaj aktualizacje</value></data>
-  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Raz dziennie Device Tray pyta GitHub, czy jest nowsza wersja. Nie wysyła żadnych danych o Tobie ani o Twoich urządzeniach.</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Raz dziennie Quick Pair pyta GitHub, czy jest nowsza wersja. Nie wysyła żadnych danych o Tobie ani o Twoich urządzeniach.</value></data>
   <data name="Settings_CycleOutput" xml:space="preserve"><value>Przełącz na następne urządzenie odtwarzania</value></data>
   <data name="Settings_Devices" xml:space="preserve"><value>Urządzenia</value></data>
   <data name="Settings_DevicesHint" xml:space="preserve"><value>Kliknij urządzenie w panelu prawym przyciskiem, aby zmienić jego nazwę, ukryć je, przypiąć na górze albo włączyć automatyczne przełączanie po podłączeniu.</value></data>
@@ -149,10 +149,10 @@
   <data name="Settings_StartupError" xml:space="preserve"><value>Nie udało się zmienić autostartu: {0}</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Motyw</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>Systemowy dopasowuje się do koloru paska zadań Windows.</value></data>
-  <data name="Settings_Title" xml:space="preserve"><value>Ustawienia Device Tray</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Ustawienia Quick Pair</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Autostartem zarządzają zasady Twojej organizacji.</value></data>
-  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Autostart wyłączono w Menedżerze zadań. Włącz go tam: Menedżer zadań → Aplikacje autostartu → Device Tray.</value></data>
-  <data name="Startup_TaskMissing" xml:space="preserve"><value>Ta kopia Device Tray nie może uruchamiać się z Windows.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Autostart wyłączono w Menedżerze zadań. Włącz go tam: Menedżer zadań → Aplikacje autostartu → Kindtools Quick Pair.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>Ta kopia Quick Pair nie może uruchamiać się z Windows.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Ciemny</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Jasny</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Systemowy</value></data>

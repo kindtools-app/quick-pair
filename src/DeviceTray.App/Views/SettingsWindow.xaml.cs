@@ -24,7 +24,7 @@ public partial class SettingsWindow : Window
         DataContext = viewModel;
         Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/DeviceTray.ico"));
         var version = Assembly.GetExecutingAssembly().GetName().Version;
-        VersionText.Text = $"Device Tray {version?.ToString(3)}";
+        VersionText.Text = $"Kindtools Quick Pair {version?.ToString(3)}";
 
         OpenFlyoutBox.HotkeyRecorded += (_, text) => _viewModel.SetHotkey(HotkeyAction.OpenFlyout, text);
         CycleOutputBox.HotkeyRecorded += (_, text) => _viewModel.SetHotkey(HotkeyAction.CycleOutput, text);
@@ -48,7 +48,7 @@ public partial class SettingsWindow : Window
         base.OnClosing(e);
     }
 
-    /// <summary>The "About Device Tray" link: the app owns the About window.</summary>
+    /// <summary>The "About Quick Pair" link: the app owns the About window.</summary>
     public event EventHandler? AboutRequested;
 
     private void OnOpenAbout(object sender, RoutedEventArgs e) => AboutRequested?.Invoke(this, EventArgs.Empty);

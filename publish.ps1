@@ -1,8 +1,8 @@
 # Builds, tests and publishes a release into .\dist\<version>\ (older versions are never touched):
-#   DeviceTray.exe                    self-contained single-file exe
-#   DeviceTray-<version>-portable.zip exe + Data folder (settings stay next to the exe) + license + privacy policy
-#   DeviceTray-<version>.msix         Microsoft Store package (unsigned; Partner Center signs it)
-#   SHA256SUMS.txt                    checksums to publish with the GitHub release
+#   QuickPair.exe                             self-contained single-file exe
+#   KindtoolsQuickPair-<version>-portable.zip exe + Data folder (settings stay next to the exe) + license + privacy policy
+#   KindtoolsQuickPair-<version>.msix         Microsoft Store package (unsigned; Partner Center signs it)
+#   SHA256SUMS.txt                            checksums to publish with the GitHub release
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File publish.ps1 [-SkipTests] [-SkipMsix]
 param([switch]$SkipTests, [switch]$SkipMsix)
 $ErrorActionPreference = 'Stop'
@@ -21,21 +21,21 @@ $staging = Join-Path $out 'publish'
 dotnet publish src/DeviceTray.App -c Release -r win-x64 --self-contained true `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $staging
 if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
-$exe = Join-Path $out 'DeviceTray.exe'
-Move-Item (Join-Path $staging 'DeviceTray.exe') $exe
+$exe = Join-Path $out 'QuickPair.exe'
+Move-Item (Join-Path $staging 'QuickPair.exe') $exe
 Remove-Item $staging -Recurse -Force
 
 # Portable zip: the Data folder next to the exe is where settings and the log go.
-$zipRoot = Join-Path $out 'zip\Device Tray'
+$zipRoot = Join-Path $out 'zip\Quick Pair'
 New-Item -ItemType Directory -Force (Join-Path $zipRoot 'Data') | Out-Null
 Copy-Item $exe $zipRoot
 Copy-Item LICENSE (Join-Path $zipRoot 'LICENSE.txt')
 Copy-Item PRIVACY.md $zipRoot
 Set-Content (Join-Path $zipRoot 'Data\README.txt') -Encoding UTF8 -Value @(
-    'Device Tray keeps its settings (settings.json) and log (devicetray.log) in this folder.',
-    'Move the whole "Device Tray" folder to take your settings with you.')
-$zip = Join-Path $out "DeviceTray-$version-portable.zip"
-Compress-Archive -Path (Join-Path $out 'zip\Device Tray') -DestinationPath $zip
+    'Quick Pair keeps its settings (settings.json) and log (devicetray.log) in this folder.',
+    'Move the whole "Quick Pair" folder to take your settings with you.')
+$zip = Join-Path $out "KindtoolsQuickPair-$version-portable.zip"
+Compress-Archive -Path (Join-Path $out 'zip\Quick Pair') -DestinationPath $zip
 Remove-Item (Join-Path $out 'zip') -Recurse -Force
 
 if (-not $SkipMsix) {

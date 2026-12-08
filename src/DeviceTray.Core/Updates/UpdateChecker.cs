@@ -24,7 +24,7 @@ public sealed record UpdateCheckResult(UpdateCheckStatus Status, UpdateInfo? Upd
 /// </summary>
 public sealed class UpdateChecker
 {
-    public const string Repository = "kindtools-app/device-tray";
+    public const string Repository = "kindtools-app/quick-pair";
     public const string LatestReleaseApi = "https://api.github.com/repos/" + Repository + "/releases/latest";
     public const string ReleasesPage = AppLinks.Releases;
     public static readonly TimeSpan Interval = TimeSpan.FromHours(24);

@@ -220,10 +220,11 @@ internal sealed class SingleInstance : IDisposable
     private readonly bool _owned;
     private RegisteredWaitHandle? _wait;
 
-    public SingleInstance()
+    /// <param name="suffix">Keeps a <c>--demo</c> instance apart from the normal one.</param>
+    public SingleInstance(string suffix)
     {
-        _mutex = new Mutex(initiallyOwned: true, $@"Local\{Id}.Mutex", out _owned);
-        _signal = new EventWaitHandle(false, EventResetMode.AutoReset, $@"Local\{Id}.Show");
+        _mutex = new Mutex(initiallyOwned: true, $@"Local\{Id}{suffix}.Mutex", out _owned);
+        _signal = new EventWaitHandle(false, EventResetMode.AutoReset, $@"Local\{Id}{suffix}.Show");
     }
 
     public bool IsFirstInstance => _owned;

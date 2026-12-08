@@ -8,11 +8,11 @@
     <!-- Only for NotifyIcon and System.Drawing (tray icon rendering). -->
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>DeviceTray.App</RootNamespace>
-    <AssemblyName>DeviceTray</AssemblyName>
+    <AssemblyName>QuickPair</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\DeviceTray.ico</ApplicationIcon>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <AssemblyTitle>Device Tray</AssemblyTitle>
+    <AssemblyTitle>Kindtools Quick Pair</AssemblyTitle>
     <Description>One-click Bluetooth and audio device switching from the notification area.</Description>
     <!-- CA1001/CA2213: WPF windows and App own disposables released in OnExit / Closed. -->
     <NoWarn>$(NoWarn);CA1001;CA2213;CA1515;CA1031;CA2007;WFO0003</NoWarn>

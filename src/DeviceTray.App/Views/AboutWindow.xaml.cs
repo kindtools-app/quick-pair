@@ -82,7 +82,7 @@ public partial class AboutWindow : Window
         box.SetResourceReference(ForegroundProperty, "Brush.Text");
         var window = new Window
         {
-            Title = $"{Strings.Get(titleKey)} – Device Tray",
+            Title = $"{Strings.Get(titleKey)} – Quick Pair",
             Width = 640,
             Height = 600,
             Owner = this,

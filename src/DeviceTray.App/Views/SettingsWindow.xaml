@@ -171,7 +171,7 @@
             <TextBlock Style="{StaticResource Section}" Text="{svc:Tr Settings_About}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Text.Base}" x:Name="VersionText" Text="Device Tray" />
+                    <TextBlock Style="{StaticResource Text.Base}" x:Name="VersionText" Text="Kindtools Quick Pair" />
                     <TextBlock Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" TextTrimming="None" Margin="0,4,0,0">
                         <Run Text="{svc:Tr Settings_SettingsFile}" /><Run Text=" " /><Run Text="{Binding SettingsFilePath, Mode=OneWay}" />
                     </TextBlock>

@@ -188,7 +188,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     /// <summary>Tooltip for the tray icon (max 127 chars, as required by Shell_NotifyIcon).</summary>
     public string BuildTooltip()
     {
-        var sb = new StringBuilder("Device Tray");
+        var sb = new StringBuilder("Quick Pair");
         foreach (var bt in _btById.Values.Where(b => b.IsConnected).OrderBy(b => b.DisplayName, StringComparer.CurrentCultureIgnoreCase))
         {
             sb.Append('\n').Append(bt.DisplayName);

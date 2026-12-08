@@ -1,7 +1,7 @@
 namespace DeviceTray.Core.Settings;
 
 /// <summary>
-/// Where Device Tray keeps its settings and log. Order:
+/// Where Quick Pair keeps its settings and log. Order:
 /// <list type="number">
 /// <item><c>DEVICETRAY_DATA</c> environment variable (a separate profile, e.g. for tests);</item>
 /// <item>Store (MSIX) build: always the per-user folders (the install folder is read-only);</item>

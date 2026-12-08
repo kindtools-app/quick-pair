@@ -31,7 +31,7 @@
             </Grid.ColumnDefinitions>
             <Image x:Name="AppIcon" Width="48" Height="48" Margin="0,0,14,0" VerticalAlignment="Top" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource Text.Header}" FontSize="20" FontFamily="{StaticResource Font.Display}" Text="Device Tray" />
+                <TextBlock Style="{StaticResource Text.Header}" FontSize="20" FontFamily="{StaticResource Font.Display}" Text="Kindtools Quick Pair" />
                 <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,2,0,0">
                     <Run Text="{Binding VersionText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding EditionText, Mode=OneWay}" />
                 </TextBlock>

@@ -4,7 +4,7 @@
         xmlns:svc="clr-namespace:DeviceTray.App.Services"
         xmlns:vm="clr-namespace:DeviceTray.Core.ViewModels;assembly=DeviceTray.Core"
         xmlns:local="clr-namespace:DeviceTray.App.Views"
-        Title="Device Tray"
+        Title="Quick Pair"
         Width="380"
         SizeToContent="Height"
         WindowStyle="None"

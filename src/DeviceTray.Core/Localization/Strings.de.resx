@@ -17,9 +17,9 @@
   <data name="About_ReportProblem" xml:space="preserve"><value>Problem melden</value></data>
   <data name="About_Skip" xml:space="preserve"><value>Diese Version überspringen</value></data>
   <data name="About_SupportButton" xml:space="preserve"><value>Auf Ko-fi unterstützen</value></data>
-  <data name="About_SupportText" xml:space="preserve"><value>Device Tray ist kostenlos. Wenn es Ihnen täglich ein paar Klicks spart, können Sie mir einen Kaffee spendieren. Das hält die App am Leben.</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair ist kostenlos. Wenn es Ihnen täglich ein paar Klicks spart, können Sie mir einen Kaffee spendieren. Das hält die App am Leben.</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Bluetooth- und Audiogeräte mit einem Klick. Kostenlos, ohne Werbung, ohne Tracking.</value></data>
-  <data name="About_Title" xml:space="preserve"><value>Über Device Tray</value></data>
+  <data name="About_Title" xml:space="preserve"><value>Über Quick Pair</value></data>
   <data name="About_UpToDate" xml:space="preserve"><value>Sie haben die neueste Version.</value></data>
   <data name="About_UpdateAvailable" xml:space="preserve"><value>Version {0} ist verfügbar.</value></data>
   <data name="About_UpdatesHint" xml:space="preserve"><value>Auf GitHub nach einer neueren Version suchen.</value></data>
@@ -46,9 +46,9 @@
   <data name="Audio_VolumeOf" xml:space="preserve"><value>Lautstärke von {0}</value></data>
   <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Oder drücken Sie überall {0}.</value></data>
   <data name="Balloon_RunningText" xml:space="preserve"><value>Klicken Sie auf das Bluetooth-Symbol im Infobereich.</value></data>
-  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Device Tray läuft</value></data>
+  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Quick Pair läuft</value></data>
   <data name="Balloon_UpdateText" xml:space="preserve"><value>Hier klicken, um die Neuerungen zu sehen und herunterzuladen.</value></data>
-  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Device Tray {0} ist verfügbar</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Quick Pair {0} ist verfügbar</value></data>
   <data name="Bt_CantConnectKind" xml:space="preserve"><value>Windows erlaubt Apps nicht, diese Art von Gerät zu verbinden. Schalten Sie es ein, dann verbindet es sich von selbst.</value></data>
   <data name="Bt_CantDisconnectKind" xml:space="preserve"><value>Windows erlaubt Apps nicht, diese Art von Gerät zu trennen. Schalten Sie es aus oder verwenden Sie die Bluetooth-Einstellungen.</value></data>
   <data name="Bt_Connect" xml:space="preserve"><value>Verbinden</value></data>
@@ -108,7 +108,7 @@
   <data name="Item_RestoreName" xml:space="preserve"><value>Ursprünglichen Namen wiederherstellen</value></data>
   <data name="Item_Show" xml:space="preserve"><value>In der Liste anzeigen</value></data>
   <data name="Language_System" xml:space="preserve"><value>Windows-Sprache</value></data>
-  <data name="Menu_About" xml:space="preserve"><value>Über Device Tray</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>Über Quick Pair</value></data>
   <data name="Menu_BluetoothSettings" xml:space="preserve"><value>Bluetooth-Einstellungen</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Beenden</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Öffnen</value></data>
@@ -119,9 +119,9 @@
   <data name="Notice_LoadFailed" xml:space="preserve"><value>Einige Geräte konnten nicht geladen werden. Details stehen im Protokoll.</value></data>
   <data name="Osd_PlaybackDevice" xml:space="preserve"><value>Wiedergabegerät</value></data>
   <data name="Settings_About" xml:space="preserve"><value>Info</value></data>
-  <data name="Settings_AboutButton" xml:space="preserve"><value>Über Device Tray</value></data>
+  <data name="Settings_AboutButton" xml:space="preserve"><value>Über Quick Pair</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Automatisch nach Updates suchen</value></data>
-  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Einmal täglich fragt Device Tray bei GitHub nach einer neueren Version. Es werden keine Daten über Sie oder Ihre Geräte gesendet.</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Einmal täglich fragt Quick Pair bei GitHub nach einer neueren Version. Es werden keine Daten über Sie oder Ihre Geräte gesendet.</value></data>
   <data name="Settings_CycleOutput" xml:space="preserve"><value>Zum nächsten Wiedergabegerät wechseln</value></data>
   <data name="Settings_Devices" xml:space="preserve"><value>Geräte</value></data>
   <data name="Settings_DevicesHint" xml:space="preserve"><value>Klicken Sie im Bereich mit der rechten Maustaste auf ein Gerät, um es umzubenennen, auszublenden, oben anzuheften oder beim Verbinden automatisch dorthin zu wechseln.</value></data>
@@ -149,10 +149,10 @@
   <data name="Settings_StartupError" xml:space="preserve"><value>Der Autostart konnte nicht geändert werden: {0}</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Design</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>„System“ folgt der Farbe der Windows-Taskleiste.</value></data>
-  <data name="Settings_Title" xml:space="preserve"><value>Device Tray-Einstellungen</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Quick Pair-Einstellungen</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Der Autostart wird durch eine Richtlinie Ihrer Organisation gesteuert.</value></data>
-  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Der Autostart wurde im Task-Manager deaktiviert. Aktivieren Sie ihn dort wieder: Task-Manager → Autostart-Apps → Device Tray.</value></data>
-  <data name="Startup_TaskMissing" xml:space="preserve"><value>Diese Kopie von Device Tray kann nicht mit Windows starten.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Der Autostart wurde im Task-Manager deaktiviert. Aktivieren Sie ihn dort wieder: Task-Manager → Autostart-Apps → Kindtools Quick Pair.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>Diese Kopie von Quick Pair kann nicht mit Windows starten.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Dunkel</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Hell</value></data>
   <data name="Theme_System" xml:space="preserve"><value>System</value></data>

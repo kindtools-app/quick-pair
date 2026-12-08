@@ -1,8 +1,10 @@
-# Device Tray
+# Kindtools Quick Pair
+
+*Formerly Device Tray. Settings, the log and the start-with-Windows entry keep the old `DeviceTray` name, so updating loses nothing.*
 
 A small, fast notification-area utility that brings back the quick Bluetooth flyout Windows 11 removed — and adds one-click audio switching.
 
-Free, no ads, no tracking. By [Kindtools](https://kindtools-app.github.io) · [Support on Ko-fi](https://ko-fi.com/kindtools) · [Report a problem](https://github.com/kindtools-app/device-tray/issues)
+Free, no ads, no tracking. By [Kindtools](https://kindtools-app.github.io) · [Support on Ko-fi](https://ko-fi.com/kindtools) · [Report a problem](https://github.com/kindtools-app/quick-pair/issues)
 
 | Dark | Light |
 |---|---|
@@ -29,9 +31,9 @@ Free, no ads, no tracking. By [Kindtools](https://kindtools-app.github.io) · [S
   - Hide (with *Show hidden devices* in the footer).
 - **Settings** (gear icon or right-click the tray icon): start with Windows, theme, language, update check, battery display, volume sliders, the cycle notice, hotkeys, and resetting hidden devices and names.
 - **Languages:** English, Polish, German, French, Spanish and Italian. The Windows display language is used by default; Settings → Language switches immediately.
-- **About window** (tray menu → *About Device Tray*): version and edition, update check, Ko-fi, license and privacy policy (both readable offline).
+- **About window** (tray menu → *About Quick Pair*): version and edition, update check, Ko-fi, license and privacy policy (both readable offline).
 - **Where settings live** (`settings.json`, and the log `devicetray.log`):
-  - portable: the `Data` folder next to `DeviceTray.exe`, whenever the app may write there. The first portable start copies existing settings from `%APPDATA%\DeviceTray` (nothing is deleted);
+  - portable: the `Data` folder next to `QuickPair.exe`, whenever the app may write there. The first portable start copies existing settings from `%APPDATA%\DeviceTray` (nothing is deleted);
   - exe in a read-only folder (e.g. Program Files): `%APPDATA%\DeviceTray` (log in `%LOCALAPPDATA%\DeviceTray`);
   - Microsoft Store version: the app's own data folder managed by Windows;
   - `DEVICETRAY_DATA=<folder>` overrides all of the above (a separate test profile).
@@ -43,9 +45,9 @@ Works on Windows 10 (1809+) and Windows 11, x64.
 ## Install / run
 
 - **Microsoft Store** (recommended): signed, updates itself.
-- **Portable zip** from GitHub Releases: unzip the `Device Tray` folder anywhere (also a USB stick); settings stay in its `Data` folder. Windows SmartScreen may warn on first start because the exe isn't code-signed: *More info → Run anyway*. Compare the file with `SHA256SUMS.txt` from the release.
+- **Portable zip** from GitHub Releases: unzip the `Quick Pair` folder anywhere (also a USB stick); settings stay in its `Data` folder. Windows SmartScreen may warn on first start because the exe isn't code-signed: *More info → Run anyway*. Compare the file with `SHA256SUMS.txt` from the release.
 
-1. Copy `DeviceTray.exe` anywhere (it is self-contained: no .NET installation needed).
+1. Copy `QuickPair.exe` anywhere (it is self-contained: no .NET installation needed).
 2. Run it. On first start a notification shows where the icon is.
    - **Windows 11:** new tray icons start hidden in the overflow (^). Drag the icon onto the taskbar, or turn it on in *Settings → Personalization → Taskbar → Other system tray icons*.
 3. Optional: right-click the icon → **Start with Windows** (off by default). The exe writes to `HKCU\…\Run` with `--background`, so it starts quietly; if you move the exe, the entry follows it on the next start. Running from a USB stick, leave it off. The Store version uses a Windows startup task instead (Task Manager → Startup apps).
@@ -56,6 +58,8 @@ Command-line options:
 |---|---|
 | `--background` | Start without opening the flyout (used by autostart). |
 | `--render-flyout <file.png>` | Diagnostics: load devices, save a PNG of the flyout, exit. Changes nothing. |
+| `--render-settings <file.png>`, `--render-about <file.png>` | The same for the Settings and About windows. |
+| `--demo` | Made-up devices instead of the real ones (for screenshots). Runs next to a normal instance and doesn't touch autostart or hotkeys. Combine with the `DEVICETRAY_DATA` environment variable to use a separate settings folder. |
 
 To remove the app: turn off *Start with Windows* (or delete the `DeviceTray` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), exit it, and delete the exe with its `Data` folder (or `%APPDATA%\DeviceTray` and `%LOCALAPPDATA%\DeviceTray`). The Store version uninstalls like any Store app.
 
@@ -65,7 +69,7 @@ Requires the .NET 10 SDK.
 
 ```powershell
 dotnet build
-dotnet test tests/DeviceTray.Tests             # 239 tests; "Hardware" ones are read-only
+dotnet test tests/DeviceTray.Tests             # 272 tests; "Hardware" ones are read-only
 dotnet test tests/DeviceTray.Tests --filter "Category!=Hardware"
 ./publish.ps1                                  # tests + dist\<version>\: exe, portable zip, MSIX, SHA256SUMS.txt
 ```
@@ -132,8 +136,8 @@ Verified on the development machine (Windows 10 Pro 22H2 19045):
 
 1. Bump `<Version>` in `Directory.Build.props` (`publish.ps1` refuses to overwrite an existing `dist\<version>`).
 2. `./publish.ps1` → `dist\<version>\`.
-3. **GitHub** (`kindtools-app/device-tray`): create a release with tag `v<version>` and attach `DeviceTray-<version>-portable.zip`, `DeviceTray.exe` and `SHA256SUMS.txt`. The update check reads the latest non-prerelease release's tag.
-4. **Microsoft Store:** fill `packaging\store-identity.json` with the three values from Partner Center → Product identity, run `publish.ps1` again for the new version, and upload `DeviceTray-<version>.msix`. Privacy policy URL for the listing: the published PRIVACY.md.
+3. **GitHub** (`kindtools-app/quick-pair`): create a release with tag `v<version>` and attach `KindtoolsQuickPair-<version>-portable.zip`, `QuickPair.exe` and `SHA256SUMS.txt`. The update check reads the latest non-prerelease release's tag.
+4. **Microsoft Store:** fill `packaging\store-identity.json` with the three values from Partner Center → Product identity, run `publish.ps1` again for the new version, and upload `KindtoolsQuickPair-<version>.msix`. Privacy policy URL for the listing: the published PRIVACY.md.
    - Local test of the package: turn on Developer Mode, unzip the .msix (it's a zip) and run `Add-AppxPackage -Register <folder>\AppxManifest.xml`; or sign it with a test certificate.
 
 ## License

@@ -17,9 +17,9 @@
   <data name="About_ReportProblem" xml:space="preserve"><value>Signaler un problème</value></data>
   <data name="About_Skip" xml:space="preserve"><value>Ignorer cette version</value></data>
   <data name="About_SupportButton" xml:space="preserve"><value>Soutenir sur Ko-fi</value></data>
-  <data name="About_SupportText" xml:space="preserve"><value>Device Tray est gratuit. S’il vous fait gagner quelques clics chaque jour, vous pouvez m’offrir un café. Cela aide l’application à continuer.</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair est gratuit. S’il vous fait gagner quelques clics chaque jour, vous pouvez m’offrir un café. Cela aide l’application à continuer.</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Vos appareils Bluetooth et audio en un clic. Gratuit, sans publicité ni pistage.</value></data>
-  <data name="About_Title" xml:space="preserve"><value>À propos de Device Tray</value></data>
+  <data name="About_Title" xml:space="preserve"><value>À propos de Quick Pair</value></data>
   <data name="About_UpToDate" xml:space="preserve"><value>Vous avez la dernière version.</value></data>
   <data name="About_UpdateAvailable" xml:space="preserve"><value>La version {0} est disponible.</value></data>
   <data name="About_UpdatesHint" xml:space="preserve"><value>Rechercher une version plus récente sur GitHub.</value></data>
@@ -46,9 +46,9 @@
   <data name="Audio_VolumeOf" xml:space="preserve"><value>Volume de {0}</value></data>
   <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Ou appuyez sur {0} n’importe où.</value></data>
   <data name="Balloon_RunningText" xml:space="preserve"><value>Cliquez sur l’icône Bluetooth dans la zone de notification.</value></data>
-  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Device Tray est lancé</value></data>
+  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Quick Pair est lancé</value></data>
   <data name="Balloon_UpdateText" xml:space="preserve"><value>Cliquez ici pour voir les nouveautés et la télécharger.</value></data>
-  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Device Tray {0} est disponible</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Quick Pair {0} est disponible</value></data>
   <data name="Bt_CantConnectKind" xml:space="preserve"><value>Windows ne permet pas aux applications de connecter ce type d’appareil. Allumez-le et il se reconnectera tout seul.</value></data>
   <data name="Bt_CantDisconnectKind" xml:space="preserve"><value>Windows ne permet pas aux applications de déconnecter ce type d’appareil. Éteignez-le ou utilisez les paramètres Bluetooth.</value></data>
   <data name="Bt_Connect" xml:space="preserve"><value>Connecter</value></data>
@@ -108,7 +108,7 @@
   <data name="Item_RestoreName" xml:space="preserve"><value>Rétablir le nom d’origine</value></data>
   <data name="Item_Show" xml:space="preserve"><value>Afficher dans la liste</value></data>
   <data name="Language_System" xml:space="preserve"><value>Langue de Windows</value></data>
-  <data name="Menu_About" xml:space="preserve"><value>À propos de Device Tray</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>À propos de Quick Pair</value></data>
   <data name="Menu_BluetoothSettings" xml:space="preserve"><value>Paramètres Bluetooth</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Quitter</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Ouvrir</value></data>
@@ -121,7 +121,7 @@
   <data name="Settings_About" xml:space="preserve"><value>À propos</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>À propos</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Rechercher automatiquement les mises à jour</value></data>
-  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Une fois par jour, Device Tray demande à GitHub si une version plus récente existe. Aucune donnée sur vous ou vos appareils n’est envoyée.</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Une fois par jour, Quick Pair demande à GitHub si une version plus récente existe. Aucune donnée sur vous ou vos appareils n’est envoyée.</value></data>
   <data name="Settings_CycleOutput" xml:space="preserve"><value>Passer au périphérique de lecture suivant</value></data>
   <data name="Settings_Devices" xml:space="preserve"><value>Appareils</value></data>
   <data name="Settings_DevicesHint" xml:space="preserve"><value>Cliquez avec le bouton droit sur un appareil dans le panneau pour le renommer, le masquer, l’épingler en haut ou y basculer automatiquement à sa connexion.</value></data>
@@ -149,10 +149,10 @@
   <data name="Settings_StartupError" xml:space="preserve"><value>Impossible de modifier le démarrage automatique : {0}</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Thème</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>« Système » suit la couleur de la barre des tâches de Windows.</value></data>
-  <data name="Settings_Title" xml:space="preserve"><value>Paramètres de Device Tray</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Paramètres de Quick Pair</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Le démarrage est géré par une stratégie de votre organisation.</value></data>
-  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Le démarrage a été désactivé dans le Gestionnaire des tâches. Réactivez-le là : Gestionnaire des tâches → Applications de démarrage → Device Tray.</value></data>
-  <data name="Startup_TaskMissing" xml:space="preserve"><value>Cette copie de Device Tray ne peut pas démarrer avec Windows.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Le démarrage a été désactivé dans le Gestionnaire des tâches. Réactivez-le là : Gestionnaire des tâches → Applications de démarrage → Kindtools Quick Pair.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>Cette copie de Quick Pair ne peut pas démarrer avec Windows.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Sombre</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Clair</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Système</value></data>
