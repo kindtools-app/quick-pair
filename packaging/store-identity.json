@@ -1,0 +1,6 @@
+{
+  "_comment": "Values from Partner Center → Device Tray → Product identity. Until they are filled in, the package can only be used for local tests.",
+  "IdentityName": "Kindtools.DeviceTray-PLACEHOLDER",
+  "Publisher": "CN=00000000-0000-0000-0000-000000000000",
+  "PublisherDisplayName": "Kindtools"
+}

@@ -1,0 +1,75 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Interop;
+using DeviceTray.App.Native;
+using DeviceTray.App.Services;
+using DeviceTray.Core.Hotkeys;
+using DeviceTray.Core.ViewModels;
+
+namespace DeviceTray.App.Views;
+
+public partial class SettingsWindow : Window
+{
+    private readonly SettingsViewModel _viewModel;
+    private readonly Action<bool> _suspendHotkeys;
+
+    internal SettingsWindow(SettingsViewModel viewModel, Action<bool> suspendHotkeys, bool dark)
+    {
+        InitializeComponent();
+        _viewModel = viewModel;
+        _suspendHotkeys = suspendHotkeys;
+        DataContext = viewModel;
+        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/DeviceTray.ico"));
+        var version = Assembly.GetExecutingAssembly().GetName().Version;
+        VersionText.Text = $"Device Tray {version?.ToString(3)}";
+
+        OpenFlyoutBox.HotkeyRecorded += (_, text) => _viewModel.SetHotkey(HotkeyAction.OpenFlyout, text);
+        CycleOutputBox.HotkeyRecorded += (_, text) => _viewModel.SetHotkey(HotkeyAction.CycleOutput, text);
+        OpenFlyoutBox.RecordingChanged += (_, recording) => _suspendHotkeys(recording);
+        CycleOutputBox.RecordingChanged += (_, recording) => _suspendHotkeys(recording);
+        SourceInitialized += (_, _) => ApplyTitleBar(dark);
+    }
+
+    public void ApplyTitleBar(bool dark)
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero)
+        {
+            NativeMethods.SetDarkTitleBar(hwnd, dark);
+        }
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        _suspendHotkeys(false);
+        base.OnClosing(e);
+    }
+
+    /// <summary>The "About Device Tray" link: the app owns the About window.</summary>
+    public event EventHandler? AboutRequested;
+
+    private void OnOpenAbout(object sender, RoutedEventArgs e) => AboutRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnOpenSettingsFolder(object sender, RoutedEventArgs e) =>
+        Open(Path.GetDirectoryName(_viewModel.SettingsFilePath) ?? string.Empty);
+
+    private void OnOpenLog(object sender, RoutedEventArgs e) => Open(Log.FilePath);
+
+    private static void Open(string path)
+    {
+        try
+        {
+            if (File.Exists(path) || Directory.Exists(path))
+            {
+                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            }
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+        {
+            Log.Error("Opening " + path, ex);
+        }
+    }
+}

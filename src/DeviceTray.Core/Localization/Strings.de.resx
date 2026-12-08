@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About_CheckFailed" xml:space="preserve"><value>GitHub ist nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.</value></data>
+  <data name="About_CheckNow" xml:space="preserve"><value>Nach Updates suchen</value></data>
+  <data name="About_Checking" xml:space="preserve"><value>Wird gesucht…</value></data>
+  <data name="About_Copyright" xml:space="preserve"><value>© 2026 {0}. Lizenziert unter {1}.</value></data>
+  <data name="About_Download" xml:space="preserve"><value>Herunterladen</value></data>
+  <data name="About_EditionPortable" xml:space="preserve"><value>portabel</value></data>
+  <data name="About_EditionStandard" xml:space="preserve"><value>Standard</value></data>
+  <data name="About_EditionStore" xml:space="preserve"><value>Microsoft Store</value></data>
+  <data name="About_License" xml:space="preserve"><value>Lizenz</value></data>
+  <data name="About_Privacy" xml:space="preserve"><value>Datenschutzerklärung</value></data>
+  <data name="About_ReportProblem" xml:space="preserve"><value>Problem melden</value></data>
+  <data name="About_Skip" xml:space="preserve"><value>Diese Version überspringen</value></data>
+  <data name="About_SupportButton" xml:space="preserve"><value>Auf Ko-fi unterstützen</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Device Tray ist kostenlos. Wenn es Ihnen täglich ein paar Klicks spart, können Sie mir einen Kaffee spendieren. Das hält die App am Leben.</value></data>
+  <data name="About_Tagline" xml:space="preserve"><value>Bluetooth- und Audiogeräte mit einem Klick. Kostenlos, ohne Werbung, ohne Tracking.</value></data>
+  <data name="About_Title" xml:space="preserve"><value>Über Device Tray</value></data>
+  <data name="About_UpToDate" xml:space="preserve"><value>Sie haben die neueste Version.</value></data>
+  <data name="About_UpdateAvailable" xml:space="preserve"><value>Version {0} ist verfügbar.</value></data>
+  <data name="About_UpdatesHint" xml:space="preserve"><value>Auf GitHub nach einer neueren Version suchen.</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Action_CycleOutput" xml:space="preserve"><value>Wiedergabegerät wechseln</value></data>
+  <data name="Action_OpenFlyout" xml:space="preserve"><value>Bereich öffnen</value></data>
+  <data name="Audio_AdapterDefaultForCalls" xml:space="preserve"><value>{0} · Standard für Anrufe</value></data>
+  <data name="Audio_AutoSwitchOff" xml:space="preserve"><value>Nicht automatisch zu diesem Gerät wechseln</value></data>
+  <data name="Audio_AutoSwitchOn" xml:space="preserve"><value>Zu diesem Gerät wechseln, sobald es verbunden ist</value></data>
+  <data name="Audio_AutoSwitchTip" xml:space="preserve"><value>Wechselt automatisch hierher, sobald es verbunden ist</value></data>
+  <data name="Audio_DefaultDevice" xml:space="preserve"><value>Standardgerät</value></data>
+  <data name="Audio_DefaultForCalls" xml:space="preserve"><value>Standard für Anrufe</value></data>
+  <data name="Audio_ErrorDefault" xml:space="preserve"><value>{0} konnte nicht als Standardgerät festgelegt werden: {1}</value></data>
+  <data name="Audio_ErrorMute" xml:space="preserve"><value>{0} konnte nicht stummgeschaltet werden: {1}</value></data>
+  <data name="Audio_ErrorUnmute" xml:space="preserve"><value>Der Ton von {0} konnte nicht eingeschaltet werden: {1}</value></data>
+  <data name="Audio_ErrorVolume" xml:space="preserve"><value>Die Lautstärke von {0} konnte nicht geändert werden: {1}</value></data>
+  <data name="Audio_Gone" xml:space="preserve"><value>Das Audiogerät ist nicht mehr verfügbar.</value></data>
+  <data name="Audio_Mute" xml:space="preserve"><value>Stummschalten</value></data>
+  <data name="Audio_MuteTip" xml:space="preserve"><value>Stummschalten / Ton ein</value></data>
+  <data name="Audio_NoBluetoothAudio" xml:space="preserve"><value>Dieses Gerät hat keine Bluetooth-Audioverbindung, die Windows steuern kann.</value></data>
+  <data name="Audio_Refused" xml:space="preserve"><value>Windows hat die Anfrage abgelehnt: {0}</value></data>
+  <data name="Audio_SetDefault" xml:space="preserve"><value>Als Standardgerät festlegen</value></data>
+  <data name="Audio_UnknownDevice" xml:space="preserve"><value>Unbekanntes Gerät</value></data>
+  <data name="Audio_VolumeOf" xml:space="preserve"><value>Lautstärke von {0}</value></data>
+  <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Oder drücken Sie überall {0}.</value></data>
+  <data name="Balloon_RunningText" xml:space="preserve"><value>Klicken Sie auf das Bluetooth-Symbol im Infobereich.</value></data>
+  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Device Tray läuft</value></data>
+  <data name="Balloon_UpdateText" xml:space="preserve"><value>Hier klicken, um die Neuerungen zu sehen und herunterzuladen.</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Device Tray {0} ist verfügbar</value></data>
+  <data name="Bt_CantConnectKind" xml:space="preserve"><value>Windows erlaubt Apps nicht, diese Art von Gerät zu verbinden. Schalten Sie es ein, dann verbindet es sich von selbst.</value></data>
+  <data name="Bt_CantDisconnectKind" xml:space="preserve"><value>Windows erlaubt Apps nicht, diese Art von Gerät zu trennen. Schalten Sie es aus oder verwenden Sie die Bluetooth-Einstellungen.</value></data>
+  <data name="Bt_Connect" xml:space="preserve"><value>Verbinden</value></data>
+  <data name="Bt_ConnectFailed" xml:space="preserve"><value>Verbindung fehlgeschlagen</value></data>
+  <data name="Bt_Connected" xml:space="preserve"><value>Verbunden</value></data>
+  <data name="Bt_ConnectedBattery" xml:space="preserve"><value>Verbunden · {0} %</value></data>
+  <data name="Bt_Connecting" xml:space="preserve"><value>Verbindung wird hergestellt…</value></data>
+  <data name="Bt_CouldNotOpen" xml:space="preserve"><value>Windows konnte das Gerät nicht öffnen.</value></data>
+  <data name="Bt_Disconnect" xml:space="preserve"><value>Trennen</value></data>
+  <data name="Bt_DisconnectFailed" xml:space="preserve"><value>Trennen fehlgeschlagen</value></data>
+  <data name="Bt_Disconnecting" xml:space="preserve"><value>Verbindung wird getrennt…</value></data>
+  <data name="Bt_NoResponse" xml:space="preserve"><value>Das Gerät reagiert nicht. Stellen Sie sicher, dass es eingeschaltet und in Reichweite ist.</value></data>
+  <data name="Bt_NotAccepted" xml:space="preserve"><value>Das Gerät hat die Verbindung nicht angenommen.</value></data>
+  <data name="Bt_NotConnected" xml:space="preserve"><value>Nicht verbunden</value></data>
+  <data name="Bt_NotConnectedAuto" xml:space="preserve"><value>Nicht verbunden · verbindet sich beim Einschalten</value></data>
+  <data name="Bt_NotDisconnected" xml:space="preserve"><value>Das Gerät hat die Verbindung nicht getrennt.</value></data>
+  <data name="Bt_NotPaired" xml:space="preserve"><value>Das Gerät ist nicht mehr gekoppelt.</value></data>
+  <data name="Bt_StillConnected" xml:space="preserve"><value>Das Gerät ist noch verbunden. Möglicherweise hält Windows oder eine andere App die Verbindung.</value></data>
+  <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Schalten Sie zuerst Bluetooth ein.</value></data>
+  <data name="Common_Dismiss" xml:space="preserve"><value>Schließen</value></data>
+  <data name="Flyout_A11yName" xml:space="preserve"><value>Bluetooth- und Audiogeräte</value></data>
+  <data name="Flyout_AddDevice" xml:space="preserve"><value>Gerät in den Bluetooth-Einstellungen hinzufügen</value></data>
+  <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Bluetooth ist nicht verfügbar. Schalten Sie den Flugzeugmodus aus oder prüfen Sie den Funkschalter.</value></data>
+  <data name="Flyout_BluetoothOff" xml:space="preserve"><value>Bluetooth ist ausgeschaltet</value></data>
+  <data name="Flyout_HideHidden" xml:space="preserve"><value>Ausgeblendete Geräte verbergen</value></data>
+  <data name="Flyout_NoAdapter" xml:space="preserve"><value>Kein Bluetooth-Adapter gefunden. Schließen Sie einen an oder aktivieren Sie ihn im Geräte-Manager.</value></data>
+  <data name="Flyout_NoDevices" xml:space="preserve"><value>Noch keine gekoppelten Geräte.</value></data>
+  <data name="Flyout_NoPlayback" xml:space="preserve"><value>Keine Wiedergabegeräte.</value></data>
+  <data name="Flyout_NoRecording" xml:space="preserve"><value>Keine Aufnahmegeräte.</value></data>
+  <data name="Flyout_NothingToCycle" xml:space="preserve"><value>Keine Wiedergabegeräte zum Wechseln.</value></data>
+  <data name="Flyout_Playback" xml:space="preserve"><value>Wiedergabe</value></data>
+  <data name="Flyout_RadioOffFailed" xml:space="preserve"><value>Bluetooth konnte nicht ausgeschaltet werden.</value></data>
+  <data name="Flyout_RadioOnFailed" xml:space="preserve"><value>Bluetooth konnte nicht eingeschaltet werden.</value></data>
+  <data name="Flyout_RadioTip" xml:space="preserve"><value>Bluetooth ein- oder ausschalten</value></data>
+  <data name="Flyout_Recording" xml:space="preserve"><value>Aufnahme</value></data>
+  <data name="Flyout_ShowHidden" xml:space="preserve"><value>Ausgeblendete Geräte anzeigen ({0})</value></data>
+  <data name="Flyout_SwitchedTo" xml:space="preserve"><value>Ausgabe auf {0} umgeschaltet</value></data>
+  <data name="HotkeyBox_Press" xml:space="preserve"><value>Tastenkombination drücken…</value></data>
+  <data name="Hotkey_CtrlAlt" xml:space="preserve"><value>Strg+Alt entspricht auf vielen Tastaturen AltGr und würde die Eingabe von Zeichen (@, €, …) blockieren; fügen Sie Win hinzu oder wählen Sie eine andere Taste.</value></data>
+  <data name="Hotkey_Empty" xml:space="preserve"><value>Die Tastenkombination ist leer.</value></data>
+  <data name="Hotkey_InUse" xml:space="preserve"><value>{0} wird bereits von Windows oder einer anderen App verwendet.</value></data>
+  <data name="Hotkey_Invalid" xml:space="preserve"><value>„{0}“ ist keine gültige Tastenkombination.</value></data>
+  <data name="Hotkey_NeedKey" xml:space="preserve"><value>Fügen Sie nach den Zusatztasten eine Taste hinzu, z. B. Win+Umschalt+B.</value></data>
+  <data name="Hotkey_NeedModifier" xml:space="preserve"><value>Verwenden Sie mindestens eine Zusatztaste (Strg, Alt, Umschalt oder Win).</value></data>
+  <data name="Hotkey_None" xml:space="preserve"><value>Keine</value></data>
+  <data name="Hotkey_OneKey" xml:space="preserve"><value>Eine Tastenkombination darf nur eine normale Taste enthalten.</value></data>
+  <data name="Hotkey_RegisterFailed" xml:space="preserve"><value>{0} konnte nicht registriert werden.</value></data>
+  <data name="Hotkey_RepeatedModifier" xml:space="preserve"><value>Die Taste „{0}“ kommt doppelt vor.</value></data>
+  <data name="Hotkey_ShiftAlone" xml:space="preserve"><value>Nur Umschalt würde das Tippen blockieren; fügen Sie Strg, Alt oder Win hinzu.</value></data>
+  <data name="Hotkey_UnknownKey" xml:space="preserve"><value>Unbekannte Taste „{0}“.</value></data>
+  <data name="Hotkey_UsedFor" xml:space="preserve"><value>{0} wird bereits für „{1}“ verwendet.</value></data>
+  <data name="Item_AddFavorite" xml:space="preserve"><value>Zu Favoriten hinzufügen</value></data>
+  <data name="Item_Hide" xml:space="preserve"><value>Aus der Liste ausblenden</value></data>
+  <data name="Item_NewName" xml:space="preserve"><value>Neuer Name</value></data>
+  <data name="Item_RemoveFavorite" xml:space="preserve"><value>Aus Favoriten entfernen</value></data>
+  <data name="Item_Rename" xml:space="preserve"><value>Umbenennen…</value></data>
+  <data name="Item_RestoreName" xml:space="preserve"><value>Ursprünglichen Namen wiederherstellen</value></data>
+  <data name="Item_Show" xml:space="preserve"><value>In der Liste anzeigen</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Windows-Sprache</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>Über Device Tray</value></data>
+  <data name="Menu_BluetoothSettings" xml:space="preserve"><value>Bluetooth-Einstellungen</value></data>
+  <data name="Menu_Exit" xml:space="preserve"><value>Beenden</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Einstellungen…</value></data>
+  <data name="Menu_SoundSettings" xml:space="preserve"><value>Soundeinstellungen</value></data>
+  <data name="Notice_ChangeInSettings" xml:space="preserve"><value>Ändern Sie sie in den Einstellungen.</value></data>
+  <data name="Notice_Error" xml:space="preserve"><value>Etwas ist schiefgelaufen: {0}</value></data>
+  <data name="Notice_LoadFailed" xml:space="preserve"><value>Einige Geräte konnten nicht geladen werden. Details stehen im Protokoll.</value></data>
+  <data name="Osd_PlaybackDevice" xml:space="preserve"><value>Wiedergabegerät</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>Info</value></data>
+  <data name="Settings_AboutButton" xml:space="preserve"><value>Über Device Tray</value></data>
+  <data name="Settings_CheckUpdates" xml:space="preserve"><value>Automatisch nach Updates suchen</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Einmal täglich fragt Device Tray bei GitHub nach einer neueren Version. Es werden keine Daten über Sie oder Ihre Geräte gesendet.</value></data>
+  <data name="Settings_CycleOutput" xml:space="preserve"><value>Zum nächsten Wiedergabegerät wechseln</value></data>
+  <data name="Settings_Devices" xml:space="preserve"><value>Geräte</value></data>
+  <data name="Settings_DevicesHint" xml:space="preserve"><value>Klicken Sie im Bereich mit der rechten Maustaste auf ein Gerät, um es umzubenennen, auszublenden, oben anzuheften oder beim Verbinden automatisch dorthin zu wechseln.</value></data>
+  <data name="Settings_Flyout" xml:space="preserve"><value>Bereich</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>Allgemein</value></data>
+  <data name="Settings_HiddenCount" xml:space="preserve"><value>Ausgeblendete Geräte: {0}</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>Wird sofort übernommen.</value></data>
+  <data name="Settings_OpenFlyout" xml:space="preserve"><value>Bereich öffnen</value></data>
+  <data name="Settings_OpenFolder" xml:space="preserve"><value>Einstellungsordner öffnen</value></data>
+  <data name="Settings_OpenLog" xml:space="preserve"><value>Protokoll öffnen</value></data>
+  <data name="Settings_RemoveShortcut" xml:space="preserve"><value>Tastenkombination entfernen</value></data>
+  <data name="Settings_RenamedCount" xml:space="preserve"><value>Umbenannte Geräte: {0}</value></data>
+  <data name="Settings_RestoreNames" xml:space="preserve"><value>Namen wiederherstellen</value></data>
+  <data name="Settings_RestoreShortcuts" xml:space="preserve"><value>Standardkombinationen wiederherstellen</value></data>
+  <data name="Settings_SettingsFile" xml:space="preserve"><value>Einstellungsdatei:</value></data>
+  <data name="Settings_Shortcuts" xml:space="preserve"><value>Tastenkombinationen</value></data>
+  <data name="Settings_ShortcutsHint" xml:space="preserve"><value>Klicken Sie in ein Feld und drücken Sie die neue Kombination. Die Rücktaste entfernt die Tastenkombination.</value></data>
+  <data name="Settings_ShowAll" xml:space="preserve"><value>Alle anzeigen</value></data>
+  <data name="Settings_ShowBattery" xml:space="preserve"><value>Akkustand von Bluetooth-Geräten anzeigen</value></data>
+  <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Hinweis anzeigen, wenn das Wiedergabegerät per Tastenkombination wechselt</value></data>
+  <data name="Settings_ShowSliders" xml:space="preserve"><value>Lautstärkeregler anzeigen</value></data>
+  <data name="Settings_StartWithWindows" xml:space="preserve"><value>Mit Windows starten</value></data>
+  <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>Läuft nach der Anmeldung unauffällig im Infobereich.</value></data>
+  <data name="Settings_StartupError" xml:space="preserve"><value>Der Autostart konnte nicht geändert werden: {0}</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Design</value></data>
+  <data name="Settings_ThemeHint" xml:space="preserve"><value>„System“ folgt der Farbe der Windows-Taskleiste.</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Device Tray-Einstellungen</value></data>
+  <data name="Startup_ByPolicy" xml:space="preserve"><value>Der Autostart wird durch eine Richtlinie Ihrer Organisation gesteuert.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Der Autostart wurde im Task-Manager deaktiviert. Aktivieren Sie ihn dort wieder: Task-Manager → Autostart-Apps → Device Tray.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>Diese Kopie von Device Tray kann nicht mit Windows starten.</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dunkel</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Hell</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>System</value></data>
+  <data name="Tooltip_Output" xml:space="preserve"><value>Ausgabe: {0}</value></data>
+</root>

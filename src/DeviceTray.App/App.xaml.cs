@@ -1,0 +1,645 @@
+﻿using System.ComponentModel;
+using System.Globalization;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using DeviceTray.App.Native;
+using DeviceTray.App.Services;
+using DeviceTray.App.Views;
+using DeviceTray.Core.Hotkeys;
+using DeviceTray.Core.Layout;
+using DeviceTray.Core.Localization;
+using DeviceTray.Core.Services;
+using DeviceTray.Core.Settings;
+using DeviceTray.Core.Updates;
+using DeviceTray.Core.ViewModels;
+using DeviceTray.Platform;
+using DeviceTray.Platform.Audio;
+using DeviceTray.Platform.Bluetooth;
+
+namespace DeviceTray.App;
+
+/// <summary>Composition root: wires services, view-models, tray icon, hotkeys and windows.</summary>
+public partial class App : Application
+{
+    private SingleInstance? _singleInstance;
+    private JsonSettingsStore? _store;
+    private SettingsManager? _settings;
+    private WinRtBluetoothService? _bluetooth;
+    private CoreAudioService? _audio;
+    private FlyoutViewModel? _flyoutViewModel;
+    private SettingsViewModel? _settingsViewModel;
+    private FlyoutWindow? _flyout;
+    private SettingsWindow? _settingsWindow;
+    private OsdWindow? _osd;
+    private TrayIcon? _tray;
+    private HotkeyRegistrar? _hotkeys;
+    private ThemeManager? _theme;
+    private IStartupRegistration? _startup;
+    private Window? _menuHost;
+    private DispatcherTimer? _tooltipTimer;
+    private DataLocation? _location;
+    private CultureInfo _systemUiCulture = CultureInfo.CurrentUICulture;
+    private UpdateChecker? _updates;
+    private UpdateCheckResult? _lastUpdate;
+    private DispatcherTimer? _updateTimer;
+    private HttpClient? _http;
+    private AboutViewModel? _aboutViewModel;
+    private AboutWindow? _aboutWindow;
+
+    private static Version AppVersion { get; } = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0, 0);
+
+    private AppEdition Edition => PackageInfo.IsPackaged ? AppEdition.Store
+        : _location?.IsPortable == true ? AppEdition.Portable
+        : AppEdition.Standard;
+
+    internal static bool IsShuttingDown { get; private set; }
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        _singleInstance = new SingleInstance();
+        if (!_singleInstance.IsFirstInstance)
+        {
+            _singleInstance.SignalFirstInstance();
+            _singleInstance.Dispose();
+            _singleInstance = null;
+            IsShuttingDown = true;
+            Shutdown();
+            return;
+        }
+
+        // Portable (Data next to the exe), Store or per-user folders: decided before anything is logged or loaded.
+        bool packaged = PackageInfo.IsPackaged;
+        _location = DataLocation.ForCurrentProcess(packaged);
+        Log.SetDirectory(_location.LogDirectory);
+        bool migrated = _location.MigrateFrom(DataLocation.LegacySettingsDirectory);
+
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Error("Unhandled exception", args.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            Log.Error("Unobserved task exception", args.Exception);
+            args.SetObserved();
+        };
+
+        bool background = e.Args.Any(a => string.Equals(a, StartupRegistration.BackgroundArgument, StringComparison.OrdinalIgnoreCase))
+            || PackageInfo.WasLaunchedByStartupTask();
+        Log.Info($"Starting {AppVersion.ToString(3)} (background={background}, edition={Edition}, data={_location.SettingsDirectory}{(migrated ? ", settings copied from the old folder" : string.Empty)})");
+
+        _store = new JsonSettingsStore(_location.SettingsFile);
+        _settings = new SettingsManager(_store);
+        Strings.Culture = Strings.Resolve(_settings.Current.Language, _systemUiCulture);
+        if (_store.LastError is { } settingsError)
+        {
+            Log.Error(settingsError);
+        }
+
+        _settings.SaveFailed += (_, message) => Log.Error("Saving settings failed: " + message);
+
+        _theme = new ThemeManager(this);
+        _theme.Apply(_settings.Current.Theme);
+        _theme.Changed += (_, _) => OnThemeChanged();
+
+        _bluetooth = new WinRtBluetoothService();
+        _bluetooth.Error += (_, message) => Log.Error(message);
+        _audio = new CoreAudioService();
+        _audio.Error += (_, message) => Log.Error(message);
+
+        _flyoutViewModel = new FlyoutViewModel(_bluetooth, _audio, _settings, new WpfDispatcher(Dispatcher));
+        _flyoutViewModel.OutputSwitched += OnOutputSwitched;
+        _flyoutViewModel.PropertyChanged += (_, _) => ScheduleTooltipUpdate();
+        _flyoutViewModel.BluetoothDevices.CollectionChanged += (_, _) => ScheduleTooltipUpdate();
+
+        _flyout = new FlyoutWindow { DataContext = _flyoutViewModel };
+        _flyout.SettingsRequested += (_, _) => ShowSettings();
+
+        _startup = packaged
+            ? new PackagedStartupRegistration()
+            : new StartupRegistration(Environment.ProcessPath ?? string.Empty);
+        TryRepairStartup();
+
+        _hotkeys = new HotkeyRegistrar();
+        _hotkeys.Pressed += OnHotkeyPressed;
+        var binder = new HotkeyBinder(_hotkeys);
+        _settingsViewModel = new SettingsViewModel(_settings, _startup, binder.Apply)
+        {
+            SettingsFilePath = _store.FilePath,
+            ShowUpdateSettings = !packaged,
+        };
+        _settingsViewModel.LanguageChanged += (_, _) => ApplyLanguage();
+        _settingsViewModel.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(SettingsViewModel.Theme))
+            {
+                _theme.Apply(_settings.Current.Theme);
+            }
+        };
+        _settingsViewModel.ApplyStoredHotkeys();
+
+        _tray = new TrayIcon();
+        _tray.LeftClick += (_, p) => ToggleFlyout(new PixelPoint(p.X, p.Y));
+        _tray.RightClick += (_, p) => ShowTrayMenu();
+        _tray.Show();
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+
+        try
+        {
+            _flyoutViewModel.Start();
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or UnauthorizedAccessException)
+        {
+            Log.Error("Starting device services failed", ex);
+            _flyoutViewModel.ShowNotice(Strings.Get("Notice_LoadFailed"));
+        }
+
+        _singleInstance.ListenForActivation(() => Dispatcher.BeginInvoke(() => ShowFlyout(null)));
+        ReportHotkeyProblems();
+
+        if (_settings.Current.IsFirstRun)
+        {
+            _settings.Update(_ => { }); // creates the settings file
+            _tray.ShowBalloon(
+                Strings.Get("Balloon_RunningTitle"),
+                $"{Strings.Get("Balloon_RunningText")} {DescribeHotkey(_settings.Current.OpenFlyoutHotkey)}".TrimEnd());
+        }
+
+        if (!packaged)
+        {
+            StartUpdateChecks();
+        }
+
+        int renderIndex = Array.FindIndex(e.Args, a => string.Equals(a, "--render-flyout", StringComparison.OrdinalIgnoreCase));
+        if (renderIndex >= 0 && renderIndex + 1 < e.Args.Length)
+        {
+            RenderFlyoutAndExit(e.Args[renderIndex + 1]);
+            return;
+        }
+
+        foreach (var (option, show) in new (string, Func<Window?>)[]
+        {
+            ("--render-settings", () => { ShowSettings(); return _settingsWindow; }),
+            ("--render-about", () => { ShowAbout(); return _aboutWindow; }),
+        })
+        {
+            int index = Array.FindIndex(e.Args, a => string.Equals(a, option, StringComparison.OrdinalIgnoreCase));
+            if (index >= 0 && index + 1 < e.Args.Length)
+            {
+                RenderWindowAndExit(show, e.Args[index + 1]);
+                return;
+            }
+        }
+
+        if (!background)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => ShowFlyout(null));
+        }
+
+        ScheduleTooltipUpdate();
+    }
+
+    /// <summary>Docs / Store screenshots: shows the Settings or About window, saves its content as PNG and exits.</summary>
+    private void RenderWindowAndExit(Func<Window?> show, string path)
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            var window = show();
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+            {
+                try
+                {
+                    if (window?.Content is System.Windows.FrameworkElement content)
+                    {
+                        // The client area: content plus its margin, drawn through a brush so the margin offset is kept.
+                        var size = new Size(content.ActualWidth + content.Margin.Left + content.Margin.Right, content.ActualHeight + content.Margin.Top + content.Margin.Bottom);
+                        var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(content);
+                        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                            (int)Math.Ceiling(size.Width * dpi.DpiScaleX), (int)Math.Ceiling(size.Height * dpi.DpiScaleY),
+                            dpi.PixelsPerInchX, dpi.PixelsPerInchY, System.Windows.Media.PixelFormats.Pbgra32);
+                        var visual = new System.Windows.Media.DrawingVisual();
+                        using (var dc = visual.RenderOpen())
+                        {
+                            dc.DrawRectangle(window.Background, null, new Rect(size));
+                            var brush = new System.Windows.Media.VisualBrush(content) { Stretch = System.Windows.Media.Stretch.None };
+                            dc.DrawRectangle(brush, null, new Rect(new Point(content.Margin.Left, content.Margin.Top), new Size(content.ActualWidth, content.ActualHeight)));
+                        }
+
+                        bitmap.Render(visual);
+                        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                        using var stream = System.IO.File.Create(path);
+                        encoder.Save(stream);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Rendering a window failed", ex);
+                }
+
+                ExitApp();
+            });
+        };
+        timer.Start();
+    }
+
+    /// <summary>Diagnostics / docs: waits for devices, shows the flyout, saves it as PNG and exits. Changes nothing.</summary>
+    private void RenderFlyoutAndExit(string path)
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            ShowFlyout(null);
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+            {
+                try
+                {
+                    _flyout?.SaveSnapshot(path);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Rendering the flyout failed", ex);
+                }
+
+                ExitApp();
+            });
+        };
+        timer.Start();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        IsShuttingDown = true;
+        if (_singleInstance is null)
+        {
+            base.OnExit(e); // second instance that only signalled the first one
+            return;
+        }
+
+        Log.Info("Exiting");
+        _tooltipTimer?.Stop();
+        _updateTimer?.Stop();
+        _http?.Dispose();
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        _hotkeys?.Dispose();
+        _tray?.Dispose();
+        _flyoutViewModel?.Dispose();
+        SafeDispose(_bluetooth);
+        SafeDispose(_audio);
+        _settings?.Flush();
+        _theme?.Dispose();
+        _singleInstance?.Dispose();
+        base.OnExit(e);
+    }
+
+    private static void SafeDispose(IDisposable? disposable)
+    {
+        try
+        {
+            disposable?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Dispose failed", ex);
+        }
+    }
+
+    private static string DescribeHotkey(string? hotkey) =>
+        string.IsNullOrWhiteSpace(hotkey) ? string.Empty : Strings.Format("Balloon_RunningHotkey", hotkey);
+
+    // ---- Flyout -------------------------------------------------------------------------------------------------
+
+    private void ToggleFlyout(PixelPoint? anchor)
+    {
+        if (_flyout is null)
+        {
+            return;
+        }
+
+        if (_flyout.IsVisible)
+        {
+            _flyout.HideFlyout();
+        }
+        else if (!_flyout.JustHidden)
+        {
+            ShowFlyout(anchor);
+        }
+    }
+
+    private void ShowFlyout(PixelPoint? anchor)
+    {
+        if (_flyout is null || IsShuttingDown)
+        {
+            return;
+        }
+
+        try
+        {
+            _flyout.ShowAt(anchor);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            Log.Error("Showing the flyout failed", ex);
+        }
+    }
+
+    private void OnHotkeyPressed(object? sender, HotkeyAction action)
+    {
+        switch (action)
+        {
+            case HotkeyAction.OpenFlyout:
+                ToggleFlyout(null);
+                break;
+            case HotkeyAction.CycleOutput:
+                _flyoutViewModel?.CycleOutput();
+                break;
+        }
+    }
+
+    private void OnOutputSwitched(object? sender, string name)
+    {
+        if (_settings?.Current.ShowCycleNotification != true || _flyout?.IsVisible == true)
+        {
+            return;
+        }
+
+        _osd ??= new OsdWindow();
+        _osd.ShowMessage(name);
+    }
+
+    // ---- Tray menu ----------------------------------------------------------------------------------------------
+
+    private void ShowTrayMenu()
+    {
+        _flyout?.HideFlyout();
+
+        // A context menu needs a foreground window of ours, otherwise it doesn't close when clicking elsewhere.
+        _menuHost ??= CreateMenuHost();
+        _menuHost.Show();
+        NativeMethods.SetForegroundWindow(new WindowInteropHelper(_menuHost).Handle);
+
+        var menu = new ContextMenu { Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
+        menu.Items.Add(MenuItem(Strings.Get("Menu_Open"), () => ShowFlyout(null), bold: true));
+        menu.Items.Add(MenuItem(Strings.Get("Menu_Settings"), ShowSettings));
+        menu.Items.Add(new Separator());
+        var startup = MenuItem(Strings.Get("Settings_StartWithWindows"), () =>
+        {
+            if (_settingsViewModel is not null)
+            {
+                _settingsViewModel.StartWithWindows = !_settingsViewModel.StartWithWindows;
+            }
+        });
+        startup.IsChecked = _startup?.IsEnabled == true;
+        menu.Items.Add(startup);
+        menu.Items.Add(MenuItem(Strings.Get("Menu_BluetoothSettings"), () => _flyout?.OpenUri("ms-settings:bluetooth")));
+        menu.Items.Add(MenuItem(Strings.Get("Menu_SoundSettings"), () => _flyout?.OpenUri("ms-settings:sound")));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(MenuItem(Strings.Get("Menu_About"), ShowAbout));
+        menu.Items.Add(MenuItem(Strings.Get("Menu_Exit"), ExitApp));
+        menu.Closed += (_, _) => _menuHost?.Hide();
+        menu.IsOpen = true;
+    }
+
+    private static Window CreateMenuHost()
+    {
+        var host = new Window
+        {
+            Width = 0,
+            Height = 0,
+            Left = -32000,
+            Top = -32000,
+            WindowStyle = WindowStyle.None,
+            ShowInTaskbar = false,
+            ShowActivated = true,
+            AllowsTransparency = true,
+            Background = System.Windows.Media.Brushes.Transparent,
+            Title = "Device Tray menu",
+        };
+        host.SourceInitialized += (_, _) => NativeMethods.HideFromAltTab(new WindowInteropHelper(host).Handle);
+        return host;
+    }
+
+    private static MenuItem MenuItem(string header, Action action, bool bold = false)
+    {
+        var item = new MenuItem { Header = header, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal };
+        item.Click += (_, _) => action();
+        return item;
+    }
+
+    private void ExitApp()
+    {
+        IsShuttingDown = true;
+        _aboutWindow?.Close();
+        _settingsWindow?.Close();
+        _flyout?.Close();
+        _osd?.Close();
+        _menuHost?.Close();
+        Shutdown();
+    }
+
+    // ---- Settings -----------------------------------------------------------------------------------------------
+
+    private void ShowSettings()
+    {
+        if (_settingsViewModel is null || _theme is null || _hotkeys is null)
+        {
+            return;
+        }
+
+        if (_settingsWindow is null)
+        {
+            _settingsWindow = new SettingsWindow(_settingsViewModel, suspended =>
+            {
+                _hotkeys.Suspend(suspended);
+            }, _theme.IsDark);
+            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            _settingsWindow.AboutRequested += (_, _) => ShowAbout();
+            _settingsWindow.Show();
+        }
+
+        if (_settingsWindow.WindowState == WindowState.Minimized)
+        {
+            _settingsWindow.WindowState = WindowState.Normal;
+        }
+
+        _settingsWindow.Activate();
+    }
+
+    private void ShowAbout()
+    {
+        if (_theme is null)
+        {
+            return;
+        }
+
+        if (_aboutWindow is null)
+        {
+            _aboutViewModel = new AboutViewModel(AppVersion, Edition, _updates, _lastUpdate);
+            _aboutWindow = new AboutWindow(_aboutViewModel, _theme.IsDark);
+            _aboutWindow.Closed += (_, _) =>
+            {
+                _aboutWindow = null;
+                _aboutViewModel = null;
+            };
+            _aboutWindow.Show();
+        }
+
+        if (_aboutWindow.WindowState == WindowState.Minimized)
+        {
+            _aboutWindow.WindowState = WindowState.Normal;
+        }
+
+        _aboutWindow.Activate();
+    }
+
+    // ---- Language -----------------------------------------------------------------------------------------------
+
+    /// <summary>The user picked another language in Settings: open windows and the tray switch at once.</summary>
+    private void ApplyLanguage()
+    {
+        if (_settings is null)
+        {
+            return;
+        }
+
+        Strings.Culture = Strings.Resolve(_settings.Current.Language, _systemUiCulture);
+        Log.Info($"Language: {Strings.Language}");
+        _flyoutViewModel?.RefreshTexts();
+        _settingsViewModel?.RefreshTexts();
+        _aboutViewModel?.RefreshTexts();
+        ScheduleTooltipUpdate();
+    }
+
+    // ---- Updates (exe / portable build) -------------------------------------------------------------------------
+
+    private void StartUpdateChecks()
+    {
+        if (_settings is null)
+        {
+            return;
+        }
+
+        _http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DeviceTray", AppVersion.ToString(3)));
+        _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+        _updates = new UpdateChecker(FetchLatestReleaseAsync, _settings, AppVersion);
+
+        // First look shortly after start (not during sign-in rush), then the hourly tick checks whether a day has passed.
+        _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        _updateTimer.Tick += async (_, _) =>
+        {
+            _updateTimer.Interval = TimeSpan.FromHours(1);
+            await CheckForUpdatesInBackgroundAsync();
+        };
+        _updateTimer.Start();
+    }
+
+    private async Task<string?> FetchLatestReleaseAsync(CancellationToken cancellationToken)
+    {
+        using var response = await _http!.GetAsync(new Uri(UpdateChecker.LatestReleaseApi), cancellationToken).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null; // no release published yet
+        }
+
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task CheckForUpdatesInBackgroundAsync()
+    {
+        if (_updates is null || !_updates.IsDue() || IsShuttingDown)
+        {
+            return;
+        }
+
+        var result = await _updates.CheckAsync();
+        Log.Info($"Update check: {result.Status}{(result.Update is { } u ? " " + UpdateChecker.Format(u.Version) : string.Empty)}");
+        if (result.Update is not { } update || IsShuttingDown)
+        {
+            return;
+        }
+
+        _lastUpdate = result;
+        _tray?.ShowBalloon(
+            Strings.Format("Balloon_UpdateTitle", UpdateChecker.Format(update.Version)),
+            Strings.Get("Balloon_UpdateText"),
+            ShowAbout);
+    }
+
+    private void ReportHotkeyProblems()
+    {
+        var problems = new[] { _settingsViewModel?.OpenFlyoutHotkeyError, _settingsViewModel?.CycleOutputHotkeyError }
+            .Where(p => p is not null)
+            .ToList();
+        if (problems.Count > 0)
+        {
+            _flyoutViewModel?.ShowNotice(string.Join(" ", problems) + " " + Strings.Get("Notice_ChangeInSettings"), TimeSpan.FromSeconds(20));
+        }
+    }
+
+    private void TryRepairStartup()
+    {
+        try
+        {
+            (_startup as StartupRegistration)?.Repair(); // the Store build's startup task needs no repair
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or System.IO.IOException)
+        {
+            Log.Error("Repairing the startup entry failed", ex);
+        }
+    }
+
+    // ---- Theme / tooltip ----------------------------------------------------------------------------------------
+
+    /// <summary>DPI or resolution changed: the tray icon bitmap must be re-rendered at the new size.</summary>
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => _tray?.Rerender());
+
+    private void OnThemeChanged()
+    {
+        _settingsWindow?.ApplyTitleBar(_theme?.IsDark == true);
+        _aboutWindow?.ApplyTitleBar(_theme?.IsDark == true);
+        UpdateTrayIcon();
+    }
+
+    private void ScheduleTooltipUpdate()
+    {
+        if (_tooltipTimer is null)
+        {
+            _tooltipTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+            _tooltipTimer.Tick += (_, _) =>
+            {
+                _tooltipTimer.Stop();
+                UpdateTrayIcon();
+            };
+        }
+
+        _tooltipTimer.Stop();
+        _tooltipTimer.Start();
+    }
+
+    private void UpdateTrayIcon()
+    {
+        if (_tray is null || _flyoutViewModel is null)
+        {
+            return;
+        }
+
+        _tray.SetTooltip(_flyoutViewModel.BuildTooltip());
+        _tray.SetState(ThemeManager.IsTaskbarLight, _flyoutViewModel.AnyBluetoothConnected);
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        Log.Error("Unhandled UI exception", e.Exception);
+        e.Handled = true; // a tray utility should survive a bad event rather than vanish
+        _flyoutViewModel?.ShowNotice(Strings.Format("Notice_Error", e.Exception.Message));
+    }
+}

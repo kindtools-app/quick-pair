@@ -1,0 +1,293 @@
+using DeviceTray.Core.Hotkeys;
+using DeviceTray.Core.Localization;
+using DeviceTray.Core.Mvvm;
+using DeviceTray.Core.Services;
+using DeviceTray.Core.Settings;
+
+namespace DeviceTray.Core.ViewModels;
+
+/// <summary>Settings window. Changes apply immediately (no OK/Cancel), like Windows Settings.</summary>
+public sealed class SettingsViewModel : ObservableObject
+{
+    private readonly SettingsManager _settings;
+    private readonly IStartupRegistration _startup;
+    private readonly Func<IReadOnlyDictionary<HotkeyAction, string?>, IReadOnlyDictionary<HotkeyAction, string>> _applyHotkeys;
+    private readonly Dictionary<HotkeyAction, string?> _errors = [];
+    private string? _startupError;
+
+    /// <param name="applyHotkeys">Registers the given hotkeys, returning an error per action that failed.</param>
+    public SettingsViewModel(
+        SettingsManager settings,
+        IStartupRegistration startup,
+        Func<IReadOnlyDictionary<HotkeyAction, string?>, IReadOnlyDictionary<HotkeyAction, string>> applyHotkeys)
+    {
+        _settings = settings;
+        _startup = startup;
+        _applyHotkeys = applyHotkeys;
+        ClearOpenFlyoutHotkeyCommand = new RelayCommand(() => SetHotkey(HotkeyAction.OpenFlyout, null));
+        ClearCycleOutputHotkeyCommand = new RelayCommand(() => SetHotkey(HotkeyAction.CycleOutput, null));
+        ResetHotkeysCommand = new RelayCommand(ResetHotkeys);
+        ResetHiddenCommand = new RelayCommand(() => _settings.Update(s => s.Hidden.Clear()), () => HiddenCount > 0);
+        ResetNamesCommand = new RelayCommand(() => _settings.Update(s => s.DisplayNames.Clear()), () => RenamedCount > 0);
+        _settings.Changed += (_, _) => RaiseCounts();
+    }
+
+    /// <summary>Raised after the user picked another UI language; the app applies it and calls <see cref="RefreshTexts"/>.</summary>
+    public event EventHandler? LanguageChanged;
+
+    public IReadOnlyList<Choice<ThemeMode>> ThemeOptions =>
+    [
+        new(ThemeMode.System, Strings.Get("Theme_System")),
+        new(ThemeMode.Light, Strings.Get("Theme_Light")),
+        new(ThemeMode.Dark, Strings.Get("Theme_Dark")),
+    ];
+
+    /// <summary>"" = Windows language, then every translation by its own name ("Deutsch", "Polski", …).</summary>
+    public IReadOnlyList<Choice<string>> LanguageOptions =>
+    [
+        new(string.Empty, Strings.Get("Language_System")),
+        .. Strings.SupportedLanguages.Select(code => new Choice<string>(code, Strings.NativeName(code))),
+    ];
+
+    public string Language
+    {
+        get => _settings.Current.Language;
+        set
+        {
+            value ??= string.Empty;
+            if (!string.Equals(value, Language, StringComparison.Ordinal))
+            {
+                _settings.Update(s => s.Language = value);
+                OnPropertyChanged();
+                LanguageChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    public bool CheckForUpdates
+    {
+        get => _settings.Current.CheckForUpdates;
+        set => UpdateBool(value, CheckForUpdates, s => s.CheckForUpdates = value);
+    }
+
+    /// <summary>The Store build updates itself: the option is hidden there.</summary>
+    public bool ShowUpdateSettings { get; init; } = true;
+
+    public bool StartWithWindows
+    {
+        get => _startup.IsEnabled;
+        set
+        {
+            try
+            {
+                _startup.SetEnabled(value);
+                StartupError = null;
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException or InvalidOperationException)
+            {
+                StartupError = Strings.Format("Settings_StartupError", ex.Message);
+            }
+
+            OnPropertyChanged();
+        }
+    }
+
+    public string? StartupError
+    {
+        get => _startupError;
+        private set => SetProperty(ref _startupError, value);
+    }
+
+    public ThemeMode Theme
+    {
+        get => _settings.Current.Theme;
+        set
+        {
+            if (value != Theme)
+            {
+                _settings.Update(s => s.Theme = value);
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public bool ShowBattery
+    {
+        get => _settings.Current.ShowBattery;
+        set => UpdateBool(value, ShowBattery, s => s.ShowBattery = value);
+    }
+
+    public bool ShowVolumeSliders
+    {
+        get => _settings.Current.ShowVolumeSliders;
+        set => UpdateBool(value, ShowVolumeSliders, s => s.ShowVolumeSliders = value);
+    }
+
+    public bool ShowCycleNotification
+    {
+        get => _settings.Current.ShowCycleNotification;
+        set => UpdateBool(value, ShowCycleNotification, s => s.ShowCycleNotification = value);
+    }
+
+    public string OpenFlyoutHotkey => Display(_settings.Current.OpenFlyoutHotkey);
+
+    public string CycleOutputHotkey => Display(_settings.Current.CycleOutputHotkey);
+
+    public string? OpenFlyoutHotkeyError => _errors.GetValueOrDefault(HotkeyAction.OpenFlyout);
+
+    public string? CycleOutputHotkeyError => _errors.GetValueOrDefault(HotkeyAction.CycleOutput);
+
+    public int HiddenCount => _settings.Current.Hidden.Count;
+
+    public int RenamedCount => _settings.Current.DisplayNames.Count;
+
+    public string HiddenCountText => Strings.Format("Settings_HiddenCount", HiddenCount);
+
+    public string RenamedCountText => Strings.Format("Settings_RenamedCount", RenamedCount);
+
+    public int AutoSwitchCount => _settings.Current.AutoSwitchOutputs.Count;
+
+    public RelayCommand ClearOpenFlyoutHotkeyCommand { get; }
+
+    public RelayCommand ClearCycleOutputHotkeyCommand { get; }
+
+    public RelayCommand ResetHotkeysCommand { get; }
+
+    public RelayCommand ResetHiddenCommand { get; }
+
+    public RelayCommand ResetNamesCommand { get; }
+
+    public string SettingsFilePath { get; init; } = string.Empty;
+
+    /// <summary>Re-reads every text after the UI language changed (hotkey errors are produced again in the new language).</summary>
+    public void RefreshTexts()
+    {
+        if (_errors.Count > 0)
+        {
+            ApplyStoredHotkeys();
+        }
+
+        StartupError = null;
+        OnAllPropertiesChanged();
+    }
+
+    /// <summary>Registers the hotkeys stored in settings (app start). Errors are shown next to each hotkey.</summary>
+    public void ApplyStoredHotkeys()
+    {
+        var errors = _applyHotkeys(CurrentMap());
+        _errors.Clear();
+        foreach (var (action, error) in errors)
+        {
+            _errors[action] = error;
+        }
+
+        RaiseHotkeys();
+    }
+
+    /// <summary>
+    /// Sets a hotkey (null/empty disables it). Invalid or already-taken combinations are rejected and the previous
+    /// hotkey stays active. Returns true when the new hotkey is in effect.
+    /// </summary>
+    public bool SetHotkey(HotkeyAction action, string? text)
+    {
+        string? normalized = null;
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            if (!Hotkey.TryParse(text, out var parsed, out var parseError))
+            {
+                _errors[action] = parseError;
+                RaiseHotkeys();
+                return false;
+            }
+
+            normalized = parsed.ToString();
+        }
+
+        var previous = CurrentMap();
+        var proposed = new Dictionary<HotkeyAction, string?>(previous) { [action] = normalized };
+        var errors = _applyHotkeys(proposed);
+        if (errors.TryGetValue(action, out var error))
+        {
+            _applyHotkeys(previous); // restore what was working
+            _errors[action] = error;
+            RaiseHotkeys();
+            return false;
+        }
+
+        _errors.Clear();
+        foreach (var (a, e) in errors)
+        {
+            _errors[a] = e;
+        }
+
+        _settings.Update(s =>
+        {
+            if (action == HotkeyAction.OpenFlyout)
+            {
+                s.OpenFlyoutHotkey = normalized ?? string.Empty;
+            }
+            else
+            {
+                s.CycleOutputHotkey = normalized ?? string.Empty;
+            }
+        });
+        RaiseHotkeys();
+        return true;
+    }
+
+    private void ResetHotkeys()
+    {
+        _settings.Update(s =>
+        {
+            s.OpenFlyoutHotkey = AppSettings.DefaultOpenFlyoutHotkey;
+            s.CycleOutputHotkey = AppSettings.DefaultCycleOutputHotkey;
+        });
+        ApplyStoredHotkeys();
+    }
+
+    private Dictionary<HotkeyAction, string?> CurrentMap() => new()
+    {
+        [HotkeyAction.OpenFlyout] = _settings.Current.OpenFlyoutHotkey,
+        [HotkeyAction.CycleOutput] = _settings.Current.CycleOutputHotkey,
+    };
+
+    private static string Display(string? hotkey) => string.IsNullOrWhiteSpace(hotkey) ? Strings.Get("Hotkey_None") : hotkey;
+
+    private void UpdateBool(bool value, bool current, Action<AppSettings> change)
+    {
+        if (value != current)
+        {
+            _settings.Update(change);
+        }
+    }
+
+    private void RaiseHotkeys()
+    {
+        OnPropertyChanged(nameof(OpenFlyoutHotkey));
+        OnPropertyChanged(nameof(CycleOutputHotkey));
+        OnPropertyChanged(nameof(OpenFlyoutHotkeyError));
+        OnPropertyChanged(nameof(CycleOutputHotkeyError));
+    }
+
+    private void RaiseCounts()
+    {
+        OnPropertyChanged(nameof(HiddenCount));
+        OnPropertyChanged(nameof(RenamedCount));
+        OnPropertyChanged(nameof(HiddenCountText));
+        OnPropertyChanged(nameof(RenamedCountText));
+        OnPropertyChanged(nameof(CheckForUpdates));
+        OnPropertyChanged(nameof(AutoSwitchCount));
+        OnPropertyChanged(nameof(ShowBattery));
+        OnPropertyChanged(nameof(ShowVolumeSliders));
+        OnPropertyChanged(nameof(ShowCycleNotification));
+        OnPropertyChanged(nameof(Theme));
+        ResetHiddenCommand.RaiseCanExecuteChanged();
+        ResetNamesCommand.RaiseCanExecuteChanged();
+    }
+}
+
+/// <summary>A choice in a combo box: the stored value and its (translated) label.</summary>
+public sealed record Choice<T>(T Value, string Label)
+{
+    public override string ToString() => Label;
+}

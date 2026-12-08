@@ -1,0 +1,141 @@
+# Device Tray
+
+A small, fast notification-area utility that brings back the quick Bluetooth flyout Windows 11 removed — and adds one-click audio switching.
+
+Free, no ads, no tracking. By [Kindtools](https://kindtools-app.github.io) · [Support on Ko-fi](https://ko-fi.com/kindtools) · [Report a problem](https://github.com/kindtools-app/device-tray/issues)
+
+| Dark | Light |
+|---|---|
+| ![Flyout, dark theme](docs/flyout-dark.png) | ![Flyout, light theme](docs/flyout-light.png) |
+
+## Features
+
+- **Tray flyout** – left-click the Bluetooth icon in the notification area (or press **Win+Shift+B**). It opens next to the tray on whichever edge the taskbar is on, on the monitor you clicked, at that monitor's DPI. It follows the Windows light/dark theme and accent color, and high-contrast mode.
+- **Bluetooth devices** – every paired device with a type icon, its connection state and **battery %** when Windows knows it. The list updates live. **Click a device to connect or disconnect it.**
+  - Audio devices (headphones, headsets, speakers) connect the same way the Sound control panel's *Connect* does. The app sends `KSPROPERTY_ONESHOT_RECONNECT` / `DISCONNECT` through `IKsControl` to the Bluetooth audio driver's kernel-streaming filters.
+  - Bluetooth LE devices: the app opens a GATT session with *maintain connection*.
+  - The row shows *Connecting… / Couldn't connect* (the reason is in a tooltip) and recovers by itself.
+  - When Bluetooth is off the flyout says so and offers an on/off switch. It also tells you when there is no adapter, or when airplane mode or a hardware switch blocks Bluetooth.
+- **Audio** – lists active playback and recording devices and ticks the default.
+  - **Click a device to make it the default for all roles** (console, multimedia, communications). This uses the same `IPolicyConfig` interface Windows itself uses.
+  - Each device has a volume slider (the mouse wheel works on it) and a mute button.
+  - *Switch to this device when it connects*: right-click a playback device to turn it on. Your headset then becomes the default output as soon as it shows up.
+- **Hotkeys** (configurable, with conflict detection):
+  - **Win+Shift+B** opens the flyout.
+  - **Win+Shift+O** switches to the next playback device and shows a short on-screen notice.
+- **Per-device customization** (right-click any device):
+  - Add to favorites (pinned to the top).
+  - Rename (inline).
+  - Hide (with *Show hidden devices* in the footer).
+- **Settings** (gear icon or right-click the tray icon): start with Windows, theme, language, update check, battery display, volume sliders, the cycle notice, hotkeys, and resetting hidden devices and names.
+- **Languages:** English, Polish, German, French, Spanish and Italian. The Windows display language is used by default; Settings → Language switches immediately.
+- **About window** (tray menu → *About Device Tray*): version and edition, update check, Ko-fi, license and privacy policy (both readable offline).
+- **Where settings live** (`settings.json`, and the log `devicetray.log`):
+  - portable: the `Data` folder next to `DeviceTray.exe`, whenever the app may write there. The first portable start copies existing settings from `%APPDATA%\DeviceTray` (nothing is deleted);
+  - exe in a read-only folder (e.g. Program Files): `%APPDATA%\DeviceTray` (log in `%LOCALAPPDATA%\DeviceTray`);
+  - Microsoft Store version: the app's own data folder managed by Windows;
+  - `DEVICETRAY_DATA=<folder>` overrides all of the above (a separate test profile).
+- **Update check** (exe / portable only): once a day an anonymous request to the GitHub releases API. A newer version shows a notice with a link; nothing is downloaded automatically. Turn it off in Settings. The Store version doesn't check, the Store updates it. Details: [PRIVACY.md](PRIVACY.md).
+- Only one copy runs at a time. Launching it again just opens the flyout.
+
+Works on Windows 10 (1809+) and Windows 11, x64.
+
+## Install / run
+
+- **Microsoft Store** (recommended): signed, updates itself.
+- **Portable zip** from GitHub Releases: unzip the `Device Tray` folder anywhere (also a USB stick); settings stay in its `Data` folder. Windows SmartScreen may warn on first start because the exe isn't code-signed: *More info → Run anyway*. Compare the file with `SHA256SUMS.txt` from the release.
+
+1. Copy `DeviceTray.exe` anywhere (it is self-contained: no .NET installation needed).
+2. Run it. On first start a notification shows where the icon is.
+   - **Windows 11:** new tray icons start hidden in the overflow (^). Drag the icon onto the taskbar, or turn it on in *Settings → Personalization → Taskbar → Other system tray icons*.
+3. Optional: right-click the icon → **Start with Windows** (off by default). The exe writes to `HKCU\…\Run` with `--background`, so it starts quietly; if you move the exe, the entry follows it on the next start. Running from a USB stick, leave it off. The Store version uses a Windows startup task instead (Task Manager → Startup apps).
+
+Command-line options:
+
+| Option | Meaning |
+|---|---|
+| `--background` | Start without opening the flyout (used by autostart). |
+| `--render-flyout <file.png>` | Diagnostics: load devices, save a PNG of the flyout, exit. Changes nothing. |
+
+To remove the app: turn off *Start with Windows* (or delete the `DeviceTray` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), exit it, and delete the exe with its `Data` folder (or `%APPDATA%\DeviceTray` and `%LOCALAPPDATA%\DeviceTray`). The Store version uninstalls like any Store app.
+
+## Build
+
+Requires the .NET 10 SDK.
+
+```powershell
+dotnet build
+dotnet test tests/DeviceTray.Tests             # 239 tests; "Hardware" ones are read-only
+dotnet test tests/DeviceTray.Tests --filter "Category!=Hardware"
+./publish.ps1                                  # tests + dist\<version>\: exe, portable zip, MSIX, SHA256SUMS.txt
+```
+
+## Architecture
+
+```
+src/DeviceTray.Core       net10.0, no Windows APIs: models, view-models, connect state machine, list merging,
+                          hotkey parsing/validation, settings (JSON, debounced atomic save), flyout placement math
+src/DeviceTray.Platform   Windows implementations behind Core interfaces:
+                          WinRtBluetoothService (DeviceWatcher ×2, Radio, battery), BluetoothAudioConnector (IKsControl),
+                          CoreAudioService (MMDevice, IAudioEndpointVolume, IPolicyConfig), StartupRegistration
+src/DeviceTray.App        WPF shell: tray icon, flyout/settings/OSD windows, RegisterHotKey, theme, single instance
+tests/DeviceTray.Tests    xUnit: view-models with fake services and FakeTimeProvider, settings on unicode paths,
+                          placement for every taskbar edge/DPI/negative-coordinate monitors, COM contract checks
+                          (IIDs, vtable slot order, struct sizes), read-only hardware smoke tests
+```
+
+Some implementation notes:
+
+- **Threading.** WinRT watcher callbacks and Core Audio notifications arrive on thread-pool / MTA threads.
+  - Services only raise snapshot events. The view-model marshals them to the UI thread through `IUiDispatcher`.
+  - All Core Audio COM calls run on MTA threads. Notification callbacks never take the service lock, because `Unregister*Callback` waits for in-flight callbacks and taking the lock there could deadlock.
+- **Connect state machine.** The stack only *accepts* a connect request; the real result is what the device watcher reports afterwards.
+  - A row goes *Connecting → Connected* when the watcher reports the device connected.
+  - It goes *Connecting → Failed* when the request is rejected or nothing happens within 20 s. A failure clears itself after 6 s.
+  - If the device reaches the target state early, the request completes early.
+  - If the device is unpaired mid-request, the request is cancelled quietly.
+- **DeviceWatcher lifecycle.** When a watcher aborts (Bluetooth stack restart, adapter unplugged) it is restarted. Devices it reported stay listed until the new run has finished enumerating, so the list doesn't flicker empty.
+- **Hotkeys.** `RegisterHotKey` with `MOD_NOREPEAT` detects conflicts with other apps and between the app's own two hotkeys. Ctrl+Alt+letter is rejected because Ctrl+Alt acts as AltGr on Polish, German and other layouts and would block typing ą, ł, @…. Our own hotkeys are really unregistered while you record a new one.
+
+## Verified vs. not verified
+
+Verified on the development machine (Windows 10 Pro 22H2 19045):
+
+- Everything in the test suite.
+- Audio enumeration, defaults, volume reading and topology→KS-filter resolution against real hardware (read-only).
+- The Bluetooth watchers listing 3 paired devices (classic headset, classic speaker, BLE mouse), with types and battery read correctly.
+- Rendering in dark and light themes, the published single-file exe, and single-instance hand-off.
+- Switching the default playback device through `IPolicyConfig`, using an opt-in test you run with `DEVICETRAY_ALLOW_DEFAULT_SWITCH=1`.
+  - All three roles changed.
+  - The change notification updated the list.
+  - The original default for each role was restored afterwards.
+
+**Not verified on real hardware.** The Bluetooth adapter on the development machine was absent or disabled during development, and the dev rules said not to change the default device or disconnect anything without asking. So these were never exercised end-to-end:
+
+- an actual connect/disconnect through `IKsControl`;
+- the radio on/off switch;
+
+- auto-switch firing on a real headset;
+- the flyout with a vertical or top taskbar and on a mixed-DPI multi-monitor setup (covered by unit tests of the pixel math only);
+- Windows 11.
+
+## Known limitations
+
+- **Classic (non-LE) keyboards, mice and gamepads can't be connected or disconnected by apps.** Windows exposes no API for that. They reconnect by themselves when switched on. The row is still listed with its battery level.
+- **BLE disconnect** only drops the link if nothing else holds it. HID devices are usually kept connected by Windows; the row then reports *Couldn't disconnect*.
+- **Battery %** appears only for devices that report it to Windows (hands-free headsets, LE devices with a Battery Service), and only while connected.
+- **`IPolicyConfig` is undocumented.** It has been stable from Windows 7 to 11, but Microsoft could change it.
+- If the Bluetooth radio switch is controlled by policy (MDM, airplane mode), the toggle is hidden and the flyout explains why.
+- The tray icon is a monochrome Bluetooth glyph with an accent dot while any device is connected. Its size is chosen from the primary monitor's DPI.
+
+## Releasing
+
+1. Bump `<Version>` in `Directory.Build.props` (`publish.ps1` refuses to overwrite an existing `dist\<version>`).
+2. `./publish.ps1` → `dist\<version>\`.
+3. **GitHub** (`kindtools-app/device-tray`): create a release with tag `v<version>` and attach `DeviceTray-<version>-portable.zip`, `DeviceTray.exe` and `SHA256SUMS.txt`. The update check reads the latest non-prerelease release's tag.
+4. **Microsoft Store:** fill `packaging\store-identity.json` with the three values from Partner Center → Product identity, run `publish.ps1` again for the new version, and upload `DeviceTray-<version>.msix`. Privacy policy URL for the listing: the published PRIVACY.md.
+   - Local test of the package: turn on Developer Mode, unzip the .msix (it's a zip) and run `Add-AppxPackage -Register <folder>\AppxManifest.xml`; or sign it with a test certificate.
+
+## License
+
+Source code: [PolyForm Strict 1.0.0](LICENSE), with an additional permission to use official builds for any purpose, including at work. Redistribution is not allowed; please link to the official downloads.

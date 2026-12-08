@@ -1,0 +1,652 @@
+using DeviceTray.Core.Localization;
+using DeviceTray.Core.Models;
+using DeviceTray.Core.Services;
+using DeviceTray.Platform.Audio;
+using WinRadioState = Windows.Devices.Radios.RadioState;
+using Windows.Devices.Bluetooth.GenericAttributeProfile;
+using Windows.Devices.Bluetooth;
+using Windows.Devices.Enumeration;
+using Windows.Devices.Radios;
+
+namespace DeviceTray.Platform.Bluetooth;
+
+/// <summary>
+/// Paired Bluetooth devices via two association-endpoint <see cref="DeviceWatcher"/>s (Classic and LE), the Bluetooth
+/// radio via <see cref="Radio"/>, battery levels from the device-node property, and connect/disconnect through
+/// <see cref="BluetoothAudioConnector"/> (audio devices) or a GATT session (LE devices).
+/// <para>Watcher callbacks run on thread-pool threads; all shared state is guarded by <c>_gate</c>.</para>
+/// </summary>
+public sealed class WinRtBluetoothService : IBluetoothService
+{
+    private static readonly TimeSpan PublishDelay = TimeSpan.FromMilliseconds(120);
+    private static readonly TimeSpan BatteryInterval = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan WatcherRestartDelay = TimeSpan.FromSeconds(3);
+
+    private readonly object _gate = new();
+    private readonly BluetoothAudioConnector _audioConnector;
+    private readonly Dictionary<string, DeviceInformation> _devices = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, int> _battery = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, LeConnection> _leConnections = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<WatcherSlot> _watchers = [];
+    private readonly Timer _publishTimer;
+    private readonly Timer _batteryTimer;
+    private readonly SemaphoreSlim _radioLock = new(1, 1);
+    private IReadOnlySet<Guid> _audioContainers = new HashSet<Guid>();
+    private IReadOnlyList<BluetoothDeviceInfo> _snapshot = [];
+    private HashSet<string> _connectedIds = new(StringComparer.OrdinalIgnoreCase);
+    private DeviceWatcher? _adapterWatcher;
+    private Radio? _radio;
+    private Core.Models.RadioState _radioState = Core.Models.RadioState.Unknown;
+    private bool _started;
+    private volatile bool _disposed;
+
+    public WinRtBluetoothService(BluetoothAudioConnector? audioConnector = null)
+    {
+        _audioConnector = audioConnector ?? new BluetoothAudioConnector();
+        _publishTimer = new Timer(_ => Publish(), null, Timeout.Infinite, Timeout.Infinite);
+        _batteryTimer = new Timer(_ => _ = RefreshBatteryAsync(), null, Timeout.Infinite, Timeout.Infinite);
+    }
+
+    public event EventHandler<IReadOnlyList<BluetoothDeviceInfo>>? DevicesChanged;
+
+    public event EventHandler<Core.Models.RadioState>? RadioStateChanged;
+
+    /// <summary>Unexpected failures, for logging.</summary>
+    public event EventHandler<string>? Error;
+
+    public Core.Models.RadioState RadioState => _radioState;
+
+    public IReadOnlyList<BluetoothDeviceInfo> Devices => Volatile.Read(ref _snapshot);
+
+    public void Start()
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_started)
+            {
+                return;
+            }
+
+            _started = true;
+            _watchers.Add(new WatcherSlot(BluetoothDevice.GetDeviceSelectorFromPairingState(true)));
+            _watchers.Add(new WatcherSlot(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true)));
+            foreach (var slot in _watchers)
+            {
+                StartWatcher(slot);
+            }
+        }
+
+        _ = InitializeRadioAsync();
+        StartAdapterWatcher();
+        _batteryTimer.Change(TimeSpan.FromSeconds(2), BatteryInterval);
+    }
+
+    public async Task<ConnectResult> ConnectAsync(string deviceId, CancellationToken cancellationToken = default)
+    {
+        var info = Find(deviceId);
+        if (info is null)
+        {
+            return ConnectResult.Fail(Strings.Get("Bt_NotPaired"));
+        }
+
+        if (_radioState is Core.Models.RadioState.Off or Core.Models.RadioState.Disabled or Core.Models.RadioState.NotPresent)
+        {
+            return ConnectResult.Fail(Strings.Get("Bt_TurnOnFirst"));
+        }
+
+        if ((info.HasAudio || DeviceClassifier.IsAudioKind(info.Kind)) && info.ContainerId is { } container)
+        {
+            return await Task.Run(() => _audioConnector.Connect(container), cancellationToken).ConfigureAwait(false);
+        }
+
+        if (info.Transport == BluetoothTransport.LowEnergy)
+        {
+            return await ConnectLowEnergyAsync(deviceId).ConfigureAwait(false);
+        }
+
+        return ConnectResult.Fail(Strings.Get("Bt_CantConnectKind"));
+    }
+
+    public async Task<ConnectResult> DisconnectAsync(string deviceId, CancellationToken cancellationToken = default)
+    {
+        var info = Find(deviceId);
+        if (info is null)
+        {
+            return ConnectResult.Fail(Strings.Get("Bt_NotPaired"));
+        }
+
+        if ((info.HasAudio || DeviceClassifier.IsAudioKind(info.Kind)) && info.ContainerId is { } container)
+        {
+            return await Task.Run(() => _audioConnector.Disconnect(container), cancellationToken).ConfigureAwait(false);
+        }
+
+        if (info.Transport == BluetoothTransport.LowEnergy)
+        {
+            LeConnection? connection;
+            lock (_gate)
+            {
+                _leConnections.Remove(deviceId, out connection);
+            }
+
+            connection?.Dispose();
+            return ConnectResult.Ok; // Windows drops the link if nothing else (e.g. the HID driver) uses it.
+        }
+
+        return ConnectResult.Fail(Strings.Get("Bt_CantDisconnectKind"));
+    }
+
+    public async Task<bool> SetRadioStateAsync(bool turnOn)
+    {
+        var radio = _radio;
+        if (radio is null)
+        {
+            return false;
+        }
+
+        await _radioLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            var access = await Radio.RequestAccessAsync();
+            if (access != RadioAccessStatus.Allowed)
+            {
+                Error?.Invoke(this, $"Radio access: {access}");
+                return false;
+            }
+
+            var status = await radio.SetStateAsync(turnOn ? WinRadioState.On : WinRadioState.Off);
+            UpdateRadioState(radio);
+            return status == RadioAccessStatus.Allowed;
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            Error?.Invoke(this, "Changing the radio failed: " + ex.Message);
+            return false;
+        }
+        finally
+        {
+            _radioLock.Release();
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _publishTimer.Dispose();
+        _batteryTimer.Dispose();
+        List<WatcherSlot> watchers;
+        List<LeConnection> connections;
+        lock (_gate)
+        {
+            watchers = [.. _watchers];
+            connections = [.. _leConnections.Values];
+            _leConnections.Clear();
+        }
+
+        foreach (var slot in watchers)
+        {
+            StopWatcher(slot);
+        }
+
+        if (_adapterWatcher is { } adapterWatcher)
+        {
+            adapterWatcher.Added -= OnAdapterChanged;
+            adapterWatcher.Removed -= OnAdapterRemoved;
+            TryStop(adapterWatcher);
+        }
+
+        foreach (var connection in connections)
+        {
+            connection.Dispose();
+        }
+
+        if (_radio is { } radio)
+        {
+            radio.StateChanged -= OnRadioStateChanged;
+        }
+    }
+
+    // ---- Device watchers ---------------------------------------------------------------------------------------
+
+    private void StartWatcher(WatcherSlot slot)
+    {
+        var watcher = DeviceInformation.CreateWatcher(slot.Selector, AepProperties.Requested, DeviceInformationKind.AssociationEndpoint);
+        watcher.Added += OnAdded;
+        watcher.Updated += OnUpdated;
+        watcher.Removed += OnRemoved;
+        watcher.EnumerationCompleted += OnEnumerationCompleted;
+        watcher.Stopped += OnStopped;
+        slot.Watcher = watcher;
+        try
+        {
+            watcher.Start();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            Error?.Invoke(this, "Could not start the Bluetooth device watcher: " + ex.Message);
+            ScheduleRestart(slot);
+        }
+    }
+
+    private void StopWatcher(WatcherSlot slot)
+    {
+        if (slot.Watcher is not { } watcher)
+        {
+            return;
+        }
+
+        watcher.Added -= OnAdded;
+        watcher.Updated -= OnUpdated;
+        watcher.Removed -= OnRemoved;
+        watcher.EnumerationCompleted -= OnEnumerationCompleted;
+        watcher.Stopped -= OnStopped;
+        TryStop(watcher);
+        slot.Watcher = null;
+    }
+
+    private static void TryStop(DeviceWatcher watcher)
+    {
+        try
+        {
+            if (watcher.Status is DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted)
+            {
+                watcher.Stop();
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // Already stopping.
+        }
+    }
+
+    private void OnAdded(DeviceWatcher sender, DeviceInformation info)
+    {
+        lock (_gate)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _devices[info.Id] = info;
+            foreach (var slot in _watchers)
+            {
+                slot.Stale?.Remove(info.Id);
+            }
+        }
+
+        SchedulePublish();
+    }
+
+    private void OnUpdated(DeviceWatcher sender, DeviceInformationUpdate update)
+    {
+        lock (_gate)
+        {
+            if (_disposed || !_devices.TryGetValue(update.Id, out var info))
+            {
+                return;
+            }
+
+            info.Update(update);
+        }
+
+        SchedulePublish();
+    }
+
+    private void OnRemoved(DeviceWatcher sender, DeviceInformationUpdate update)
+    {
+        LeConnection? connection;
+        lock (_gate)
+        {
+            _devices.Remove(update.Id);
+            _battery.Remove(update.Id);
+            _leConnections.Remove(update.Id, out connection);
+        }
+
+        connection?.Dispose();
+        SchedulePublish();
+    }
+
+    private void OnEnumerationCompleted(DeviceWatcher sender, object args)
+    {
+        lock (_gate)
+        {
+            var slot = _watchers.FirstOrDefault(s => ReferenceEquals(s.Watcher, sender));
+            if (slot?.Stale is { } stale)
+            {
+                foreach (var id in stale)
+                {
+                    _devices.Remove(id);
+                    _battery.Remove(id);
+                }
+
+                slot.Stale = null;
+            }
+        }
+
+        SchedulePublish();
+    }
+
+    /// <summary>
+    /// Watchers stop on their own when aborted (e.g. Bluetooth stack restart, sleep/resume, adapter unplugged).
+    /// Restart them; devices they reported stay listed until the new watcher says otherwise.
+    /// </summary>
+    private void OnStopped(DeviceWatcher sender, object args)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        WatcherSlot? slot;
+        lock (_gate)
+        {
+            slot = _watchers.FirstOrDefault(s => ReferenceEquals(s.Watcher, sender));
+        }
+
+        if (slot is not null)
+        {
+            StopWatcher(slot);
+            ScheduleRestart(slot);
+        }
+    }
+
+    private void ScheduleRestart(WatcherSlot slot)
+    {
+        _ = Task.Delay(WatcherRestartDelay).ContinueWith(
+            _ =>
+            {
+                if (!_disposed && slot.Watcher is null)
+                {
+                    lock (_gate)
+                    {
+                        // Entries from the previous run stay visible until the new run finishes enumerating;
+                        // whatever it does not report again is dropped in OnEnumerationCompleted.
+                        slot.Stale = new HashSet<string>(_devices.Keys.Where(slot.Owns), StringComparer.OrdinalIgnoreCase);
+                    }
+
+                    StartWatcher(slot);
+                }
+            },
+            TaskScheduler.Default);
+    }
+
+    private void SchedulePublish()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            _publishTimer.Change(PublishDelay, Timeout.InfiniteTimeSpan);
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private void Publish()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        IReadOnlySet<Guid> audio;
+        try
+        {
+            audio = _audioConnector.GetAudioContainerIds();
+            _audioContainers = audio;
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidCastException)
+        {
+            audio = _audioContainers;
+            Error?.Invoke(this, "Reading audio endpoints failed: " + ex.Message);
+        }
+
+        List<BluetoothDeviceInfo> list;
+        bool newlyConnected;
+        lock (_gate)
+        {
+            list = new List<BluetoothDeviceInfo>(_devices.Count);
+            foreach (var d in _devices.Values)
+            {
+                int? battery = _battery.TryGetValue(d.Id, out var b) ? b : null;
+                list.Add(AepProperties.ToInfo(d.Id, d.Name, ToDictionary(d.Properties), audio, battery));
+            }
+
+            var connected = new HashSet<string>(list.Where(i => i.IsConnected).Select(i => i.Id), StringComparer.OrdinalIgnoreCase);
+            newlyConnected = connected.Except(_connectedIds).Any();
+            _connectedIds = connected;
+            Volatile.Write(ref _snapshot, list);
+        }
+
+        DevicesChanged?.Invoke(this, list);
+        if (newlyConnected)
+        {
+            // Headsets report battery a few seconds after the hands-free link comes up.
+            _ = Task.Delay(TimeSpan.FromSeconds(4)).ContinueWith(_ => RefreshBatteryAsync(), TaskScheduler.Default);
+        }
+    }
+
+    private static Dictionary<string, object?> ToDictionary(IReadOnlyDictionary<string, object> properties)
+    {
+        var dict = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var kv in properties)
+        {
+            dict[kv.Key] = kv.Value;
+        }
+
+        return dict;
+    }
+
+    private BluetoothDeviceInfo? Find(string id) =>
+        Devices.FirstOrDefault(d => string.Equals(d.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    // ---- Battery ----------------------------------------------------------------------------------------------
+
+    private async Task RefreshBatteryAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var connected = Devices.Where(d => d.IsConnected && d.ContainerId is not null).ToList();
+        bool changed = false;
+        foreach (var device in connected)
+        {
+            int? level = await ReadBatteryAsync(device.ContainerId!.Value).ConfigureAwait(false);
+            lock (_gate)
+            {
+                if (level is { } l)
+                {
+                    changed |= !_battery.TryGetValue(device.Id, out var old) || old != l;
+                    _battery[device.Id] = l;
+                }
+                else
+                {
+                    changed |= _battery.Remove(device.Id);
+                }
+            }
+        }
+
+        if (changed)
+        {
+            SchedulePublish();
+        }
+    }
+
+    internal async Task<int?> ReadBatteryAsync(Guid containerId)
+    {
+        try
+        {
+            string aqs = $"{AepProperties.DeviceContainerId}:=\"{{{containerId}}}\"";
+            var nodes = await DeviceInformation.FindAllAsync(aqs, [AepProperties.BatteryLevel], DeviceInformationKind.Device);
+            foreach (var node in nodes)
+            {
+                if (node.Properties.TryGetValue(AepProperties.BatteryLevel, out var value) && AepProperties.AsInt(value) is { } level and >= 0 and <= 100)
+                {
+                    return level;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is ArgumentException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
+        {
+            Error?.Invoke(this, "Reading battery failed: " + ex.Message);
+        }
+
+        return null;
+    }
+
+    // ---- Low Energy connect --------------------------------------------------------------------------------------
+
+    private async Task<ConnectResult> ConnectLowEnergyAsync(string deviceId)
+    {
+        try
+        {
+            var device = await BluetoothLEDevice.FromIdAsync(deviceId);
+            if (device is null)
+            {
+                return ConnectResult.Fail(Strings.Get("Bt_CouldNotOpen"));
+            }
+
+            var session = await GattSession.FromDeviceIdAsync(device.BluetoothDeviceId);
+            session.MaintainConnection = true;
+            LeConnection? old;
+            lock (_gate)
+            {
+                _leConnections.Remove(deviceId, out old);
+                _leConnections[deviceId] = new LeConnection(device, session);
+            }
+
+            old?.Dispose();
+
+            // Touching GATT starts the connection attempt immediately.
+            _ = device.GetGattServicesAsync(BluetoothCacheMode.Uncached);
+            return ConnectResult.Ok;
+        }
+        catch (Exception ex) when (ex is ArgumentException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            return ConnectResult.Fail(ex.Message);
+        }
+    }
+
+    private sealed class LeConnection(BluetoothLEDevice device, GattSession session) : IDisposable
+    {
+        public void Dispose()
+        {
+            session.MaintainConnection = false;
+            session.Dispose();
+            device.Dispose();
+        }
+    }
+
+    // ---- Radio ----------------------------------------------------------------------------------------------------
+
+    private async Task InitializeRadioAsync()
+    {
+        await _radioLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            Radio? radio = null;
+            var adapter = await BluetoothAdapter.GetDefaultAsync();
+            if (adapter is not null)
+            {
+                await Radio.RequestAccessAsync();
+                radio = await adapter.GetRadioAsync();
+            }
+
+            if (_radio is { } old && !ReferenceEquals(old, radio))
+            {
+                old.StateChanged -= OnRadioStateChanged;
+            }
+
+            _radio = radio;
+            if (radio is null)
+            {
+                SetRadioState(Core.Models.RadioState.NotPresent);
+                return;
+            }
+
+            radio.StateChanged -= OnRadioStateChanged;
+            radio.StateChanged += OnRadioStateChanged;
+            UpdateRadioState(radio);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Runtime.InteropServices.COMException or InvalidOperationException)
+        {
+            Error?.Invoke(this, "Bluetooth radio unavailable: " + ex.Message);
+            SetRadioState(Core.Models.RadioState.NotPresent);
+        }
+        finally
+        {
+            _radioLock.Release();
+        }
+    }
+
+    private void StartAdapterWatcher()
+    {
+        try
+        {
+            _adapterWatcher = DeviceInformation.CreateWatcher(BluetoothAdapter.GetDeviceSelector());
+            _adapterWatcher.Added += OnAdapterChanged;
+            _adapterWatcher.Removed += OnAdapterRemoved;
+            _adapterWatcher.Start();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            Error?.Invoke(this, "Could not watch Bluetooth adapters: " + ex.Message);
+        }
+    }
+
+    private void OnAdapterChanged(DeviceWatcher sender, DeviceInformation args) => _ = InitializeRadioAsync();
+
+    private void OnAdapterRemoved(DeviceWatcher sender, DeviceInformationUpdate args) => _ = InitializeRadioAsync();
+
+    private void OnRadioStateChanged(Radio sender, object args) => UpdateRadioState(sender);
+
+    private void UpdateRadioState(Radio radio) => SetRadioState(radio.State switch
+    {
+        WinRadioState.On => Core.Models.RadioState.On,
+        WinRadioState.Off => Core.Models.RadioState.Off,
+        WinRadioState.Disabled => Core.Models.RadioState.Disabled,
+        _ => Core.Models.RadioState.Unknown,
+    });
+
+    private void SetRadioState(Core.Models.RadioState state)
+    {
+        if (_disposed || _radioState == state)
+        {
+            return;
+        }
+
+        _radioState = state;
+        RadioStateChanged?.Invoke(this, state);
+    }
+
+    private sealed class WatcherSlot(string selector)
+    {
+        public string Selector { get; } = selector;
+
+        public DeviceWatcher? Watcher { get; set; }
+
+        /// <summary>Ids reported by the previous (aborted) run and not yet seen again.</summary>
+        public HashSet<string>? Stale { get; set; }
+
+        public bool IsLowEnergy { get; } = selector.Contains("BB7BB05E", StringComparison.OrdinalIgnoreCase);
+
+        public bool Owns(string id) => AepProperties.IsLowEnergyId(id) == IsLowEnergy;
+    }
+}

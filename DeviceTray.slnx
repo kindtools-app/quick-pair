@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DeviceTray.App/DeviceTray.App.csproj" />
+    <Project Path="src/DeviceTray.Core/DeviceTray.Core.csproj" />
+    <Project Path="src/DeviceTray.Platform/DeviceTray.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeviceTray.Tests/DeviceTray.Tests.csproj" />
+  </Folder>
+</Solution>

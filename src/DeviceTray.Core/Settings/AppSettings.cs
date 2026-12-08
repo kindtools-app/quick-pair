@@ -1,0 +1,120 @@
+using System.Text.Json.Serialization;
+
+namespace DeviceTray.Core.Settings;
+
+public enum ThemeMode
+{
+    System,
+    Light,
+    Dark,
+}
+
+/// <summary>User settings persisted as JSON in settings.json (folder: see <see cref="DataLocation"/>).</summary>
+public sealed class AppSettings
+{
+    public const int CurrentVersion = 1;
+    public const string DefaultOpenFlyoutHotkey = "Win+Shift+B";
+    public const string DefaultCycleOutputHotkey = "Win+Shift+O";
+
+    public int Version { get; set; } = CurrentVersion;
+
+    /// <summary>Device or endpoint ids pinned to the top of their list.</summary>
+    public HashSet<string> Favorites { get; set; } = NewSet();
+
+    /// <summary>Device or endpoint ids not shown in the flyout.</summary>
+    public HashSet<string> Hidden { get; set; } = NewSet();
+
+    /// <summary>Custom display names keyed by device or endpoint id.</summary>
+    public Dictionary<string, string> DisplayNames { get; set; } = NewMap();
+
+    /// <summary>Output endpoint ids that become the default as soon as they appear (e.g. a headset connecting).</summary>
+    public HashSet<string> AutoSwitchOutputs { get; set; } = NewSet();
+
+    /// <summary>Empty or null disables the hotkey.</summary>
+    public string? OpenFlyoutHotkey { get; set; } = DefaultOpenFlyoutHotkey;
+
+    public string? CycleOutputHotkey { get; set; } = DefaultCycleOutputHotkey;
+
+    public ThemeMode Theme { get; set; } = ThemeMode.System;
+
+    public bool ShowBattery { get; set; } = true;
+
+    public bool ShowVolumeSliders { get; set; } = true;
+
+    /// <summary>Show a small on-screen notice after cycling the output device with the hotkey.</summary>
+    public bool ShowCycleNotification { get; set; } = true;
+
+    /// <summary>UI language code ("en", "pl", …). Empty follows the Windows display language.</summary>
+    public string Language { get; set; } = string.Empty;
+
+    /// <summary>Look for a newer version on GitHub about once a day (exe / portable build only).</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>When the last update check finished (successfully or not), so restarts don't check again.</summary>
+    public DateTimeOffset? LastUpdateCheck { get; set; }
+
+    /// <summary>A newer version the user chose to skip; no notice is shown for it again.</summary>
+    public string? SkippedVersion { get; set; }
+
+    [JsonIgnore]
+    public bool IsFirstRun { get; set; }
+
+    /// <summary>Re-creates collections with case-insensitive comparers and drops junk (JSON gives default comparers / nulls).</summary>
+    public AppSettings Normalize()
+    {
+        Favorites = Clean(Favorites);
+        Hidden = Clean(Hidden);
+        AutoSwitchOutputs = Clean(AutoSwitchOutputs);
+        var names = NewMap();
+        foreach (var (key, value) in DisplayNames ?? [])
+        {
+            if (!string.IsNullOrWhiteSpace(key) && !string.IsNullOrWhiteSpace(value))
+            {
+                names[key] = value.Trim();
+            }
+        }
+
+        DisplayNames = names;
+        Language = Language?.Trim().ToLowerInvariant() ?? string.Empty;
+        if (!string.IsNullOrEmpty(Language) && !Localization.Strings.SupportedLanguages.Contains(Language))
+        {
+            Language = string.Empty;
+        }
+
+        if (!Enum.IsDefined(Theme))
+        {
+            Theme = ThemeMode.System;
+        }
+
+        Version = CurrentVersion;
+        return this;
+    }
+
+    public AppSettings Clone() => new AppSettings
+    {
+        Version = Version,
+        Favorites = NewSet(Favorites),
+        Hidden = NewSet(Hidden),
+        DisplayNames = new Dictionary<string, string>(DisplayNames, StringComparer.OrdinalIgnoreCase),
+        AutoSwitchOutputs = NewSet(AutoSwitchOutputs),
+        OpenFlyoutHotkey = OpenFlyoutHotkey,
+        CycleOutputHotkey = CycleOutputHotkey,
+        Theme = Theme,
+        ShowBattery = ShowBattery,
+        ShowVolumeSliders = ShowVolumeSliders,
+        ShowCycleNotification = ShowCycleNotification,
+        Language = Language,
+        CheckForUpdates = CheckForUpdates,
+        LastUpdateCheck = LastUpdateCheck,
+        SkippedVersion = SkippedVersion,
+        IsFirstRun = IsFirstRun,
+    };
+
+    private static HashSet<string> NewSet(IEnumerable<string>? items = null) =>
+        new(items ?? [], StringComparer.OrdinalIgnoreCase);
+
+    private static Dictionary<string, string> NewMap() => new(StringComparer.OrdinalIgnoreCase);
+
+    private static HashSet<string> Clean(HashSet<string>? set) =>
+        NewSet((set ?? []).Where(s => !string.IsNullOrWhiteSpace(s)));
+}

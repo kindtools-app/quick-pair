@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About_CheckFailed" xml:space="preserve"><value>Couldn't reach GitHub. Check your internet connection and try again.</value></data>
+  <data name="About_CheckNow" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="About_Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="About_Copyright" xml:space="preserve"><value>© 2026 {0}. Licensed under {1}.</value></data>
+  <data name="About_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="About_EditionPortable" xml:space="preserve"><value>portable</value></data>
+  <data name="About_EditionStandard" xml:space="preserve"><value>standard</value></data>
+  <data name="About_EditionStore" xml:space="preserve"><value>Microsoft Store</value></data>
+  <data name="About_License" xml:space="preserve"><value>License</value></data>
+  <data name="About_Privacy" xml:space="preserve"><value>Privacy policy</value></data>
+  <data name="About_ReportProblem" xml:space="preserve"><value>Report a problem</value></data>
+  <data name="About_Skip" xml:space="preserve"><value>Skip this version</value></data>
+  <data name="About_SupportButton" xml:space="preserve"><value>Support on Ko-fi</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Device Tray is free. If it saves you a few clicks every day, you can buy me a coffee. It keeps the app going.</value></data>
+  <data name="About_Tagline" xml:space="preserve"><value>Bluetooth and audio devices in one click. Free, no ads, no tracking.</value></data>
+  <data name="About_Title" xml:space="preserve"><value>About Device Tray</value></data>
+  <data name="About_UpToDate" xml:space="preserve"><value>You have the latest version.</value></data>
+  <data name="About_UpdateAvailable" xml:space="preserve"><value>Version {0} is available.</value></data>
+  <data name="About_UpdatesHint" xml:space="preserve"><value>Look for a newer version on GitHub.</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Action_CycleOutput" xml:space="preserve"><value>Cycle output device</value></data>
+  <data name="Action_OpenFlyout" xml:space="preserve"><value>Open flyout</value></data>
+  <data name="Audio_AdapterDefaultForCalls" xml:space="preserve"><value>{0} · default for calls</value></data>
+  <data name="Audio_AutoSwitchOff" xml:space="preserve"><value>Don't switch to this device automatically</value></data>
+  <data name="Audio_AutoSwitchOn" xml:space="preserve"><value>Switch to this device when it connects</value></data>
+  <data name="Audio_AutoSwitchTip" xml:space="preserve"><value>Switches here automatically when it connects</value></data>
+  <data name="Audio_DefaultDevice" xml:space="preserve"><value>Default device</value></data>
+  <data name="Audio_DefaultForCalls" xml:space="preserve"><value>Default for calls</value></data>
+  <data name="Audio_ErrorDefault" xml:space="preserve"><value>Couldn't make {0} the default device: {1}</value></data>
+  <data name="Audio_ErrorMute" xml:space="preserve"><value>Couldn't mute {0}: {1}</value></data>
+  <data name="Audio_ErrorUnmute" xml:space="preserve"><value>Couldn't unmute {0}: {1}</value></data>
+  <data name="Audio_ErrorVolume" xml:space="preserve"><value>Couldn't change the volume of {0}: {1}</value></data>
+  <data name="Audio_Gone" xml:space="preserve"><value>The audio device is no longer available.</value></data>
+  <data name="Audio_Mute" xml:space="preserve"><value>Mute</value></data>
+  <data name="Audio_MuteTip" xml:space="preserve"><value>Mute / unmute</value></data>
+  <data name="Audio_NoBluetoothAudio" xml:space="preserve"><value>This device has no Bluetooth audio connection that Windows can control.</value></data>
+  <data name="Audio_Refused" xml:space="preserve"><value>Windows refused the request: {0}</value></data>
+  <data name="Audio_SetDefault" xml:space="preserve"><value>Set as default device</value></data>
+  <data name="Audio_UnknownDevice" xml:space="preserve"><value>Unknown device</value></data>
+  <data name="Audio_VolumeOf" xml:space="preserve"><value>Volume of {0}</value></data>
+  <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Or press {0} anywhere.</value></data>
+  <data name="Balloon_RunningText" xml:space="preserve"><value>Click the Bluetooth icon in the notification area.</value></data>
+  <data name="Balloon_RunningTitle" xml:space="preserve"><value>Device Tray is running</value></data>
+  <data name="Balloon_UpdateText" xml:space="preserve"><value>Click here to see what's new and download it.</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Device Tray {0} is available</value></data>
+  <data name="Bt_CantConnectKind" xml:space="preserve"><value>Windows doesn't let apps connect this kind of device. Turn it on and it reconnects by itself.</value></data>
+  <data name="Bt_CantDisconnectKind" xml:space="preserve"><value>Windows doesn't let apps disconnect this kind of device. Turn it off or use Bluetooth settings.</value></data>
+  <data name="Bt_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Bt_ConnectFailed" xml:space="preserve"><value>Couldn't connect</value></data>
+  <data name="Bt_Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="Bt_ConnectedBattery" xml:space="preserve"><value>Connected · {0}%</value></data>
+  <data name="Bt_Connecting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="Bt_CouldNotOpen" xml:space="preserve"><value>Windows couldn't open the device.</value></data>
+  <data name="Bt_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Bt_DisconnectFailed" xml:space="preserve"><value>Couldn't disconnect</value></data>
+  <data name="Bt_Disconnecting" xml:space="preserve"><value>Disconnecting…</value></data>
+  <data name="Bt_NoResponse" xml:space="preserve"><value>The device didn't respond. Make sure it's turned on and in range.</value></data>
+  <data name="Bt_NotAccepted" xml:space="preserve"><value>The device did not accept the connection.</value></data>
+  <data name="Bt_NotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Bt_NotConnectedAuto" xml:space="preserve"><value>Not connected · connects when turned on</value></data>
+  <data name="Bt_NotDisconnected" xml:space="preserve"><value>The device did not disconnect.</value></data>
+  <data name="Bt_NotPaired" xml:space="preserve"><value>The device is no longer paired.</value></data>
+  <data name="Bt_StillConnected" xml:space="preserve"><value>The device is still connected. Windows or another app may be keeping it connected.</value></data>
+  <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Turn on Bluetooth first.</value></data>
+  <data name="Common_Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Flyout_A11yName" xml:space="preserve"><value>Bluetooth and audio devices</value></data>
+  <data name="Flyout_AddDevice" xml:space="preserve"><value>Add a device in Bluetooth settings</value></data>
+  <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Bluetooth is unavailable. Turn off airplane mode or check the wireless switch.</value></data>
+  <data name="Flyout_BluetoothOff" xml:space="preserve"><value>Bluetooth is turned off</value></data>
+  <data name="Flyout_HideHidden" xml:space="preserve"><value>Hide hidden devices</value></data>
+  <data name="Flyout_NoAdapter" xml:space="preserve"><value>No Bluetooth adapter found. Plug one in, or enable it in Device Manager.</value></data>
+  <data name="Flyout_NoDevices" xml:space="preserve"><value>No paired devices yet.</value></data>
+  <data name="Flyout_NoPlayback" xml:space="preserve"><value>No playback devices.</value></data>
+  <data name="Flyout_NoRecording" xml:space="preserve"><value>No recording devices.</value></data>
+  <data name="Flyout_NothingToCycle" xml:space="preserve"><value>No playback devices to switch between.</value></data>
+  <data name="Flyout_Playback" xml:space="preserve"><value>Playback</value></data>
+  <data name="Flyout_RadioOffFailed" xml:space="preserve"><value>Couldn't turn Bluetooth off.</value></data>
+  <data name="Flyout_RadioOnFailed" xml:space="preserve"><value>Couldn't turn Bluetooth on.</value></data>
+  <data name="Flyout_RadioTip" xml:space="preserve"><value>Turn Bluetooth on or off</value></data>
+  <data name="Flyout_Recording" xml:space="preserve"><value>Recording</value></data>
+  <data name="Flyout_ShowHidden" xml:space="preserve"><value>Show hidden devices ({0})</value></data>
+  <data name="Flyout_SwitchedTo" xml:space="preserve"><value>Switched output to {0}</value></data>
+  <data name="HotkeyBox_Press" xml:space="preserve"><value>Press a key combination…</value></data>
+  <data name="Hotkey_CtrlAlt" xml:space="preserve"><value>Ctrl+Alt is AltGr on many keyboards and would block typing characters; add Win or use another key.</value></data>
+  <data name="Hotkey_Empty" xml:space="preserve"><value>Hotkey is empty.</value></data>
+  <data name="Hotkey_InUse" xml:space="preserve"><value>{0} is already used by Windows or another app.</value></data>
+  <data name="Hotkey_Invalid" xml:space="preserve"><value>"{0}" is not a valid hotkey.</value></data>
+  <data name="Hotkey_NeedKey" xml:space="preserve"><value>Add a key after the modifiers, e.g. Win+Shift+B.</value></data>
+  <data name="Hotkey_NeedModifier" xml:space="preserve"><value>Use at least one modifier (Ctrl, Alt, Shift or Win).</value></data>
+  <data name="Hotkey_None" xml:space="preserve"><value>None</value></data>
+  <data name="Hotkey_OneKey" xml:space="preserve"><value>A hotkey can contain only one non-modifier key.</value></data>
+  <data name="Hotkey_RegisterFailed" xml:space="preserve"><value>{0} could not be registered.</value></data>
+  <data name="Hotkey_RepeatedModifier" xml:space="preserve"><value>Modifier "{0}" is repeated.</value></data>
+  <data name="Hotkey_ShiftAlone" xml:space="preserve"><value>Shift alone would block typing; add Ctrl, Alt or Win.</value></data>
+  <data name="Hotkey_UnknownKey" xml:space="preserve"><value>Unknown key "{0}".</value></data>
+  <data name="Hotkey_UsedFor" xml:space="preserve"><value>{0} is already used for "{1}".</value></data>
+  <data name="Item_AddFavorite" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="Item_Hide" xml:space="preserve"><value>Hide from list</value></data>
+  <data name="Item_NewName" xml:space="preserve"><value>New name</value></data>
+  <data name="Item_RemoveFavorite" xml:space="preserve"><value>Remove from favorites</value></data>
+  <data name="Item_Rename" xml:space="preserve"><value>Rename…</value></data>
+  <data name="Item_RestoreName" xml:space="preserve"><value>Restore original name</value></data>
+  <data name="Item_Show" xml:space="preserve"><value>Show in list</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Windows language</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>About Device Tray</value></data>
+  <data name="Menu_BluetoothSettings" xml:space="preserve"><value>Bluetooth settings</value></data>
+  <data name="Menu_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Settings…</value></data>
+  <data name="Menu_SoundSettings" xml:space="preserve"><value>Sound settings</value></data>
+  <data name="Notice_ChangeInSettings" xml:space="preserve"><value>Change it in Settings.</value></data>
+  <data name="Notice_Error" xml:space="preserve"><value>Something went wrong: {0}</value></data>
+  <data name="Notice_LoadFailed" xml:space="preserve"><value>Some devices couldn't be loaded. See the log for details.</value></data>
+  <data name="Osd_PlaybackDevice" xml:space="preserve"><value>Playback device</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>About</value></data>
+  <data name="Settings_AboutButton" xml:space="preserve"><value>About Device Tray</value></data>
+  <data name="Settings_CheckUpdates" xml:space="preserve"><value>Check for updates automatically</value></data>
+  <data name="Settings_CheckUpdatesHint" xml:space="preserve"><value>Once a day Device Tray asks GitHub whether a newer version exists. Nothing about you or your devices is sent.</value></data>
+  <data name="Settings_CycleOutput" xml:space="preserve"><value>Switch to next playback device</value></data>
+  <data name="Settings_Devices" xml:space="preserve"><value>Devices</value></data>
+  <data name="Settings_DevicesHint" xml:space="preserve"><value>Right-click a device in the flyout to rename it, hide it, pin it to the top or make it switch automatically when it connects.</value></data>
+  <data name="Settings_Flyout" xml:space="preserve"><value>Flyout</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>General</value></data>
+  <data name="Settings_HiddenCount" xml:space="preserve"><value>Hidden devices: {0}</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>Applies right away.</value></data>
+  <data name="Settings_OpenFlyout" xml:space="preserve"><value>Open the flyout</value></data>
+  <data name="Settings_OpenFolder" xml:space="preserve"><value>Open settings folder</value></data>
+  <data name="Settings_OpenLog" xml:space="preserve"><value>Open log</value></data>
+  <data name="Settings_RemoveShortcut" xml:space="preserve"><value>Remove shortcut</value></data>
+  <data name="Settings_RenamedCount" xml:space="preserve"><value>Renamed devices: {0}</value></data>
+  <data name="Settings_RestoreNames" xml:space="preserve"><value>Restore names</value></data>
+  <data name="Settings_RestoreShortcuts" xml:space="preserve"><value>Restore default shortcuts</value></data>
+  <data name="Settings_SettingsFile" xml:space="preserve"><value>Settings file:</value></data>
+  <data name="Settings_Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="Settings_ShortcutsHint" xml:space="preserve"><value>Click a box and press the new combination. Backspace removes the shortcut.</value></data>
+  <data name="Settings_ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="Settings_ShowBattery" xml:space="preserve"><value>Show battery level of Bluetooth devices</value></data>
+  <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Show a notice when the output device changes by hotkey</value></data>
+  <data name="Settings_ShowSliders" xml:space="preserve"><value>Show volume sliders</value></data>
+  <data name="Settings_StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>Runs quietly in the notification area after sign-in.</value></data>
+  <data name="Settings_StartupError" xml:space="preserve"><value>Couldn't change startup registration: {0}</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Settings_ThemeHint" xml:space="preserve"><value>System follows the Windows taskbar color.</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Device Tray settings</value></data>
+  <data name="Startup_ByPolicy" xml:space="preserve"><value>Start-up is controlled by your organization's policy.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Start-up was turned off in Task Manager. Turn it back on there: Task Manager → Startup apps → Device Tray.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>This copy of Device Tray can't start with Windows.</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>System</value></data>
+  <data name="Tooltip_Output" xml:space="preserve"><value>Output: {0}</value></data>
+</root>

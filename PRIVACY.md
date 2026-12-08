@@ -1,0 +1,47 @@
+# Device Tray – Privacy Policy
+
+Last updated: 8 December 2026
+
+Device Tray is a small Windows utility by Kindtools. It does not collect, store or send any personal data.
+There are no accounts, no ads, no analytics and no telemetry.
+
+## What stays on your computer
+
+- **Settings** (favorite, hidden and renamed devices, hotkeys, theme, language) are saved in a `settings.json` file:
+  - portable version: in the `Data` folder next to `DeviceTray.exe`;
+  - otherwise: in `%APPDATA%\DeviceTray` (Microsoft Store version: in the app's own data folder managed by Windows).
+- **A log file** (`devicetray.log`) with technical messages, used only to diagnose problems. It may contain the names
+  of your Bluetooth and audio devices. It stays in the same place as the settings (or `%LOCALAPPDATA%\DeviceTray`)
+  and is never sent anywhere. You can open it from Settings → About.
+- **Start with Windows**, when you turn it on: a value in `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`
+  (Microsoft Store version: a startup task you can also manage in Task Manager → Startup apps).
+
+The app reads the list of your paired Bluetooth devices and audio devices from Windows to show and switch them. This
+information never leaves your computer.
+
+## The only internet connection: update check
+
+The version downloaded from GitHub (exe and portable zip) checks for a newer version **once a day**. It sends one
+anonymous request to the GitHub API (`api.github.com/repos/kindtools-app/device-tray/releases/latest`) and reads the
+version number of the latest release. The request contains nothing about you or your devices; like any web request,
+GitHub sees your IP address and the app's name and version (`DeviceTray/1.1.0`). GitHub's handling of this is
+described in the [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+If a newer version exists, the app only shows a notice with a link. It never downloads or installs anything by itself.
+
+You can turn the check off in **Settings → General → Check for updates automatically**. The Microsoft Store version
+does not check at all: the Store updates it.
+
+## Links
+
+Links in the app (Ko-fi, GitHub, the Kindtools website) open in your web browser. What those sites collect is covered
+by their own privacy policies.
+
+## Children
+
+The app collects no data from anyone, including children.
+
+## Changes and contact
+
+Changes to this policy are published with new versions of the app and on GitHub. Questions:
+<https://github.com/kindtools-app/device-tray/issues>.

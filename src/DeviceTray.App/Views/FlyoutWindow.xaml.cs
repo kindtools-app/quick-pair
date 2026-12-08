@@ -1,0 +1,247 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media.Animation;
+using DeviceTray.App.Native;
+using DeviceTray.App.Services;
+using DeviceTray.Core.Layout;
+using DeviceTray.Core.ViewModels;
+
+namespace DeviceTray.App.Views;
+
+/// <summary>
+/// The tray flyout. Positioning works in physical pixels (see <see cref="FlyoutPlacement"/>) so it is correct for any
+/// taskbar edge, mixed-DPI multi-monitor setups and monitors at negative coordinates.
+/// </summary>
+public partial class FlyoutWindow : Window
+{
+    /// <summary>Visual gap between flyout and taskbar/screen edge, in DIPs (shadow margin included in the window).</summary>
+    private const double GapDips = 2;
+
+    private IntPtr _hwnd;
+    private PixelRect _workArea;
+    private TaskbarEdge _edge;
+    private PixelPoint? _anchor;
+    private double _dpi = 96;
+    private long _hiddenAt;
+    private bool _positioning;
+
+    public FlyoutWindow()
+    {
+        InitializeComponent();
+        SourceInitialized += (_, _) =>
+        {
+            _hwnd = new WindowInteropHelper(this).Handle;
+            NativeMethods.HideFromAltTab(_hwnd);
+        };
+        Deactivated += (_, _) => HideFlyout();
+        SizeChanged += (_, _) =>
+        {
+            if (IsVisible && !_positioning)
+            {
+                Reposition();
+            }
+        };
+        DpiChanged += (_, e) => _dpi = e.NewDpi.PixelsPerInchX;
+        PreviewKeyDown += OnPreviewKeyDown;
+    }
+
+    /// <summary>Raised when the gear button is clicked.</summary>
+    public event EventHandler? SettingsRequested;
+
+    /// <summary>True for ~300 ms after the flyout hid itself (so the tray click that caused it doesn't reopen it).</summary>
+    public bool JustHidden => Environment.TickCount64 - _hiddenAt < 300;
+
+    /// <summary>Shows the flyout next to <paramref name="anchor"/> (tray click) or the tray corner of the monitor under the cursor (hotkey).</summary>
+    public void ShowAt(PixelPoint? anchor)
+    {
+        _anchor = anchor;
+        NativeMethods.GetCursorPos(out var cursor);
+        var point = anchor ?? new PixelPoint(cursor.X, cursor.Y);
+        var (monitor, workArea, dpi) = NativeMethods.GetMonitorFromPoint(point.X, point.Y);
+        _workArea = workArea;
+        _dpi = dpi;
+
+        var fallbackEdge = TaskbarEdge.Bottom;
+        if (NativeMethods.GetPrimaryTaskbar() is { } taskbar
+            && monitor.Contains(new PixelPoint(taskbar.Rect.Left + (taskbar.Rect.Width / 2), taskbar.Rect.Top + (taskbar.Rect.Height / 2))))
+        {
+            fallbackEdge = taskbar.Edge;
+        }
+
+        _edge = FlyoutPlacement.DetectEdge(monitor, workArea, fallbackEdge);
+
+        _positioning = true;
+        try
+        {
+            if (_hwnd == IntPtr.Zero)
+            {
+                _hwnd = new WindowInteropHelper(this).EnsureHandle();
+            }
+
+            Root.Opacity = 0;
+            if (!IsVisible)
+            {
+                Show();
+            }
+
+            // Move onto the target monitor first so WPF applies that monitor's DPI before we measure.
+            NativeMethods.SetWindowPos(_hwnd, IntPtr.Zero, workArea.Left, workArea.Top, 0, 0,
+                NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+            ApplyMaxHeight();
+            UpdateLayout();
+            Reposition();
+        }
+        finally
+        {
+            _positioning = false;
+        }
+
+        Activate();
+        NativeMethods.SetForegroundWindow(_hwnd);
+        AnimateIn();
+        if (anchor is null)
+        {
+            FocusFirstItem(); // opened from the keyboard: make arrow keys work right away
+        }
+    }
+
+    public void HideFlyout()
+    {
+        if (!IsVisible)
+        {
+            return;
+        }
+
+        _hiddenAt = Environment.TickCount64;
+        if (DataContext is FlyoutViewModel vm)
+        {
+            foreach (var item in vm.BluetoothDevices.Cast<DeviceItemViewModel>().Concat(vm.OutputDevices).Concat(vm.InputDevices))
+            {
+                if (item.IsRenaming)
+                {
+                    item.CommitRename();
+                }
+            }
+        }
+
+        Hide();
+    }
+
+    private void ApplyMaxHeight()
+    {
+        // Window = flyout + 2 * shadow margin; leave the gap on both ends.
+        double maxWindowDips = FlyoutPlacement.ToDips(_workArea.Height, _dpi) - (2 * GapDips);
+        MaxHeight = Math.Max(200, maxWindowDips);
+    }
+
+    private void Reposition()
+    {
+        if (_hwnd == IntPtr.Zero || !NativeMethods.GetWindowRect(_hwnd, out var rect))
+        {
+            return;
+        }
+
+        int width = rect.Right - rect.Left;
+        int height = rect.Bottom - rect.Top;
+        int margin = FlyoutPlacement.ToPixels(GapDips, _dpi);
+        var position = FlyoutPlacement.Compute(_workArea, _edge, _anchor, width, height, margin);
+        NativeMethods.SetWindowPos(_hwnd, IntPtr.Zero, position.X, position.Y, 0, 0,
+            NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+    }
+
+    private void AnimateIn()
+    {
+        bool reduceMotion = !SystemParameters.ClientAreaAnimation;
+        var duration = TimeSpan.FromMilliseconds(reduceMotion ? 0 : 160);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        double offset = _edge switch
+        {
+            TaskbarEdge.Top => -12,
+            TaskbarEdge.Bottom => 12,
+            _ => 0,
+        };
+        Root.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+        SlideTransform.BeginAnimation(
+            _edge is TaskbarEdge.Left or TaskbarEdge.Right ? System.Windows.Media.TranslateTransform.XProperty : System.Windows.Media.TranslateTransform.YProperty,
+            new DoubleAnimation(_edge == TaskbarEdge.Left ? -12 : _edge == TaskbarEdge.Right ? 12 : offset, 0, duration) { EasingFunction = ease });
+    }
+
+    private void FocusFirstItem()
+    {
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+        {
+            MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+        });
+    }
+
+    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && Keyboard.FocusedElement is not System.Windows.Controls.TextBox)
+        {
+            HideFlyout();
+            e.Handled = true;
+        }
+        else if (e.Key is Key.Down or Key.Up && Keyboard.FocusedElement is not System.Windows.Controls.Slider)
+        {
+            var direction = e.Key == Key.Down ? FocusNavigationDirection.Next : FocusNavigationDirection.Previous;
+            (Keyboard.FocusedElement as UIElement ?? this).MoveFocus(new TraversalRequest(direction));
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        // Alt+F4 hides instead of destroying (the app lives in the tray).
+        if (!App.IsShuttingDown)
+        {
+            e.Cancel = true;
+            HideFlyout();
+        }
+
+        base.OnClosing(e);
+    }
+
+    private void OnOpenBluetoothSettings(object sender, RoutedEventArgs e) => OpenUri("ms-settings:bluetooth");
+
+    private void OnOpenSoundSettings(object sender, RoutedEventArgs e) => OpenUri("ms-settings:sound");
+
+    private void OnOpenSettings(object sender, RoutedEventArgs e)
+    {
+        HideFlyout();
+        SettingsRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Renders the visible flyout to a PNG (diagnostics / documentation).</summary>
+    internal void SaveSnapshot(string path)
+    {
+        Root.BeginAnimation(OpacityProperty, null);
+        Root.Opacity = 1;
+        SlideTransform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, null);
+        SlideTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+        UpdateLayout();
+        var scale = _dpi / 96.0;
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            (int)Math.Ceiling(ActualWidth * scale), (int)Math.Ceiling(ActualHeight * scale), _dpi, _dpi, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render((System.Windows.Media.Visual)Content);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using var stream = System.IO.File.Create(path);
+        encoder.Save(stream);
+    }
+
+    internal void OpenUri(string uri)
+    {
+        HideFlyout();
+        try
+        {
+            Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+        {
+            Log.Error("Opening " + uri, ex);
+        }
+    }
+}

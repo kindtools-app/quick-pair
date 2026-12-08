@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <!-- Only for NotifyIcon and System.Drawing (tray icon rendering). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>DeviceTray.App</RootNamespace>
+    <AssemblyName>DeviceTray</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\DeviceTray.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyTitle>Device Tray</AssemblyTitle>
+    <Description>One-click Bluetooth and audio device switching from the notification area.</Description>
+    <!-- CA1001/CA2213: WPF windows and App own disposables released in OnExit / Closed. -->
+    <NoWarn>$(NoWarn);CA1001;CA2213;CA1515;CA1031;CA2007;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en;pl;de;fr;es;it</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="Assets\DeviceTray.ico" />
+    <!-- Shown in the About window, readable offline. -->
+    <Resource Include="..\..\LICENSE" Link="Assets\LICENSE.txt" />
+    <Resource Include="..\..\PRIVACY.md" Link="Assets\PRIVACY.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DeviceTray.Core\DeviceTray.Core.csproj" />
+    <ProjectReference Include="..\DeviceTray.Platform\DeviceTray.Platform.csproj" />
+  </ItemGroup>
+
+</Project>
