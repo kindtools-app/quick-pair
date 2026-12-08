@@ -180,6 +180,16 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!-- "Link sliders" button in a section header: accent when on -->
+        <Style x:Key="Button.Link.Toggle" TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Content" Value="&#xE71B;" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+            <Setter Property="AutomationProperties.Name" Value="{svc:Tr Flyout_LinkVolumes}" />
+        </Style>
+
         <Style x:Key="SectionHeader" TargetType="TextBlock" BasedOn="{StaticResource Text.Header}">
             <Setter Property="Margin" Value="12,10,12,4" />
         </Style>
@@ -204,6 +214,25 @@
             <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           Focusable="False" PanningMode="VerticalOnly">
                 <StackPanel Margin="4,4,4,6" KeyboardNavigation.DirectionalNavigation="Contained">
+
+                    <!-- Wi-Fi -->
+                    <Grid Margin="12,8,12,4" Visibility="{Binding ShowWifi, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE701;" Margin="0,0,8,0" />
+                            <TextBlock Style="{StaticResource Text.Header}" Text="Wi-Fi" />
+                            <TextBlock Style="{StaticResource Text.Secondary}" Text="{Binding WifiStatusText}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                  IsChecked="{Binding IsWifiOn, Mode=OneWay}" Command="{Binding ToggleWifiCommand}"
+                                  IsEnabled="{Binding CanToggleWifi}"
+                                  AutomationProperties.Name="Wi-Fi" ToolTip="{svc:Tr Flyout_WifiTip}" />
+                    </Grid>
+                    <Border Height="1" Margin="12,8" Background="{DynamicResource Brush.Separator}"
+                            Visibility="{Binding ShowWifi, Converter={StaticResource BoolToVisibility}}" />
 
                     <!-- Bluetooth -->
                     <Grid Margin="12,8,12,4">
@@ -238,10 +267,28 @@
                     <Border Height="1" Margin="12,8" Background="{DynamicResource Brush.Separator}" />
 
                     <!-- Playback -->
-                    <StackPanel Orientation="Horizontal" Margin="12,0,12,4">
-                        <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE767;" Margin="0,0,8,0" />
-                        <TextBlock Style="{StaticResource Text.Header}" Text="{svc:Tr Flyout_Playback}" />
-                    </StackPanel>
+                    <Grid Margin="12,0,6,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE767;" Margin="0,0,8,0" />
+                            <TextBlock Style="{StaticResource Text.Header}" Text="{svc:Tr Flyout_Playback}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Command="{Binding ToggleLinkOutputCommand}" ToolTip="{Binding OutputLinkTip}"
+                                Visibility="{Binding ShowOutputLink, Converter={StaticResource BoolToVisibility}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource Button.Link.Toggle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsOutputLinked}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </Grid>
                     <ItemsControl ItemsSource="{Binding OutputDevices}" ItemTemplate="{StaticResource AudioRow}" Focusable="False" />
                     <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Flyout_NoPlayback}"
                                Visibility="{Binding HasOutputDevices, Converter={StaticResource InverseBoolToVisibility}}" />
@@ -249,10 +296,28 @@
                     <Border Height="1" Margin="12,8" Background="{DynamicResource Brush.Separator}" />
 
                     <!-- Recording -->
-                    <StackPanel Orientation="Horizontal" Margin="12,0,12,4">
-                        <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE720;" Margin="0,0,8,0" />
-                        <TextBlock Style="{StaticResource Text.Header}" Text="{svc:Tr Flyout_Recording}" />
-                    </StackPanel>
+                    <Grid Margin="12,0,6,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE720;" Margin="0,0,8,0" />
+                            <TextBlock Style="{StaticResource Text.Header}" Text="{svc:Tr Flyout_Recording}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Command="{Binding ToggleLinkInputCommand}" ToolTip="{Binding InputLinkTip}"
+                                Visibility="{Binding ShowInputLink, Converter={StaticResource BoolToVisibility}}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource Button.Link.Toggle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsInputLinked}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </Grid>
                     <ItemsControl ItemsSource="{Binding InputDevices}" ItemTemplate="{StaticResource AudioRow}" Focusable="False" />
                     <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Flyout_NoRecording}"
                                Visibility="{Binding HasInputDevices, Converter={StaticResource InverseBoolToVisibility}}" />

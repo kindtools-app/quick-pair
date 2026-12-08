@@ -75,6 +75,7 @@
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>El Bluetooth no está disponible. Desactiva el modo avión o revisa el interruptor inalámbrico.</value></data>
   <data name="Flyout_BluetoothOff" xml:space="preserve"><value>El Bluetooth está desactivado</value></data>
   <data name="Flyout_HideHidden" xml:space="preserve"><value>Ocultar dispositivos ocultos</value></data>
+  <data name="Flyout_LinkVolumes" xml:space="preserve"><value>Vincular los controles: mover uno mueve todos</value></data>
   <data name="Flyout_NoAdapter" xml:space="preserve"><value>No se encontró ningún adaptador Bluetooth. Conecta uno o actívalo en el Administrador de dispositivos.</value></data>
   <data name="Flyout_NoDevices" xml:space="preserve"><value>Aún no hay dispositivos emparejados.</value></data>
   <data name="Flyout_NoPlayback" xml:space="preserve"><value>No hay dispositivos de reproducción.</value></data>
@@ -87,6 +88,8 @@
   <data name="Flyout_Recording" xml:space="preserve"><value>Grabación</value></data>
   <data name="Flyout_ShowHidden" xml:space="preserve"><value>Mostrar dispositivos ocultos ({0})</value></data>
   <data name="Flyout_SwitchedTo" xml:space="preserve"><value>Salida cambiada a {0}</value></data>
+  <data name="Flyout_UnlinkVolumes" xml:space="preserve"><value>Controles vinculados. Haz clic para moverlos por separado</value></data>
+  <data name="Flyout_WifiTip" xml:space="preserve"><value>Activar o desactivar el Wi-Fi</value></data>
   <data name="HotkeyBox_Press" xml:space="preserve"><value>Pulsa una combinación de teclas…</value></data>
   <data name="Hotkey_CtrlAlt" xml:space="preserve"><value>Ctrl+Alt equivale a AltGr en muchos teclados y bloquearía la escritura de caracteres; añade Win o usa otra tecla.</value></data>
   <data name="Hotkey_Empty" xml:space="preserve"><value>El atajo está vacío.</value></data>
@@ -112,9 +115,14 @@
   <data name="Menu_About" xml:space="preserve"><value>Acerca de Quick Pair</value></data>
   <data name="Menu_BluetoothSettings" xml:space="preserve"><value>Configuración de Bluetooth</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>Salir</value></data>
+  <data name="Menu_MiniBar" xml:space="preserve"><value>Minibarra</value></data>
   <data name="Menu_Open" xml:space="preserve"><value>Abrir</value></data>
   <data name="Menu_Settings" xml:space="preserve"><value>Configuración…</value></data>
   <data name="Menu_SoundSettings" xml:space="preserve"><value>Configuración de sonido</value></data>
+  <data name="MiniBar_Grip" xml:space="preserve"><value>Haz clic para abrir Quick Pair, arrastra para mover la barra</value></data>
+  <data name="MiniBar_Pin" xml:space="preserve"><value>Fijar abierta</value></data>
+  <data name="MiniBar_Unpin" xml:space="preserve"><value>Desfijar: plegar cuando no se usa</value></data>
+  <data name="MiniBar_Volume" xml:space="preserve"><value>{0}: {1} %. Gira con la rueda del ratón o arrastra; haz clic para silenciar.</value></data>
   <data name="Notice_ChangeInSettings" xml:space="preserve"><value>Cámbialo en Configuración.</value></data>
   <data name="Notice_Error" xml:space="preserve"><value>Algo salió mal: {0}</value></data>
   <data name="Notice_LoadFailed" xml:space="preserve"><value>No se pudieron cargar algunos dispositivos. Consulta el registro para más detalles.</value></data>
@@ -144,7 +152,10 @@
   <data name="Settings_ShowAll" xml:space="preserve"><value>Mostrar todos</value></data>
   <data name="Settings_ShowBattery" xml:space="preserve"><value>Mostrar el nivel de batería de los dispositivos Bluetooth</value></data>
   <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Mostrar un aviso al cambiar el dispositivo de salida con el atajo</value></data>
+  <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Mostrar la minibarra en el borde derecho de la pantalla</value></data>
+  <data name="Settings_ShowMiniBarHint" xml:space="preserve"><value>Tus dispositivos Bluetooth y una rueda de volumen, siempre a mano. Se pliega en una pequeña pestaña hasta que la señalas.</value></data>
   <data name="Settings_ShowSliders" xml:space="preserve"><value>Mostrar controles de volumen</value></data>
+  <data name="Settings_ShowWifi" xml:space="preserve"><value>Mostrar el interruptor de Wi-Fi</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Iniciar con Windows</value></data>
   <data name="Settings_StartWithWindowsHint" xml:space="preserve"><value>Se ejecuta discretamente en el área de notificación tras iniciar sesión.</value></data>
   <data name="Settings_StartupError" xml:space="preserve"><value>No se pudo cambiar el inicio automático: {0}</value></data>
@@ -158,4 +169,9 @@
   <data name="Theme_Light" xml:space="preserve"><value>Claro</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Sistema</value></data>
   <data name="Tooltip_Output" xml:space="preserve"><value>Salida: {0}</value></data>
+  <data name="Wifi_Blocked" xml:space="preserve"><value>Bloqueado por el modo avión o un interruptor</value></data>
+  <data name="Wifi_Off" xml:space="preserve"><value>Desactivado</value></data>
+  <data name="Wifi_OffFailed" xml:space="preserve"><value>No se pudo desactivar el Wi-Fi.</value></data>
+  <data name="Wifi_On" xml:space="preserve"><value>Activado</value></data>
+  <data name="Wifi_OnFailed" xml:space="preserve"><value>No se pudo activar el Wi-Fi.</value></data>
 </root>

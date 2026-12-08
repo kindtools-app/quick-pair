@@ -41,6 +41,24 @@ public sealed class AppSettings
 
     public bool ShowVolumeSliders { get; set; } = true;
 
+    /// <summary>Show the Wi-Fi on/off switch at the top of the flyout (only when the PC has Wi-Fi).</summary>
+    public bool ShowWifiToggle { get; set; } = true;
+
+    /// <summary>Moving one playback slider moves the other visible playback sliders by the same amount.</summary>
+    public bool LinkOutputVolumes { get; set; }
+
+    /// <summary>Same as <see cref="LinkOutputVolumes"/>, for recording devices.</summary>
+    public bool LinkInputVolumes { get; set; }
+
+    /// <summary>Show the mini bar at the right screen edge.</summary>
+    public bool ShowMiniBar { get; set; }
+
+    /// <summary>Mini bar stays open instead of folding into a tab when the mouse leaves.</summary>
+    public bool MiniBarPinned { get; set; }
+
+    /// <summary>Vertical position of the mini bar: 0 = top of the work area, 1 = bottom.</summary>
+    public double MiniBarPosition { get; set; } = 0.5;
+
     /// <summary>Show a small on-screen notice after cycling the output device with the hotkey.</summary>
     public bool ShowCycleNotification { get; set; } = true;
 
@@ -86,6 +104,7 @@ public sealed class AppSettings
             Theme = ThemeMode.System;
         }
 
+        MiniBarPosition = double.IsFinite(MiniBarPosition) ? Math.Clamp(MiniBarPosition, 0, 1) : 0.5;
         Version = CurrentVersion;
         return this;
     }
@@ -102,6 +121,12 @@ public sealed class AppSettings
         Theme = Theme,
         ShowBattery = ShowBattery,
         ShowVolumeSliders = ShowVolumeSliders,
+        ShowWifiToggle = ShowWifiToggle,
+        LinkOutputVolumes = LinkOutputVolumes,
+        LinkInputVolumes = LinkInputVolumes,
+        ShowMiniBar = ShowMiniBar,
+        MiniBarPinned = MiniBarPinned,
+        MiniBarPosition = MiniBarPosition,
         ShowCycleNotification = ShowCycleNotification,
         Language = Language,
         CheckForUpdates = CheckForUpdates,

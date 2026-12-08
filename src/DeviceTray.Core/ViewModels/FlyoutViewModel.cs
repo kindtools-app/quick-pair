@@ -16,6 +16,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
 {
     private readonly IBluetoothService _bluetooth;
     private readonly IAudioService _audio;
+    private readonly IWifiService? _wifi;
     private readonly SettingsManager _settings;
     private readonly IUiDispatcher _dispatcher;
     private readonly TimeProvider _time;
@@ -28,6 +29,8 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     private DateTimeOffset _requestedOutputAt;
     private RadioState _radioState;
     private bool _isRadioBusy;
+    private RadioState _wifiState = RadioState.Unknown;
+    private bool _isWifiBusy;
     private bool _showHidden;
     private string? _notice;
     private ITimer? _noticeTimer;
@@ -39,7 +42,8 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         SettingsManager settings,
         IUiDispatcher dispatcher,
         TimeProvider? timeProvider = null,
-        TimeSpan? connectTimeout = null)
+        TimeSpan? connectTimeout = null,
+        IWifiService? wifi = null)
     {
         _bluetooth = bluetooth;
         _audio = audio;
@@ -48,16 +52,25 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         _time = timeProvider ?? TimeProvider.System;
         _connectTimeout = connectTimeout;
         _radioState = bluetooth.RadioState;
+        _wifi = wifi;
+        _wifiState = wifi?.State ?? RadioState.NotPresent;
 
         ToggleRadioCommand = new AsyncRelayCommand(ToggleRadioAsync, () => CanToggleRadio, ex => ShowNotice(ex.Message));
         ToggleShowHiddenCommand = new RelayCommand(() => ShowHidden = !ShowHidden);
         DismissNoticeCommand = new RelayCommand(() => Notice = null);
+        ToggleWifiCommand = new AsyncRelayCommand(ToggleWifiAsync, () => CanToggleWifi, ex => ShowNotice(ex.Message));
+        ToggleLinkOutputCommand = new RelayCommand(() => _settings.Update(s => s.LinkOutputVolumes = !s.LinkOutputVolumes));
+        ToggleLinkInputCommand = new RelayCommand(() => _settings.Update(s => s.LinkInputVolumes = !s.LinkInputVolumes));
 
         _bluetooth.DevicesChanged += OnBluetoothDevicesChanged;
         _bluetooth.RadioStateChanged += OnRadioStateChanged;
         _audio.EndpointsChanged += OnEndpointsChanged;
         _audio.VolumeChanged += OnVolumeChanged;
         _settings.Changed += OnSettingsChanged;
+        if (_wifi is not null)
+        {
+            _wifi.StateChanged += OnWifiStateChanged;
+        }
     }
 
     /// <summary>Raised when an output device was switched automatically or via the cycle hotkey. Arg: display name.</summary>
@@ -132,6 +145,62 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
 
     public bool ShowVolumeSliders => _settings.Current.ShowVolumeSliders;
 
+    public bool IsOutputLinked => _settings.Current.LinkOutputVolumes;
+
+    public bool IsInputLinked => _settings.Current.LinkInputVolumes;
+
+    public string OutputLinkTip => Strings.Get(IsOutputLinked ? "Flyout_UnlinkVolumes" : "Flyout_LinkVolumes");
+
+    public string InputLinkTip => Strings.Get(IsInputLinked ? "Flyout_UnlinkVolumes" : "Flyout_LinkVolumes");
+
+    /// <summary>The link buttons only make sense with sliders and at least two devices in the section.</summary>
+    public bool ShowOutputLink => ShowVolumeSliders && OutputDevices.Count > 1;
+
+    public bool ShowInputLink => ShowVolumeSliders && InputDevices.Count > 1;
+
+    public RadioState WifiState
+    {
+        get => _wifiState;
+        private set
+        {
+            if (SetProperty(ref _wifiState, value))
+            {
+                OnPropertyChanged(nameof(IsWifiOn));
+                OnPropertyChanged(nameof(ShowWifi));
+                OnPropertyChanged(nameof(CanToggleWifi));
+                OnPropertyChanged(nameof(WifiStatusText));
+                ToggleWifiCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public bool IsWifiOn => _wifiState == RadioState.On;
+
+    /// <summary>The Wi-Fi row: only when the PC has a Wi-Fi radio and the user did not turn the row off.</summary>
+    public bool ShowWifi => _settings.Current.ShowWifiToggle && _wifiState is RadioState.On or RadioState.Off or RadioState.Disabled;
+
+    public bool CanToggleWifi => !_isWifiBusy && _wifiState is RadioState.On or RadioState.Off;
+
+    public string WifiStatusText => _wifiState switch
+    {
+        RadioState.On => Strings.Get("Wifi_On"),
+        RadioState.Disabled => Strings.Get("Wifi_Blocked"),
+        _ => Strings.Get("Wifi_Off"),
+    };
+
+    public bool IsWifiBusy
+    {
+        get => _isWifiBusy;
+        private set
+        {
+            if (SetProperty(ref _isWifiBusy, value))
+            {
+                OnPropertyChanged(nameof(CanToggleWifi));
+                ToggleWifiCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
     public int HiddenCount => _btById.Keys.Concat(_audioById.Keys).Count(_settings.IsHidden);
 
     public bool HasHiddenDevices => HiddenCount > 0;
@@ -172,6 +241,12 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
 
     public RelayCommand DismissNoticeCommand { get; }
 
+    public AsyncRelayCommand ToggleWifiCommand { get; }
+
+    public RelayCommand ToggleLinkOutputCommand { get; }
+
+    public RelayCommand ToggleLinkInputCommand { get; }
+
     /// <summary>Default output, for the tray tooltip.</summary>
     public AudioDeviceViewModel? DefaultOutput => _audioById.Values.FirstOrDefault(a => a.Flow == AudioFlow.Render && a.IsDefault);
 
@@ -180,7 +255,9 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     {
         _bluetooth.Start();
         _audio.Start();
+        _wifi?.Start();
         RadioState = _bluetooth.RadioState;
+        WifiState = _wifi?.State ?? RadioState.NotPresent;
         ApplyBluetooth(_bluetooth.Devices);
         ApplyEndpoints(_audio.Endpoints);
     }
@@ -287,6 +364,11 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         _audio.EndpointsChanged -= OnEndpointsChanged;
         _audio.VolumeChanged -= OnVolumeChanged;
         _settings.Changed -= OnSettingsChanged;
+        if (_wifi is not null)
+        {
+            _wifi.StateChanged -= OnWifiStateChanged;
+        }
+
         _noticeTimer?.Dispose();
         foreach (var vm in _btById.Values)
         {
@@ -351,12 +433,15 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
             }
             else
             {
-                _audioById[info.Id] = new AudioDeviceViewModel(info, _audio, _settings, msg => ShowNotice(msg));
+                var created = new AudioDeviceViewModel(info, _audio, _settings, msg => ShowNotice(msg));
+                created.UserVolumeChanged += OnUserVolumeChanged;
+                _audioById[info.Id] = created;
             }
         }
 
         foreach (var id in _audioById.Keys.Where(id => !seen.Contains(id)).ToList())
         {
+            _audioById[id].UserVolumeChanged -= OnUserVolumeChanged;
             _audioById.Remove(id);
         }
 
@@ -430,8 +515,67 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         InputDevices.SyncTo(inputs);
         OnPropertyChanged(nameof(HasOutputDevices));
         OnPropertyChanged(nameof(HasInputDevices));
+        OnPropertyChanged(nameof(ShowOutputLink));
+        OnPropertyChanged(nameof(ShowInputLink));
         RaiseHiddenChanged();
     }
+
+    /// <summary>A slider moved: with the section linked, move the other visible sliders of that section by the same amount.</summary>
+    private void OnUserVolumeChanged(object? sender, double delta)
+    {
+        if (sender is not AudioDeviceViewModel source || delta == 0)
+        {
+            return;
+        }
+
+        bool linked = source.Flow == AudioFlow.Render ? IsOutputLinked : IsInputLinked;
+        if (!linked)
+        {
+            return;
+        }
+
+        var section = source.Flow == AudioFlow.Render ? OutputDevices : InputDevices;
+        foreach (var other in section)
+        {
+            if (!ReferenceEquals(other, source))
+            {
+                other.ApplyLinkedChange(delta);
+            }
+        }
+    }
+
+    private async Task ToggleWifiAsync()
+    {
+        if (_wifi is null)
+        {
+            return;
+        }
+
+        bool turnOn = _wifiState != RadioState.On;
+        IsWifiBusy = true;
+        try
+        {
+            if (!await _wifi.SetStateAsync(turnOn).ConfigureAwait(true))
+            {
+                ShowNotice(turnOn ? Strings.Get("Wifi_OnFailed") : Strings.Get("Wifi_OffFailed"));
+            }
+        }
+        finally
+        {
+            IsWifiBusy = false;
+            WifiState = _wifi.State;
+            OnPropertyChanged(nameof(IsWifiOn));
+        }
+    }
+
+    private void OnWifiStateChanged(object? sender, RadioState state) =>
+        _dispatcher.Post(() =>
+        {
+            if (!_disposed)
+            {
+                WifiState = state;
+            }
+        });
 
     private bool IsVisible(DeviceItemViewModel item) => _showHidden || !item.IsHidden;
 
@@ -500,6 +644,11 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         }
 
         OnPropertyChanged(nameof(ShowVolumeSliders));
+        OnPropertyChanged(nameof(IsOutputLinked));
+        OnPropertyChanged(nameof(IsInputLinked));
+        OnPropertyChanged(nameof(OutputLinkTip));
+        OnPropertyChanged(nameof(InputLinkTip));
+        OnPropertyChanged(nameof(ShowWifi));
         RebuildAll();
     }
 }

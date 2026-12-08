@@ -4,7 +4,7 @@ Add-Type -AssemblyName System.Drawing
 
 # Draws the mark in white into the square ($x, $y, $size) of graphics $g. Small sizes: draw large and scale down.
 function Draw-QuickPairGlyph($g, [float]$x, [float]$y, [float]$size) {
-    $u = 256
+    $u = [Math]::Max(256, [int][Math]::Ceiling($size))   # never upscale: large art stays sharp
     $big = New-Object System.Drawing.Bitmap $u, $u
     $bg = [System.Drawing.Graphics]::FromImage($big)
     $bg.SmoothingMode = 'AntiAlias'; $bg.PixelOffsetMode = 'HighQuality'

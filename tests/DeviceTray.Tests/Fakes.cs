@@ -106,6 +106,42 @@ internal sealed class FakeAudioService : IAudioService
     }
 }
 
+internal sealed class FakeWifiService : IWifiService
+{
+    public event EventHandler<RadioState>? StateChanged;
+
+    public RadioState State { get; set; } = RadioState.On;
+
+    public bool Started { get; private set; }
+
+    public bool Succeed { get; set; } = true;
+
+    public List<bool> Requests { get; } = [];
+
+    public void Start() => Started = true;
+
+    public Task<bool> SetStateAsync(bool turnOn)
+    {
+        Requests.Add(turnOn);
+        if (Succeed)
+        {
+            State = turnOn ? RadioState.On : RadioState.Off;
+        }
+
+        return Task.FromResult(Succeed);
+    }
+
+    public void Raise(RadioState state)
+    {
+        State = state;
+        StateChanged?.Invoke(this, state);
+    }
+
+    public void Dispose()
+    {
+    }
+}
+
 /// <summary>Queues posted work until <see cref="RunAll"/> – mimics the UI thread so tests can check marshalling.</summary>
 internal sealed class QueueDispatcher : IUiDispatcher
 {

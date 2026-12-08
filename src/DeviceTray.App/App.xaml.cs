@@ -21,6 +21,7 @@ using DeviceTray.Core.ViewModels;
 using DeviceTray.Platform;
 using DeviceTray.Platform.Audio;
 using DeviceTray.Platform.Bluetooth;
+using DeviceTray.Platform.Wifi;
 
 namespace DeviceTray.App;
 
@@ -32,12 +33,14 @@ public partial class App : Application
     private SettingsManager? _settings;
     private IBluetoothService? _bluetooth;
     private IAudioService? _audio;
+    private IWifiService? _wifi;
     private bool _demo;
     private FlyoutViewModel? _flyoutViewModel;
     private SettingsViewModel? _settingsViewModel;
     private FlyoutWindow? _flyout;
     private SettingsWindow? _settingsWindow;
     private OsdWindow? _osd;
+    private MiniBarWindow? _miniBar;
     private TrayIcon? _tray;
     private HotkeyRegistrar? _hotkeys;
     private ThemeManager? _theme;
@@ -114,6 +117,7 @@ public partial class App : Application
         {
             _bluetooth = new DemoBluetoothService();
             _audio = new DemoAudioService();
+            _wifi = new DemoWifiService();
         }
         else
         {
@@ -123,9 +127,12 @@ public partial class App : Application
             audio.Error += (_, message) => Log.Error(message);
             _bluetooth = bluetooth;
             _audio = audio;
+            var wifi = new WinRtWifiService();
+            wifi.Error += (_, message) => Log.Error(message);
+            _wifi = wifi;
         }
 
-        _flyoutViewModel = new FlyoutViewModel(_bluetooth, _audio, _settings, new WpfDispatcher(Dispatcher));
+        _flyoutViewModel = new FlyoutViewModel(_bluetooth, _audio, _settings, new WpfDispatcher(Dispatcher), wifi: _wifi);
         _flyoutViewModel.OutputSwitched += OnOutputSwitched;
         _flyoutViewModel.PropertyChanged += (_, _) => ScheduleTooltipUpdate();
         _flyoutViewModel.BluetoothDevices.CollectionChanged += (_, _) => ScheduleTooltipUpdate();
@@ -176,6 +183,12 @@ public partial class App : Application
         {
             Log.Error("Starting device services failed", ex);
             _flyoutViewModel.ShowNotice(Strings.Get("Notice_LoadFailed"));
+        }
+
+        _settings.Changed += (_, _) => UpdateMiniBar();
+        if (NoRenderArgs(e.Args))
+        {
+            UpdateMiniBar();
         }
 
         _singleInstance.ListenForActivation(() => Dispatcher.BeginInvoke(() => ShowFlyout(null)));
@@ -315,6 +328,7 @@ public partial class App : Application
         _flyoutViewModel?.Dispose();
         SafeDispose(_bluetooth);
         SafeDispose(_audio);
+        SafeDispose(_wifi);
         _settings?.Flush();
         _theme?.Dispose();
         _singleInstance?.Dispose();
@@ -420,6 +434,9 @@ public partial class App : Application
         });
         startup.IsChecked = _startup?.IsEnabled == true;
         menu.Items.Add(startup);
+        var miniBar = MenuItem(Strings.Get("Menu_MiniBar"), () => _settings?.Update(s => s.ShowMiniBar = !s.ShowMiniBar));
+        miniBar.IsChecked = _settings?.Current.ShowMiniBar == true;
+        menu.Items.Add(miniBar);
         menu.Items.Add(MenuItem(Strings.Get("Menu_BluetoothSettings"), () => _flyout?.OpenUri("ms-settings:bluetooth")));
         menu.Items.Add(MenuItem(Strings.Get("Menu_SoundSettings"), () => _flyout?.OpenUri("ms-settings:sound")));
         menu.Items.Add(new Separator());
@@ -464,6 +481,7 @@ public partial class App : Application
         _flyout?.Close();
         _osd?.Close();
         _menuHost?.Close();
+        _miniBar?.Close();
         Shutdown();
     }
 
@@ -537,8 +555,33 @@ public partial class App : Application
         _flyoutViewModel?.RefreshTexts();
         _settingsViewModel?.RefreshTexts();
         _aboutViewModel?.RefreshTexts();
+        _miniBar?.RefreshTexts();
         ScheduleTooltipUpdate();
     }
+
+    /// <summary>Shows or closes the mini bar to match the setting.</summary>
+    private void UpdateMiniBar()
+    {
+        if (_settings is null || _flyoutViewModel is null || IsShuttingDown)
+        {
+            return;
+        }
+
+        if (_settings.Current.ShowMiniBar && _miniBar is null)
+        {
+            _miniBar = new MiniBarWindow(_flyoutViewModel, _settings);
+            _miniBar.OpenRequested += (_, _) => ShowFlyout(null);
+            _miniBar.Closed += (_, _) => _miniBar = null;
+            _miniBar.Show();
+        }
+        else if (!_settings.Current.ShowMiniBar && _miniBar is not null)
+        {
+            _miniBar.Close();
+        }
+    }
+
+    private static bool NoRenderArgs(string[] args) =>
+        !args.Any(a => a.StartsWith("--render-", StringComparison.OrdinalIgnoreCase));
 
     // ---- Updates (exe / portable build) -------------------------------------------------------------------------
 
@@ -630,6 +673,7 @@ public partial class App : Application
         _settingsWindow?.ApplyTitleBar(_theme?.IsDark == true);
         _aboutWindow?.ApplyTitleBar(_theme?.IsDark == true);
         UpdateTrayIcon();
+        _miniBar?.RefreshTexts();
     }
 
     private void ScheduleTooltipUpdate()

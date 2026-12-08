@@ -1,0 +1,139 @@
+<Window x:Class="DeviceTray.App.Views.MiniBarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:DeviceTray.App.Services"
+        xmlns:vm="clr-namespace:DeviceTray.Core.ViewModels;assembly=DeviceTray.Core"
+        xmlns:local="clr-namespace:DeviceTray.App.Views"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        Title="Quick Pair mini bar"
+        Width="60"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="{x:Null}"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        FontFamily="{StaticResource Font.Text}"
+        AutomationProperties.Name="{svc:Tr Menu_MiniBar}">
+    <Window.Resources>
+        <local:NullToCollapsedConverter x:Key="NullToCollapsed" />
+        <!-- Round icon button; accent background when "on" (Tag = True) -->
+        <Style x:Key="Button.Round" TargetType="Button">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            <Setter Property="Background" Value="{DynamicResource Brush.Hover}" />
+            <Setter Property="FontFamily" Value="{StaticResource Font.Icons}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
+            <Setter Property="ToolTipService.Placement" Value="Left" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Ellipse x:Name="Bg" Fill="{TemplateBinding Background}" />
+                            <Ellipse x:Name="Hover" Fill="{DynamicResource Brush.Hover}" Opacity="0" />
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                            <Trigger Property="Tag">
+                                <Trigger.Value>
+                                    <sys:Boolean>True</sys:Boolean>
+                                </Trigger.Value>
+                                <Setter TargetName="Bg" Property="Fill" Value="{DynamicResource Brush.Accent}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.75" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="MiniDevice" DataType="{x:Type vm:BluetoothDeviceViewModel}">
+            <Grid>
+                <Button Style="{StaticResource Button.Round}" Command="{Binding ToggleCommand}" Tag="{Binding IsConnected}"
+                        Content="{Binding Glyph}" AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.HelpText="{Binding StatusText}"
+                        ToolTipService.ShowOnDisabled="True">
+                    <Button.ToolTip>
+                        <StackPanel>
+                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding StatusText}" />
+                            <TextBlock Text="{Binding ActionText}" Opacity="0.7" />
+                        </StackPanel>
+                    </Button.ToolTip>
+                </Button>
+                <TextBlock Style="{StaticResource Spinner}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                           Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="Host" HorizontalAlignment="Right" ClipToBounds="True">
+        <!-- Folded: the tab at the screen edge -->
+        <Border x:Name="Tab" Width="7" Height="72" CornerRadius="4,0,0,4" HorizontalAlignment="Right" VerticalAlignment="Center"
+                Background="{DynamicResource Brush.Accent}" Cursor="Hand" Opacity="0.85"
+                MouseEnter="OnTabEnter" MouseLeftButtonDown="OnTabClick"
+                AutomationProperties.Name="{svc:Tr Menu_MiniBar}" />
+
+        <!-- Expanded: the bar -->
+        <Border x:Name="Bar" Width="60" Margin="0,8,0,8" HorizontalAlignment="Right" CornerRadius="12,0,0,12" Padding="0,6"
+                Background="{DynamicResource Brush.Background}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,1,0,1">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="Slide" />
+            </Border.RenderTransform>
+            <StackPanel HorizontalAlignment="Center">
+                <!-- Grip: click opens the flyout, drag moves the bar -->
+                <Border x:Name="Grip" Width="44" Height="30" CornerRadius="6" Background="Transparent" Cursor="SizeNS"
+                        ToolTip="{svc:Tr MiniBar_Grip}" ToolTipService.Placement="Left"
+                        MouseLeftButtonDown="OnGripDown" MouseMove="OnGripMove" MouseLeftButtonUp="OnGripUp">
+                    <Canvas Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <!-- The Quick Pair "Q" mark (same shape as the tray icon) -->
+                        <Path Data="M12.5,14.92 A6.6,6.6 0 1 1 15.8,9.2" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        <Line X1="12" Y1="12" X2="14.8" Y2="14.8" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2.3" StrokeStartLineCap="Round" />
+                        <Ellipse Canvas.Left="14" Canvas.Top="14" Width="4.4" Height="4.4" Fill="{DynamicResource Brush.Accent}" />
+                    </Canvas>
+                </Border>
+
+                <Button Style="{StaticResource Button.Round}" Content="&#xE702;" Tag="{Binding IsRadioOn}"
+                        Command="{Binding ToggleRadioCommand}" ToolTip="{svc:Tr Flyout_RadioTip}" AutomationProperties.Name="Bluetooth"
+                        Visibility="{Binding ShowRadioToggle, Converter={StaticResource BoolToVisibility}}" />
+
+                <Border Height="1" Width="32" Margin="0,5" Background="{DynamicResource Brush.Separator}" />
+
+                <ItemsControl ItemsSource="{Binding BluetoothDevices}" ItemTemplate="{StaticResource MiniDevice}" Focusable="False" />
+
+                <Border Height="1" Width="32" Margin="0,5" Background="{DynamicResource Brush.Separator}"
+                        Visibility="{Binding DefaultOutput, Converter={StaticResource NullToCollapsed}}" />
+
+                <local:VolumeKnob x:Name="Knob" Width="44" Height="44" Margin="0,3"
+                                  DataContext="{Binding DefaultOutput}"
+                                  Value="{Binding Volume, Mode=TwoWay}" IsMuted="{Binding IsMuted}" MuteCommand="{Binding ToggleMuteCommand}"
+                                  TrackBrush="{DynamicResource Brush.Separator}" ValueBrush="{DynamicResource Brush.Accent}"
+                                  MutedBrush="{DynamicResource Brush.Muted}" Foreground="{DynamicResource Brush.Text}"
+                                  AutomationProperties.Name="{Binding VolumeLabel}"
+                                  ToolTip="" ToolTipService.Placement="Left" ToolTipOpening="OnKnobToolTip"
+                                  UserChanged="OnKnobChanged"
+                                  Visibility="{Binding RelativeSource={RelativeSource Self}, Path=DataContext, Converter={StaticResource NullToCollapsed}}" />
+
+                <Button x:Name="PinButton" Style="{StaticResource Button.Icon}" Width="30" Height="28" FontSize="13" Margin="0,4,0,0"
+                        Foreground="{DynamicResource Brush.TextSecondary}" Click="OnPinClick" ToolTipService.Placement="Left" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

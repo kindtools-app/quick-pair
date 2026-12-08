@@ -27,6 +27,18 @@ public interface IBluetoothService : IDisposable
     Task<bool> SetRadioStateAsync(bool turnOn);
 }
 
+/// <summary>The Wi-Fi radio (on/off). Events may be raised on any thread.</summary>
+public interface IWifiService : IDisposable
+{
+    event EventHandler<RadioState>? StateChanged;
+
+    RadioState State { get; }
+
+    void Start();
+
+    Task<bool> SetStateAsync(bool turnOn);
+}
+
 /// <summary>Active audio endpoints. Events may be raised on any thread.</summary>
 public interface IAudioService : IDisposable
 {

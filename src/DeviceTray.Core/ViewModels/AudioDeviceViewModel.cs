@@ -14,6 +14,7 @@ public sealed class AudioDeviceViewModel : DeviceItemViewModel
     private AudioEndpointInfo _info;
     private double _volume;
     private bool _isMuted;
+    private bool _applyingLinked;
 
     public AudioDeviceViewModel(AudioEndpointInfo info, IAudioService service, SettingsManager settings, Action<string>? reportError = null)
         : base(info.Id, info.Name, settings)
@@ -30,6 +31,10 @@ public sealed class AudioDeviceViewModel : DeviceItemViewModel
 
     /// <summary>Raised after the user picked this device as default (for the cycle notification / tooltip).</summary>
     public event EventHandler? DefaultRequested;
+
+    /// <summary>Raised when the volume was changed through <see cref="Volume"/> (the slider), with the change in percent points.
+    /// Not raised for outside changes or for <see cref="ApplyLinkedChange"/>.</summary>
+    public event EventHandler<double>? UserVolumeChanged;
 
     public AudioEndpointInfo Info => _info;
 
@@ -72,11 +77,16 @@ public sealed class AudioDeviceViewModel : DeviceItemViewModel
         set
         {
             double clamped = Math.Clamp(Math.Round(value), 0, 100);
+            double previous = _volume;
             if (SetProperty(ref _volume, clamped))
             {
                 OnPropertyChanged(nameof(VolumeText));
                 OnPropertyChanged(nameof(VolumeGlyph));
                 Try(() => _service.SetVolume(Id, (float)(clamped / 100.0)), "Audio_ErrorVolume");
+                if (!_applyingLinked)
+                {
+                    UserVolumeChanged?.Invoke(this, clamped - previous);
+                }
             }
         }
     }
@@ -128,6 +138,20 @@ public sealed class AudioDeviceViewModel : DeviceItemViewModel
         }
 
         DefaultRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Moves the volume by <paramref name="delta"/> points because a linked slider moved (clamped to 0..100).</summary>
+    public void ApplyLinkedChange(double delta)
+    {
+        _applyingLinked = true;
+        try
+        {
+            Volume = _volume + delta;
+        }
+        finally
+        {
+            _applyingLinked = false;
+        }
     }
 
     public void Update(AudioEndpointInfo info)

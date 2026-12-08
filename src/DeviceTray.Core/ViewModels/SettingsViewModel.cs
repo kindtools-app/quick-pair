@@ -123,6 +123,18 @@ public sealed class SettingsViewModel : ObservableObject
         set => UpdateBool(value, ShowVolumeSliders, s => s.ShowVolumeSliders = value);
     }
 
+    public bool ShowMiniBar
+    {
+        get => _settings.Current.ShowMiniBar;
+        set => UpdateBool(value, ShowMiniBar, s => s.ShowMiniBar = value);
+    }
+
+    public bool ShowWifiToggle
+    {
+        get => _settings.Current.ShowWifiToggle;
+        set => UpdateBool(value, ShowWifiToggle, s => s.ShowWifiToggle = value);
+    }
+
     public bool ShowCycleNotification
     {
         get => _settings.Current.ShowCycleNotification;
@@ -279,6 +291,8 @@ public sealed class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(AutoSwitchCount));
         OnPropertyChanged(nameof(ShowBattery));
         OnPropertyChanged(nameof(ShowVolumeSliders));
+        OnPropertyChanged(nameof(ShowWifiToggle));
+        OnPropertyChanged(nameof(ShowMiniBar));
         OnPropertyChanged(nameof(ShowCycleNotification));
         OnPropertyChanged(nameof(Theme));
         ResetHiddenCommand.RaiseCanExecuteChanged();

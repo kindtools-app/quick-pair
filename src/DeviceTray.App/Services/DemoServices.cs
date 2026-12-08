@@ -130,3 +130,27 @@ internal sealed class DemoAudioService : IAudioService
         }
     }
 }
+
+/// <summary>Wi-Fi radio for --demo: starts on, the switch flips it after a short delay.</summary>
+internal sealed class DemoWifiService : IWifiService
+{
+    public event EventHandler<RadioState>? StateChanged;
+
+    public RadioState State { get; private set; } = RadioState.On;
+
+    public void Start()
+    {
+    }
+
+    public async Task<bool> SetStateAsync(bool turnOn)
+    {
+        await Task.Delay(300).ConfigureAwait(false);
+        State = turnOn ? RadioState.On : RadioState.Off;
+        StateChanged?.Invoke(this, State);
+        return true;
+    }
+
+    public void Dispose()
+    {
+    }
+}
