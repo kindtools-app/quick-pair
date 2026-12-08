@@ -44,8 +44,9 @@
   <data name="Audio_SetDefault" xml:space="preserve"><value>Définir comme périphérique par défaut</value></data>
   <data name="Audio_UnknownDevice" xml:space="preserve"><value>Périphérique inconnu</value></data>
   <data name="Audio_VolumeOf" xml:space="preserve"><value>Volume de {0}</value></data>
+  <data name="Balloon_PinHint" xml:space="preserve"><value>Astuce : glissez l’icône depuis ^ sur la barre des tâches pour la garder visible. Cliquez ici pour le réglage Windows.</value></data>
   <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Ou appuyez sur {0} n’importe où.</value></data>
-  <data name="Balloon_RunningText" xml:space="preserve"><value>Cliquez sur l’icône Bluetooth dans la zone de notification.</value></data>
+  <data name="Balloon_RunningText" xml:space="preserve"><value>Cliquez sur l’icône Quick Pair dans la zone de notification.</value></data>
   <data name="Balloon_RunningTitle" xml:space="preserve"><value>Quick Pair est lancé</value></data>
   <data name="Balloon_UpdateText" xml:space="preserve"><value>Cliquez ici pour voir les nouveautés et la télécharger.</value></data>
   <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Quick Pair {0} est disponible</value></data>

@@ -118,3 +118,68 @@ public static class SliderBehavior
         e.Handled = true;
     }
 }
+
+/// <summary>
+/// Plays the Windows "Default Beep" after the user changes the volume of the default playback device, like the
+/// Windows volume slider does. It plays on the default device, so other devices stay silent.
+/// Changes made outside the app (no pointer or keyboard on the slider) don't beep.
+/// </summary>
+public static class VolumeFeedback
+{
+    public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
+        "IsEnabled", typeof(bool), typeof(VolumeFeedback), new PropertyMetadata(false, OnChanged));
+
+    private static readonly DependencyProperty TimerProperty = DependencyProperty.RegisterAttached(
+        "Timer", typeof(DispatcherTimer), typeof(VolumeFeedback));
+
+    public static bool GetIsEnabled(DependencyObject d) => (bool)d.GetValue(IsEnabledProperty);
+
+    public static void SetIsEnabled(DependencyObject d, bool value) => d.SetValue(IsEnabledProperty, value);
+
+    private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not Slider slider)
+        {
+            return;
+        }
+
+        slider.ValueChanged -= OnValueChanged;
+        if (e.NewValue is true)
+        {
+            slider.ValueChanged += OnValueChanged;
+        }
+    }
+
+    private static void OnValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        var slider = (Slider)sender;
+        if (!slider.IsMouseOver && !slider.IsKeyboardFocused)
+        {
+            return; // changed by Windows or another app
+        }
+
+        if (slider.GetValue(TimerProperty) is not DispatcherTimer timer)
+        {
+            timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+            timer.Tick += (_, _) => OnSettled(slider, timer);
+            slider.SetValue(TimerProperty, timer);
+        }
+
+        timer.Stop();
+        timer.Start();
+    }
+
+    private static void OnSettled(Slider slider, DispatcherTimer timer)
+    {
+        if (Mouse.LeftButton == MouseButtonState.Pressed && slider.IsMouseCaptureWithin)
+        {
+            return; // still dragging: wait for the next change (the timer restarts) or the release below
+        }
+
+        timer.Stop();
+        if (slider.DataContext is AudioDeviceViewModel { IsOutput: true, IsDefault: true, IsMuted: false })
+        {
+            System.Media.SystemSounds.Beep.Play();
+        }
+    }
+}

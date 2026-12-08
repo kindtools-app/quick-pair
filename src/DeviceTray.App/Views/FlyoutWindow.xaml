@@ -146,12 +146,22 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="34" />
                     </Grid.ColumnDefinitions>
-                    <Button Style="{StaticResource Button.Icon}" Width="28" Height="28" HorizontalAlignment="Left"
+                    <Button Width="28" Height="28" HorizontalAlignment="Left"
                             Content="{Binding VolumeGlyph}" Command="{Binding ToggleMuteCommand}"
-                            ToolTip="{svc:Tr Audio_MuteTip}" AutomationProperties.Name="{svc:Tr Audio_Mute}" />
+                            ToolTip="{svc:Tr Audio_MuteTip}" AutomationProperties.Name="{svc:Tr Audio_Mute}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                     <Slider Grid.Column="1" Style="{StaticResource Slider.Volume}" Margin="8,0,4,0" VerticalAlignment="Center"
                             Value="{Binding Volume, Mode=TwoWay}" AutomationProperties.Name="{Binding VolumeLabel}"
-                            local:SliderBehavior.WheelChange="2" />
+                            local:SliderBehavior.WheelChange="2" local:VolumeFeedback.IsEnabled="True" />
                     <TextBlock Grid.Column="2" Style="{StaticResource Text.Secondary}" Text="{Binding VolumeText}" TextAlignment="Right" VerticalAlignment="Center" />
                 </Grid>
                 <TextBox Style="{StaticResource TextBox.Flat}" Margin="52,4,8,4" VerticalAlignment="Center"

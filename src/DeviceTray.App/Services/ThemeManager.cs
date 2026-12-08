@@ -60,6 +60,7 @@ internal sealed class ThemeManager : IDisposable
             Set(r, "Brush.Separator", SystemColors.WindowTextColor);
             Set(r, "Brush.Track", SystemColors.GrayTextColor);
             Set(r, "Brush.Error", SystemColors.WindowTextColor);
+            Set(r, "Brush.Muted", SystemColors.HighlightColor);
             Set(r, "Brush.Notice", SystemColors.InfoColor);
             Set(r, "Brush.NoticeText", SystemColors.InfoTextColor);
         }
@@ -75,6 +76,7 @@ internal sealed class ThemeManager : IDisposable
             Set(r, "Brush.Separator", Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF));
             Set(r, "Brush.Track", Color.FromArgb(0x8B, 0xFF, 0xFF, 0xFF));
             Set(r, "Brush.Error", Color.FromRgb(0xFF, 0x99, 0xA4));
+            Set(r, "Brush.Muted", Color.FromRgb(0xFF, 0x5F, 0x5F));
             Set(r, "Brush.Notice", Color.FromRgb(0x3A, 0x3A, 0x3A));
             Set(r, "Brush.NoticeText", Colors.White);
             Set(r, "Brush.Accent", Accent(UIColorType.AccentLight2, Color.FromRgb(0x60, 0xCD, 0xFF)));
@@ -92,6 +94,7 @@ internal sealed class ThemeManager : IDisposable
             Set(r, "Brush.Separator", Color.FromArgb(0x1A, 0x00, 0x00, 0x00));
             Set(r, "Brush.Track", Color.FromArgb(0x72, 0x00, 0x00, 0x00));
             Set(r, "Brush.Error", Color.FromRgb(0xC4, 0x2B, 0x1C));
+            Set(r, "Brush.Muted", Color.FromRgb(0xD1, 0x34, 0x38));
             Set(r, "Brush.Notice", Color.FromRgb(0xE6, 0xE6, 0xE6));
             Set(r, "Brush.NoticeText", Color.FromRgb(0x1A, 0x1A, 0x1A));
             Set(r, "Brush.Accent", Accent(UIColorType.AccentDark1, Color.FromRgb(0x00, 0x5F, 0xB8)));

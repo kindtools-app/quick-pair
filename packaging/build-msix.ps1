@@ -32,7 +32,7 @@ Copy-Item $Exe (Join-Path $layout 'QuickPair.exe')
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $layout 'LICENSE.txt')
 Copy-Item (Join-Path $root 'PRIVACY.md') (Join-Path $layout 'PRIVACY.md')
 
-Add-Type -AssemblyName System.Drawing
+. (Join-Path $root 'tools\QuickPairGlyph.ps1')
 function New-Logo([int]$width, [int]$height, [string]$path, [double]$scale = 1.0) {
     $bmp = New-Object System.Drawing.Bitmap $width, $height
     $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -48,10 +48,8 @@ function New-Logo([int]$width, [int]$height, [string]$path, [double]$scale = 1.0
     $rect = New-Object System.Drawing.Rectangle $x, $y, $size, $size
     $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(255, 0, 120, 212)), ([System.Drawing.Color]::FromArgb(255, 0, 90, 170)), 90
     $g.FillPath($brush, $p)
-    $font = New-Object System.Drawing.Font 'Segoe MDL2 Assets', ([float]($size * 0.62)), ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
-    $format = New-Object System.Drawing.StringFormat
-    $format.Alignment = 'Center'; $format.LineAlignment = 'Center'
-    $g.DrawString([string][char]0xE702, $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF $x, $y, $size, $size), $format)
+    $m = $size * 0.12
+    Draw-QuickPairGlyph $g ($x + $m) ($y + $m) ($size - 2 * $m)
     $g.Dispose()
     $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
     $bmp.Dispose()

@@ -41,7 +41,10 @@ public partial class FlyoutWindow : Window
         {
             if (IsVisible && !_positioning)
             {
+                // The list grew or shrank (e.g. devices arrived after the first open). WPF raises SizeChanged before
+                // the window itself is resized, so place it from the new layout size, and again once the resize is done.
                 Reposition();
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, Reposition);
             }
         };
         DpiChanged += (_, e) => _dpi = e.NewDpi.PixelsPerInchX;
@@ -74,6 +77,7 @@ public partial class FlyoutWindow : Window
         _edge = FlyoutPlacement.DetectEdge(monitor, workArea, fallbackEdge);
 
         _positioning = true;
+        bool cloaked = false;
         try
         {
             if (_hwnd == IntPtr.Zero)
@@ -81,6 +85,10 @@ public partial class FlyoutWindow : Window
                 _hwnd = new WindowInteropHelper(this).EnsureHandle();
             }
 
+            // No flicker: a layered window shows its last frame (the old flyout, at the old place) for a moment
+            // after Show(), before the move and the first new frame. Keep it cloaked until that frame is drawn.
+            cloaked = NativeMethods.SetCloaked(_hwnd, true);
+            Root.BeginAnimation(OpacityProperty, null);
             Root.Opacity = 0;
             if (!IsVisible)
             {
@@ -101,7 +109,20 @@ public partial class FlyoutWindow : Window
 
         Activate();
         NativeMethods.SetForegroundWindow(_hwnd);
-        AnimateIn();
+        if (cloaked)
+        {
+            // Loaded priority runs after the render pass, so the new (transparent) frame is in place.
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+            {
+                NativeMethods.SetCloaked(_hwnd, false);
+                AnimateIn();
+            });
+        }
+        else
+        {
+            AnimateIn();
+        }
+
         if (anchor is null)
         {
             FocusFirstItem(); // opened from the keyboard: make arrow keys work right away
@@ -127,6 +148,9 @@ public partial class FlyoutWindow : Window
             }
         }
 
+        // The frame kept for the next Show() is a transparent one (see ShowAt).
+        Root.BeginAnimation(OpacityProperty, null);
+        Root.Opacity = 0;
         Hide();
     }
 
@@ -144,8 +168,9 @@ public partial class FlyoutWindow : Window
             return;
         }
 
-        int width = rect.Right - rect.Left;
-        int height = rect.Bottom - rect.Top;
+        // The larger of the layout size and the window size: either may lag behind the other right after a change.
+        int width = Math.Max(rect.Right - rect.Left, FlyoutPlacement.ToPixels(ActualWidth, _dpi));
+        int height = Math.Max(rect.Bottom - rect.Top, FlyoutPlacement.ToPixels(ActualHeight, _dpi));
         int margin = FlyoutPlacement.ToPixels(GapDips, _dpi);
         var position = FlyoutPlacement.Compute(_workArea, _edge, _anchor, width, height, margin);
         NativeMethods.SetWindowPos(_hwnd, IntPtr.Zero, position.X, position.Y, 0, 0,

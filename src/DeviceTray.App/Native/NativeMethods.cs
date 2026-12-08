@@ -20,6 +20,7 @@ internal static partial class NativeMethods
     public const int DWMWA_USE_IMMERSIVE_DARK_MODE_OLD = 19;
     public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+    public const int DWMWA_CLOAK = 13;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct POINT
@@ -158,6 +159,14 @@ internal static partial class NativeMethods
         {
             DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE_OLD, ref value, sizeof(int));
         }
+    }
+
+    /// <summary>Hides (cloaks) or shows a window at the compositor level, without changing its visibility or position.</summary>
+    /// <returns>False when cloaking isn't available.</returns>
+    public static bool SetCloaked(IntPtr hwnd, bool cloaked)
+    {
+        int value = cloaked ? 1 : 0;
+        return DwmSetWindowAttribute(hwnd, DWMWA_CLOAK, ref value, sizeof(int)) == 0;
     }
 
     public static bool IsKeyDown(int virtualKey) => (GetKeyState(virtualKey) & 0x8000) != 0;

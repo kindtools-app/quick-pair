@@ -2,7 +2,7 @@
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File tools\make-icon.ps1
 param([string]$Output = (Join-Path $PSScriptRoot '..\src\DeviceTray.App\Assets\DeviceTray.ico'))
 
-Add-Type -AssemblyName System.Drawing
+. (Join-Path $PSScriptRoot 'QuickPairGlyph.ps1')
 $sizes = 16, 20, 24, 32, 40, 48, 64, 256
 $frames = @()
 
@@ -27,12 +27,9 @@ foreach ($size in $sizes) {
     $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(255, 0, 120, 212)), ([System.Drawing.Color]::FromArgb(255, 0, 90, 170)), 90
     $g.FillPath($brush, $path)
 
-    # Bluetooth glyph
-    $font = New-Object System.Drawing.Font 'Segoe MDL2 Assets', ([float]($size * 0.62)), ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
-    $format = New-Object System.Drawing.StringFormat
-    $format.Alignment = 'Center'
-    $format.LineAlignment = 'Center'
-    $g.DrawString([string][char]0xE702, $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, 0, $size, $size), $format)
+    # Quick Pair mark, 76 % of the square
+    $m = $size * 0.12
+    Draw-QuickPairGlyph $g $m $m ($size - 2 * $m)
     $g.Dispose()
 
     $ms = New-Object System.IO.MemoryStream

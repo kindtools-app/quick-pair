@@ -12,7 +12,7 @@ Free, no ads, no tracking. By [Kindtools](https://kindtools-app.github.io) · [S
 
 ## Features
 
-- **Tray flyout** – left-click the Bluetooth icon in the notification area (or press **Win+Shift+B**). It opens next to the tray on whichever edge the taskbar is on, on the monitor you clicked, at that monitor's DPI. It follows the Windows light/dark theme and accent color, and high-contrast mode.
+- **Tray flyout** – left-click the Quick Pair icon (a "Q") in the notification area (or press **Win+Shift+B**). It opens next to the tray on whichever edge the taskbar is on, on the monitor you clicked, at that monitor's DPI. It follows the Windows light/dark theme and accent color, and high-contrast mode.
 - **Bluetooth devices** – every paired device with a type icon, its connection state and **battery %** when Windows knows it. The list updates live. **Click a device to connect or disconnect it.**
   - Audio devices (headphones, headsets, speakers) connect the same way the Sound control panel's *Connect* does. The app sends `KSPROPERTY_ONESHOT_RECONNECT` / `DISCONNECT` through `IKsControl` to the Bluetooth audio driver's kernel-streaming filters.
   - Bluetooth LE devices: the app opens a GATT session with *maintain connection*.
@@ -48,7 +48,7 @@ Works on Windows 10 (1809+) and Windows 11, x64.
 - **Portable zip** from GitHub Releases: unzip the `Quick Pair` folder anywhere (also a USB stick); settings stay in its `Data` folder. Windows SmartScreen may warn on first start because the exe isn't code-signed: *More info → Run anyway*. Compare the file with `SHA256SUMS.txt` from the release.
 
 1. Copy `QuickPair.exe` anywhere (it is self-contained: no .NET installation needed).
-2. Run it. On first start a notification shows where the icon is.
+2. Run it. On first start a notification shows where the icon is; clicking it opens the Windows setting that keeps the icon on the taskbar.
    - **Windows 11:** new tray icons start hidden in the overflow (^). Drag the icon onto the taskbar, or turn it on in *Settings → Personalization → Taskbar → Other system tray icons*.
 3. Optional: right-click the icon → **Start with Windows** (off by default). The exe writes to `HKCU\…\Run` with `--background`, so it starts quietly; if you move the exe, the entry follows it on the next start. Running from a USB stick, leave it off. The Store version uses a Windows startup task instead (Task Manager → Startup apps).
 
@@ -130,7 +130,7 @@ Verified on the development machine (Windows 10 Pro 22H2 19045):
 - **Battery %** appears only for devices that report it to Windows (hands-free headsets, LE devices with a Battery Service), and only while connected.
 - **`IPolicyConfig` is undocumented.** It has been stable from Windows 7 to 11, but Microsoft could change it.
 - If the Bluetooth radio switch is controlled by policy (MDM, airplane mode), the toggle is hidden and the flyout explains why.
-- The tray icon is a monochrome Bluetooth glyph with an accent dot while any device is connected. Its size is chosen from the primary monitor's DPI.
+- The tray icon is the monochrome Quick Pair mark (an open ring with a tail, so it is not mistaken for the Windows Bluetooth icon) with an accent dot while any device is connected. Its size is chosen from the primary monitor's DPI.
 
 ## Releasing
 

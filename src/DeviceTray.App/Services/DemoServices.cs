@@ -76,7 +76,7 @@ internal sealed class DemoAudioService : IAudioService
     [
         new("demo-out-speakers", "Speakers", "High Definition Audio Device", AudioFlow.Render, DeviceKind.Speaker, IsDefault: false, IsDefaultCommunications: false, Volume: 0.45f, IsMuted: false),
         new("demo-out-headphones", "Headphones", "Studio Headphones", AudioFlow.Render, DeviceKind.Headphones, IsDefault: true, IsDefaultCommunications: true, Volume: 0.7f, IsMuted: false),
-        new("demo-out-monitor", "Monitor", "Display Audio", AudioFlow.Render, DeviceKind.Display, IsDefault: false, IsDefaultCommunications: false, Volume: 0.3f, IsMuted: false),
+        new("demo-out-monitor", "Monitor", "Display Audio", AudioFlow.Render, DeviceKind.Display, IsDefault: false, IsDefaultCommunications: false, Volume: 0.3f, IsMuted: true),
         new("demo-in-mic", "Microphone", "USB Microphone", AudioFlow.Capture, DeviceKind.Microphone, IsDefault: true, IsDefaultCommunications: true, Volume: 0.8f, IsMuted: false),
     ];
 

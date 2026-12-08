@@ -8,7 +8,7 @@ using Forms = System.Windows.Forms;
 namespace DeviceTray.App.Services;
 
 /// <summary>
-/// Notification-area icon. The glyph is rendered at the taskbar's DPI in white or black to match the taskbar theme,
+/// Notification-area icon. The Quick Pair mark is rendered at the taskbar's DPI in white or black to match the taskbar theme,
 /// with an accent dot while any Bluetooth device is connected. WinForms re-adds the icon after Explorer restarts.
 /// </summary>
 internal sealed class TrayIcon : IDisposable
@@ -61,7 +61,8 @@ internal sealed class TrayIcon : IDisposable
     public void ShowBalloon(string title, string text, Action? onClick = null)
     {
         _balloonAction = onClick;
-        _notifyIcon.ShowBalloonTip(5000, title, text, Forms.ToolTipIcon.None);
+        // Windows cuts notification text at 255 characters (some translations get close).
+        _notifyIcon.ShowBalloonTip(5000, title, text.Length > 255 ? text[..254] + "…" : text, Forms.ToolTipIcon.None);
     }
 
     private Action? TakeBalloonAction()
@@ -97,24 +98,9 @@ internal sealed class TrayIcon : IDisposable
         // Small icon size for the primary monitor's DPI (taskbar lives there in the common case).
         var (_, _, dpi) = NativeMethods.GetMonitorFromPoint(0, 0);
         int size = Math.Max(16, (int)Math.Round(16 * dpi / 96.0));
-        using var bitmap = new Bitmap(size, size);
-        using (var g = Graphics.FromImage(bitmap))
-        {
-            g.Clear(Color.Transparent);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            var color = _lightTaskbar ? Color.FromArgb(0x1A, 0x1A, 0x1A) : Color.White;
-            using var font = CreateIconFont(size * 0.78f);
-            using var brush = new SolidBrush(color);
-            using var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            g.DrawString(DeviceGlyphs.Bluetooth, font, brush, new RectangleF(0, 0, size, size), format);
-            if (_connected)
-            {
-                float dot = size * 0.34f;
-                using var accent = new SolidBrush(_lightTaskbar ? Color.FromArgb(0x00, 0x5F, 0xB8) : Color.FromArgb(0x60, 0xCD, 0xFF));
-                g.FillEllipse(accent, size - dot, size - dot, dot, dot);
-            }
-        }
+        var color = _lightTaskbar ? Color.FromArgb(0x1A, 0x1A, 0x1A) : Color.White;
+        Color? dot = _connected ? (_lightTaskbar ? Color.FromArgb(0x00, 0x5F, 0xB8) : Color.FromArgb(0x60, 0xCD, 0xFF)) : null;
+        using var bitmap = QuickPairGlyph.Render(size, color, dot);
 
         // Swap first, then free the old HICON (the shell may still be drawing it).
         var oldIcon = _icon;
@@ -127,22 +113,6 @@ internal sealed class TrayIcon : IDisposable
         {
             NativeMethods.DestroyIcon(oldHandle);
         }
-    }
-
-    private static Font CreateIconFont(float pixelSize)
-    {
-        foreach (var family in new[] { "Segoe Fluent Icons", "Segoe MDL2 Assets" })
-        {
-            var font = new Font(family, pixelSize, FontStyle.Regular, GraphicsUnit.Pixel);
-            if (string.Equals(font.Name, family, StringComparison.OrdinalIgnoreCase))
-            {
-                return font;
-            }
-
-            font.Dispose();
-        }
-
-        return new Font(SystemFonts.IconTitleFont!.FontFamily, pixelSize, GraphicsUnit.Pixel);
     }
 
     private void ReleaseIcon()

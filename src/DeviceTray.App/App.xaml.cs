@@ -186,7 +186,9 @@ public partial class App : Application
             _settings.Update(_ => { }); // creates the settings file
             _tray.ShowBalloon(
                 Strings.Get("Balloon_RunningTitle"),
-                $"{Strings.Get("Balloon_RunningText")} {DescribeHotkey(_settings.Current.OpenFlyoutHotkey)}".TrimEnd());
+                $"{Strings.Get("Balloon_RunningText")} {DescribeHotkey(_settings.Current.OpenFlyoutHotkey)}".TrimEnd()
+                    + "\n" + Strings.Get("Balloon_PinHint"),
+                () => _flyout?.OpenUri("ms-settings:taskbar")); // where Windows lets the user show the icon on the taskbar
         }
 
         if (!packaged)

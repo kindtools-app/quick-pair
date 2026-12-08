@@ -44,8 +44,9 @@
   <data name="Audio_SetDefault" xml:space="preserve"><value>Als Standardgerät festlegen</value></data>
   <data name="Audio_UnknownDevice" xml:space="preserve"><value>Unbekanntes Gerät</value></data>
   <data name="Audio_VolumeOf" xml:space="preserve"><value>Lautstärke von {0}</value></data>
+  <data name="Balloon_PinHint" xml:space="preserve"><value>Tipp: Ziehen Sie das Symbol aus ^ auf die Taskleiste, damit es sichtbar bleibt. Hier klicken für die Windows-Einstellung.</value></data>
   <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Oder drücken Sie überall {0}.</value></data>
-  <data name="Balloon_RunningText" xml:space="preserve"><value>Klicken Sie auf das Bluetooth-Symbol im Infobereich.</value></data>
+  <data name="Balloon_RunningText" xml:space="preserve"><value>Klicken Sie auf das Quick-Pair-Symbol im Infobereich.</value></data>
   <data name="Balloon_RunningTitle" xml:space="preserve"><value>Quick Pair läuft</value></data>
   <data name="Balloon_UpdateText" xml:space="preserve"><value>Hier klicken, um die Neuerungen zu sehen und herunterzuladen.</value></data>
   <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Quick Pair {0} ist verfügbar</value></data>
