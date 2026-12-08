@@ -421,6 +421,7 @@ public partial class App : Application
         menu.Items.Add(MenuItem(Strings.Get("Menu_BluetoothSettings"), () => _flyout?.OpenUri("ms-settings:bluetooth")));
         menu.Items.Add(MenuItem(Strings.Get("Menu_SoundSettings"), () => _flyout?.OpenUri("ms-settings:sound")));
         menu.Items.Add(new Separator());
+        menu.Items.Add(MenuItem("♥ " + Strings.Get("About_SupportButton"), () => Shell.Open(DeviceTray.Core.AppLinks.Support)));
         menu.Items.Add(MenuItem(Strings.Get("Menu_About"), ShowAbout));
         menu.Items.Add(MenuItem(Strings.Get("Menu_Exit"), ExitApp));
         menu.Closed += (_, _) => _menuHost?.Hide();

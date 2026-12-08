@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Interop;
 using DeviceTray.App.Native;
 using DeviceTray.App.Services;
+using DeviceTray.Core;
 using DeviceTray.Core.Hotkeys;
 using DeviceTray.Core.ViewModels;
 
@@ -52,6 +53,8 @@ public partial class SettingsWindow : Window
     public event EventHandler? AboutRequested;
 
     private void OnOpenAbout(object sender, RoutedEventArgs e) => AboutRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnSupport(object sender, RoutedEventArgs e) => Shell.Open(AppLinks.Support);
 
     private void OnOpenSettingsFolder(object sender, RoutedEventArgs e) =>
         Open(Path.GetDirectoryName(_viewModel.SettingsFilePath) ?? string.Empty);

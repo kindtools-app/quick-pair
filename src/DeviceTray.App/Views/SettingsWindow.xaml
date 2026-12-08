@@ -37,6 +37,23 @@
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d">
 
+            <!-- Support: first thing in Settings, so it can be found -->
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0" BorderBrush="{DynamicResource Brush.Accent}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Text.Icon}" Text="&#xEB51;" FontSize="20" VerticalAlignment="Center" Margin="0,0,14,0"
+                               Foreground="{DynamicResource Brush.Accent}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource Text.Base}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center"
+                               Text="{svc:Tr About_SupportText}" />
+                    <Button Grid.Column="2" Style="{StaticResource Button.Standard}" VerticalAlignment="Center" Margin="14,0,0,0"
+                            Click="OnSupport" ToolTip="ko-fi.com/kindtools" Content="{svc:Tr About_SupportButton}" />
+                </Grid>
+            </Border>
+
             <TextBlock Style="{StaticResource Section}" Text="{svc:Tr Settings_General}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
