@@ -8,7 +8,7 @@ There are no accounts, no ads, no analytics and no telemetry.
 ## What stays on your computer
 
 - **Settings** (favorite, hidden and renamed devices, hotkeys, theme, language) are saved in a `settings.json` file:
-  - portable version: in the `Data` folder next to `QuickPair.exe`;
+  - portable version (a `Data` folder next to `QuickPair.exe`, as in the portable zip): in that folder;
   - otherwise: in `%APPDATA%\DeviceTray` (Microsoft Store version: in the app's own data folder managed by Windows).
 - **A log file** (`devicetray.log`) with technical messages, used only to diagnose problems. It may contain the names
   of your Bluetooth and audio devices. It stays in the same place as the settings (or `%LOCALAPPDATA%\DeviceTray`)

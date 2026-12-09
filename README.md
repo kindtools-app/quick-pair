@@ -40,7 +40,7 @@ The mini bar: folded, expanded and pinned.
 - **Languages:** English, Polish, German, French, Spanish and Italian. The Windows display language is used by default; Settings → Language switches immediately.
 - **About window** (tray menu → *About Quick Pair*): version and edition, update check, Ko-fi, license and privacy policy (both readable offline).
 - **Where settings live** (`settings.json`, and the log `devicetray.log`):
-  - portable: the `Data` folder next to `QuickPair.exe`, whenever the app may write there. The first portable start copies existing settings from `%APPDATA%\DeviceTray` (nothing is deleted);
+  - portable: the `Data` folder next to `QuickPair.exe`, when that folder exists and can be written (the portable zip includes it; create an empty `Data` folder to make the plain exe portable). The first portable start copies existing settings from `%APPDATA%\DeviceTray` (nothing is deleted);
   - exe in a read-only folder (e.g. Program Files): `%APPDATA%\DeviceTray` (log in `%LOCALAPPDATA%\DeviceTray`);
   - Microsoft Store version: the app's own data folder managed by Windows;
   - `DEVICETRAY_DATA=<folder>` overrides all of the above (a separate test profile).
