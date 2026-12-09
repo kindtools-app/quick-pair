@@ -70,6 +70,7 @@
   <data name="Bt_StillConnected" xml:space="preserve"><value>Il dispositivo è ancora connesso. Windows o un’altra app potrebbe mantenerlo connesso.</value></data>
   <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Attiva prima il Bluetooth.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="Error_Startup" xml:space="preserve"><value>Windows non ha consentito la modifica.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Dispositivi Bluetooth e audio</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Aggiungi un dispositivo nelle impostazioni Bluetooth</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Il Bluetooth non è disponibile. Disattiva la modalità aereo o controlla l’interruttore wireless.</value></data>

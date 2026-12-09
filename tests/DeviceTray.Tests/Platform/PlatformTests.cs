@@ -1,3 +1,4 @@
+using Kindtools.Common.Windows.Startup;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using DeviceTray.Core.Models;
@@ -209,7 +210,7 @@ public sealed class StartupRegistrationTests : IDisposable
     public void Enable_writes_quoted_unicode_path_with_background_flag_and_disable_removes_it()
     {
         const string exe = @"C:\Users\Zażółć\Programy\Device Tray\DeviceTray.exe";
-        var startup = new StartupRegistration(exe, "DeviceTray", _key);
+        var startup = new RunKeyStartupRegistration(exe, "DeviceTray", "--background", key => key, _key);
         Assert.False(startup.IsEnabled);
 
         startup.SetEnabled(true);
@@ -229,8 +230,8 @@ public sealed class StartupRegistrationTests : IDisposable
     [Fact]
     public void Repair_repoints_a_moved_exe()
     {
-        new StartupRegistration(@"C:\Old\DeviceTray.exe", "DeviceTray", _key).SetEnabled(true);
-        var current = new StartupRegistration(@"D:\New place\DeviceTray.exe", "DeviceTray", _key);
+        new RunKeyStartupRegistration(@"C:\Old\DeviceTray.exe", "DeviceTray", "--background", key => key, _key).SetEnabled(true);
+        var current = new RunKeyStartupRegistration(@"D:\New place\DeviceTray.exe", "DeviceTray", "--background", key => key, _key);
         Assert.True(current.IsStale);
 
         current.Repair();
@@ -242,7 +243,7 @@ public sealed class StartupRegistrationTests : IDisposable
     [Fact]
     public void Repair_does_not_enable_when_disabled()
     {
-        var startup = new StartupRegistration(@"C:\x.exe", "DeviceTray", _key);
+        var startup = new RunKeyStartupRegistration(@"C:\x.exe", "DeviceTray", "--background", key => key, _key);
         startup.Repair();
         Assert.False(startup.IsEnabled);
     }

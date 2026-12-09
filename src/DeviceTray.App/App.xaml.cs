@@ -1,8 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
-using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -16,18 +14,31 @@ using DeviceTray.Core.Layout;
 using DeviceTray.Core.Localization;
 using DeviceTray.Core.Services;
 using DeviceTray.Core.Settings;
-using DeviceTray.Core.Updates;
 using DeviceTray.Core.ViewModels;
 using DeviceTray.Platform;
 using DeviceTray.Platform.Audio;
 using DeviceTray.Platform.Bluetooth;
 using DeviceTray.Platform.Wifi;
+using Kindtools.Common;
+using Kindtools.Common.Storage;
+using Kindtools.Common.Updates;
+using Kindtools.Common.Windows;
+using Kindtools.Common.Windows.Startup;
 
 namespace DeviceTray.App;
 
 /// <summary>Composition root: wires services, view-models, tray icon, hotkeys and windows.</summary>
 public partial class App : Application
 {
+    /// <summary>"--background": started with Windows, stays in the tray.</summary>
+    public const string BackgroundArgument = "--background";
+
+    /// <summary>Single-instance object names used since Device Tray 1.0 (a new version must still find an old running one).</summary>
+    private const string InstanceId = @"Local\DeviceTray-6F1C2A7E-3B9D-4C55-9E0A-8D7B21F4C3A1";
+
+    /// <summary>Registry value under HKCU\…\Run (exe build) and TaskId in the MSIX manifest (Store build).</summary>
+    private const string RunValueName = "DeviceTray";
+    private const string StartupTaskId = "DeviceTrayStartup";
     private SingleInstance? _singleInstance;
     private JsonSettingsStore? _store;
     private SettingsManager? _settings;
@@ -58,9 +69,7 @@ public partial class App : Application
 
     private static Version AppVersion { get; } = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0, 0);
 
-    private AppEdition Edition => PackageInfo.IsPackaged ? AppEdition.Store
-        : _location?.IsPortable == true ? AppEdition.Portable
-        : AppEdition.Standard;
+    private AppEdition Edition => PackageInfo.EditionFor(_location?.IsPortable == true);
 
     internal static bool IsShuttingDown { get; private set; }
 
@@ -70,10 +79,11 @@ public partial class App : Application
 
         // --demo: made-up devices for screenshots. Runs next to a normal instance; leaves autostart and hotkeys alone.
         _demo = e.Args.Any(a => string.Equals(a, "--demo", StringComparison.OrdinalIgnoreCase));
-        _singleInstance = new SingleInstance(_demo ? ".Demo" : string.Empty);
+        string instance = InstanceId + (_demo ? ".Demo" : string.Empty);
+        _singleInstance = new SingleInstance(instance + ".Mutex", instance + ".Show");
         if (!_singleInstance.IsFirstInstance)
         {
-            _singleInstance.SignalFirstInstance();
+            _singleInstance.SignalShow();
             _singleInstance.Dispose();
             _singleInstance = null;
             IsShuttingDown = true;
@@ -83,9 +93,10 @@ public partial class App : Application
 
         // Portable (Data next to the exe), Store or per-user folders: decided before anything is logged or loaded.
         bool packaged = PackageInfo.IsPackaged;
-        _location = DataLocation.ForCurrentProcess(packaged);
-        Log.SetDirectory(_location.LogDirectory);
-        bool migrated = _location.MigrateFrom(DataLocation.LegacySettingsDirectory);
+        _location = DataLocation.ForCurrentProcess(DataFiles.Options, packaged);
+        Log.SetFile(_location.LogPath(DataFiles.Log));
+        Shell.Log = message => Log.Info(message);
+        bool migrated = _location.MigrateFrom(DataFiles.ProfileSettingsDirectory, DataFiles.Settings);
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Error("Unhandled exception", args.ExceptionObject as Exception);
@@ -95,11 +106,11 @@ public partial class App : Application
             args.SetObserved();
         };
 
-        bool background = e.Args.Any(a => string.Equals(a, StartupRegistration.BackgroundArgument, StringComparison.OrdinalIgnoreCase))
+        bool background = e.Args.Any(a => string.Equals(a, BackgroundArgument, StringComparison.OrdinalIgnoreCase))
             || PackageInfo.WasLaunchedByStartupTask();
         Log.Info($"Starting {AppVersion.ToString(3)} (background={background}, edition={Edition}, data={_location.SettingsDirectory}{(migrated ? ", settings copied from the old folder" : string.Empty)})");
 
-        _store = new JsonSettingsStore(_location.SettingsFile);
+        _store = new JsonSettingsStore(_location.SettingsPath(DataFiles.Settings));
         _settings = new SettingsManager(_store);
         Strings.Culture = Strings.Resolve(_settings.Current.Language, _systemUiCulture);
         if (_store.LastError is { } settingsError)
@@ -141,8 +152,8 @@ public partial class App : Application
         _flyout.SettingsRequested += (_, _) => ShowSettings();
 
         _startup = packaged
-            ? new PackagedStartupRegistration()
-            : new StartupRegistration(Environment.ProcessPath ?? string.Empty);
+            ? new PackagedStartupRegistration(StartupTaskId, Strings.Get)
+            : new RunKeyStartupRegistration(Environment.ProcessPath ?? string.Empty, RunValueName, BackgroundArgument, Strings.Get);
         if (!_demo)
         {
             TryRepairStartup();
@@ -191,7 +202,7 @@ public partial class App : Application
             UpdateMiniBar();
         }
 
-        _singleInstance.ListenForActivation(() => Dispatcher.BeginInvoke(() => ShowFlyout(null)));
+        _singleInstance.Listen(() => Dispatcher.BeginInvoke(() => ShowFlyout(null)));
         ReportHotkeyProblems();
 
         if (_settings.Current.IsFirstRun)
@@ -592,10 +603,12 @@ public partial class App : Application
             return;
         }
 
-        _http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("QuickPair", AppVersion.ToString(3)));
-        _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
-        _updates = new UpdateChecker(FetchLatestReleaseAsync, _settings, AppVersion);
+        var http = _http = UpdateChecker.CreateHttpClient("QuickPair", AppVersion);
+        _updates = new UpdateChecker(
+            DeviceTray.Core.AppLinks.RepositoryName,
+            ct => UpdateChecker.FetchLatestAsync(http, DeviceTray.Core.AppLinks.RepositoryName, ct),
+            new SettingsUpdateState(_settings),
+            AppVersion);
 
         // First look shortly after start (not during sign-in rush), then the hourly tick checks whether a day has passed.
         _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
@@ -605,18 +618,6 @@ public partial class App : Application
             await CheckForUpdatesInBackgroundAsync();
         };
         _updateTimer.Start();
-    }
-
-    private async Task<string?> FetchLatestReleaseAsync(CancellationToken cancellationToken)
-    {
-        using var response = await _http!.GetAsync(new Uri(UpdateChecker.LatestReleaseApi), cancellationToken).ConfigureAwait(false);
-        if (response.StatusCode == HttpStatusCode.NotFound)
-        {
-            return null; // no release published yet
-        }
-
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task CheckForUpdatesInBackgroundAsync()
@@ -655,7 +656,7 @@ public partial class App : Application
     {
         try
         {
-            (_startup as StartupRegistration)?.Repair(); // the Store build's startup task needs no repair
+            (_startup as RunKeyStartupRegistration)?.Repair(); // the Store build's startup task needs no repair
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or System.IO.IOException)
         {

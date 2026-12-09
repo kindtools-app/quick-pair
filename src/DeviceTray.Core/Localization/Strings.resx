@@ -70,6 +70,7 @@
   <data name="Bt_StillConnected" xml:space="preserve"><value>The device is still connected. Windows or another app may be keeping it connected.</value></data>
   <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Turn on Bluetooth first.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Error_Startup" xml:space="preserve"><value>Windows did not allow the change.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Bluetooth and audio devices</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Add a device in Bluetooth settings</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Bluetooth is unavailable. Turn off airplane mode or check the wireless switch.</value></data>

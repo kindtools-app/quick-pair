@@ -1,13 +1,21 @@
+using Kindtools.Common;
+
 namespace DeviceTray.Core;
 
-/// <summary>Public addresses shown in the app (About window, update notice).</summary>
+/// <summary>Public addresses shown in the app (About window, update notice). Brand-wide ones come from <see cref="KindtoolsLinks"/>.</summary>
 public static class AppLinks
 {
-    public const string Publisher = "Kindtools";
-    public const string Website = "https://kindtools-app.github.io";
-    public const string Support = "https://ko-fi.com/kindtools";
-    public const string Repository = "https://github.com/kindtools-app/quick-pair";
-    public const string Issues = Repository + "/issues";
-    public const string Releases = Repository + "/releases";
-    public const string LicenseName = "PolyForm Strict 1.0.0";
+    public const string Publisher = KindtoolsLinks.Publisher;
+    public const string Website = KindtoolsLinks.Website;
+    public const string Support = KindtoolsLinks.Support;
+    public const string LicenseName = KindtoolsLinks.LicenseName;
+
+    /// <summary>Repository name in the Kindtools organization (releases, issues, update check).</summary>
+    public const string RepositoryName = "quick-pair";
+
+    public static string Repository => KindtoolsLinks.Repository(RepositoryName);
+
+    public static string Issues => KindtoolsLinks.Issues(RepositoryName);
+
+    public static string Releases => KindtoolsLinks.Releases(RepositoryName);
 }

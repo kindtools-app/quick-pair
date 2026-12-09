@@ -1,9 +1,11 @@
 using System.Globalization;
 using System.Resources;
 using System.Text.RegularExpressions;
+using DeviceTray.Core;
 using DeviceTray.Core.Localization;
 using DeviceTray.Core.Settings;
-using DeviceTray.Core.Updates;
+using Kindtools.Common;
+using Kindtools.Common.Updates;
 using DeviceTray.Core.ViewModels;
 using Microsoft.Extensions.Time.Testing;
 
@@ -25,104 +27,6 @@ internal sealed class TempDir : IDisposable
         catch (IOException)
         {
         }
-    }
-}
-
-public sealed class DataLocationTests : IDisposable
-{
-    private readonly TempDir _tmp = new();
-
-    private string Exe => Path.Combine(_tmp.Path, "app");
-
-    private string Legacy => Path.Combine(_tmp.Path, "roaming", "DeviceTray");
-
-    private string LegacyLog => Path.Combine(_tmp.Path, "local", "DeviceTray");
-
-    public void Dispose() => _tmp.Dispose();
-
-    [Fact]
-    public void Writable_exe_folder_is_portable_with_Data_next_to_the_exe()
-    {
-        Directory.CreateDirectory(Exe);
-
-        var location = DataLocation.Resolve(null, Exe, isPackaged: false, Legacy, LegacyLog, DataLocation.CanWrite);
-
-        Assert.True(location.IsPortable);
-        Assert.Equal(Path.Combine(Exe, "Data"), location.SettingsDirectory);
-        Assert.Equal(location.SettingsDirectory, location.LogDirectory);
-        Assert.Equal(Path.Combine(Exe, "Data", "settings.json"), location.SettingsFile);
-    }
-
-    [Fact]
-    public void Read_only_exe_folder_falls_back_to_the_profile()
-    {
-        var location = DataLocation.Resolve(null, Exe, isPackaged: false, Legacy, LegacyLog, _ => false);
-
-        Assert.False(location.IsPortable);
-        Assert.Equal(Legacy, location.SettingsDirectory);
-        Assert.Equal(LegacyLog, location.LogDirectory);
-    }
-
-    [Fact]
-    public void Existing_Data_folder_decides_by_its_own_writability()
-    {
-        var data = Path.Combine(Exe, "Data");
-        Directory.CreateDirectory(data);
-
-        var location = DataLocation.Resolve(null, Exe, isPackaged: false, Legacy, LegacyLog, dir => dir == data);
-
-        Assert.True(location.IsPortable);
-    }
-
-    [Fact]
-    public void Store_build_never_uses_the_install_folder()
-    {
-        Directory.CreateDirectory(Exe);
-
-        var location = DataLocation.Resolve(null, Exe, isPackaged: true, Legacy, LegacyLog, _ => true);
-
-        Assert.False(location.IsPortable);
-        Assert.Equal(Legacy, location.SettingsDirectory);
-    }
-
-    [Fact]
-    public void Override_variable_wins()
-    {
-        var custom = Path.Combine(_tmp.Path, "profile");
-
-        var location = DataLocation.Resolve(custom, Exe, isPackaged: false, Legacy, LegacyLog, _ => true);
-
-        Assert.Equal(custom, location.SettingsDirectory);
-        Assert.Equal(custom, location.LogDirectory);
-    }
-
-    [Fact]
-    public void First_portable_start_copies_old_settings_and_never_overwrites()
-    {
-        Directory.CreateDirectory(Legacy);
-        File.WriteAllText(Path.Combine(Legacy, "settings.json"), "{\"Theme\":\"Dark\"}");
-        Directory.CreateDirectory(Exe);
-        var location = DataLocation.Resolve(null, Exe, isPackaged: false, Legacy, LegacyLog, DataLocation.CanWrite);
-
-        Assert.True(location.MigrateFrom(Legacy));
-        Assert.Equal(Dark(), new JsonSettingsStore(location.SettingsFile).Load().Theme);
-        Assert.True(File.Exists(Path.Combine(Legacy, "settings.json"))); // old file left alone
-
-        File.WriteAllText(Path.Combine(Legacy, "settings.json"), "{\"Theme\":\"Light\"}");
-        Assert.False(location.MigrateFrom(Legacy));
-        Assert.Equal(Dark(), new JsonSettingsStore(location.SettingsFile).Load().Theme);
-
-        static ThemeMode Dark() => ThemeMode.Dark;
-    }
-
-    [Fact]
-    public void Non_portable_location_does_not_migrate()
-    {
-        Directory.CreateDirectory(Legacy);
-        File.WriteAllText(Path.Combine(Legacy, "settings.json"), "{}");
-        var location = DataLocation.Resolve(null, Exe, isPackaged: false, Legacy, LegacyLog, _ => false);
-
-        Assert.False(location.MigrateFrom(Legacy));
     }
 }
 
@@ -223,12 +127,13 @@ public sealed class UpdateCheckerTests
     }
 
     private UpdateChecker Checker(string version = "1.1.0") => new(
+        AppLinks.RepositoryName,
         _ =>
         {
             _requests++;
             return _throw is { } ex ? Task.FromException<string?>(ex) : Task.FromResult(_json);
         },
-        _settings,
+        new SettingsUpdateState(_settings),
         Version.Parse(version),
         _time);
 
@@ -286,7 +191,7 @@ public sealed class UpdateCheckerTests
         Assert.Equal(UpdateCheckStatus.UpToDate, (await Checker().CheckAsync()).Status);
 
         _json = Release("v1.5.0", url: "https://evil.example/download.exe");
-        Assert.Equal(UpdateChecker.ReleasesPage, (await Checker().CheckAsync()).Update!.PageUrl);
+        Assert.Equal(AppLinks.Releases, (await Checker().CheckAsync()).Update!.PageUrl);
     }
 
     [Fact]

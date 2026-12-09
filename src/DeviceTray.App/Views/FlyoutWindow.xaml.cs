@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media.Animation;
 using DeviceTray.App.Native;
 using DeviceTray.App.Services;
+using Kindtools.Common.Windows;
 using DeviceTray.Core.Layout;
 using DeviceTray.Core.ViewModels;
 

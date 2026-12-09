@@ -5,6 +5,7 @@ using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using DeviceTray.App.Native;
 using DeviceTray.App.Services;
+using Kindtools.Common.Windows;
 using DeviceTray.Core;
 using DeviceTray.Core.Localization;
 using DeviceTray.Core.ViewModels;

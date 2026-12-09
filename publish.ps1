@@ -12,7 +12,13 @@ $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Vers
 $out = Join-Path 'dist' $version
 if (Test-Path $out) { throw "$out already exists. Bump <Version> in Directory.Build.props (old builds are kept)." }
 
+if (-not (Test-Path 'external\kindtools-common\src\Kindtools.Common\Kindtools.Common.csproj')) {
+    throw 'Shared code missing: run "git submodule update --init" first.'
+}
+
 if (-not $SkipTests) {
+    dotnet test external/kindtools-common/tests/Kindtools.Common.Tests -c Release
+    if ($LASTEXITCODE -ne 0) { throw 'Kindtools.Common tests failed' }
     dotnet test tests/DeviceTray.Tests -c Release --filter 'Category!=Hardware'
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
 }

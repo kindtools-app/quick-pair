@@ -1,3 +1,4 @@
+using Kindtools.Common;
 using System.Collections.Concurrent;
 using DeviceTray.Core.Hotkeys;
 using DeviceTray.Core.Models;

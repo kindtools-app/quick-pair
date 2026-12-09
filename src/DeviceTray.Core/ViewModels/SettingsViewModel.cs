@@ -1,3 +1,4 @@
+using Kindtools.Common;
 using DeviceTray.Core.Hotkeys;
 using DeviceTray.Core.Localization;
 using DeviceTray.Core.Mvvm;

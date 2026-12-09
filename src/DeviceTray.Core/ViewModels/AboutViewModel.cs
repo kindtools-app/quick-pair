@@ -1,20 +1,9 @@
 using DeviceTray.Core.Localization;
 using DeviceTray.Core.Mvvm;
-using DeviceTray.Core.Updates;
+using Kindtools.Common;
+using Kindtools.Common.Updates;
 
 namespace DeviceTray.Core.ViewModels;
-
-public enum AppEdition
-{
-    /// <summary>Microsoft Store (MSIX) package.</summary>
-    Store,
-
-    /// <summary>Exe keeping its settings in the Data folder next to it.</summary>
-    Portable,
-
-    /// <summary>Exe keeping its settings in the user profile (e.g. installed under Program Files).</summary>
-    Standard,
-}
 
 /// <summary>The About window: version, edition, links and the manual update check.</summary>
 public sealed class AboutViewModel : ObservableObject

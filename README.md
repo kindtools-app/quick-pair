@@ -75,6 +75,7 @@ To remove the app: turn off *Start with Windows* (or delete the `DeviceTray` val
 Requires the .NET 10 SDK.
 
 ```powershell
+git submodule update --init   # shared Kindtools code in external/kindtools-common
 dotnet build
 dotnet test tests/DeviceTray.Tests             # 272 tests; "Hardware" ones are read-only
 dotnet test tests/DeviceTray.Tests --filter "Category!=Hardware"

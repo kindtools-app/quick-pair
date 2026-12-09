@@ -85,10 +85,3 @@ public sealed class InlineDispatcher : IUiDispatcher
     public void Post(Action action) => action();
 }
 
-/// <summary>"Start with Windows" registration.</summary>
-public interface IStartupRegistration
-{
-    bool IsEnabled { get; }
-
-    void SetEnabled(bool enabled);
-}

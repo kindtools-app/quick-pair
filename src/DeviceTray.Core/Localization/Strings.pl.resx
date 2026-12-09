@@ -70,6 +70,7 @@
   <data name="Bt_StillConnected" xml:space="preserve"><value>Urządzenie jest nadal połączone. Może je utrzymywać Windows lub inna aplikacja.</value></data>
   <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Najpierw włącz Bluetooth.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Zamknij</value></data>
+  <data name="Error_Startup" xml:space="preserve"><value>Windows nie pozwolił na zmianę.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Urządzenia Bluetooth i audio</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Dodaj urządzenie w ustawieniach Bluetooth</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Bluetooth jest niedostępny. Wyłącz tryb samolotowy lub sprawdź przełącznik sieci bezprzewodowej.</value></data>
