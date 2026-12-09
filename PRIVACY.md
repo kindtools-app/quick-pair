@@ -1,6 +1,6 @@
 # Kindtools Quick Pair – Privacy Policy
 
-Last updated: 8 December 2026
+Last updated: 9 December 2026
 
 Kindtools Quick Pair (formerly Device Tray) is a small Windows utility by Kindtools. It does not collect, store or send any personal data.
 There are no accounts, no ads, no analytics and no telemetry.
@@ -18,6 +18,14 @@ There are no accounts, no ads, no analytics and no telemetry.
 
 The app reads the list of your paired Bluetooth devices and audio devices from Windows to show and switch them. This
 information never leaves your computer.
+
+## Kindtools Volume Leveler (on this computer only)
+
+If Kindtools Volume Leveler is running, Quick Pair connects to it over a local named pipe to read the list of apps
+playing sound and their leveling. This is not a network connection: Windows allows it only between programs of your
+own account in your own Windows session, and Quick Pair checks that the other side really is `VolumeLeveler.exe`.
+Quick Pair only reads this information to show it; nothing is stored or sent anywhere. You can stop it in Volume
+Leveler's Settings.
 
 ## The only internet connection: update check
 

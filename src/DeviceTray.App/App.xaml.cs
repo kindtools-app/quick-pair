@@ -20,6 +20,7 @@ using DeviceTray.Platform.Audio;
 using DeviceTray.Platform.Bluetooth;
 using DeviceTray.Platform.Wifi;
 using Kindtools.Common;
+using Kindtools.Common.Interop;
 using Kindtools.Common.Storage;
 using Kindtools.Common.Updates;
 using Kindtools.Common.Windows;
@@ -45,6 +46,9 @@ public partial class App : Application
     private IBluetoothService? _bluetooth;
     private IAudioService? _audio;
     private IWifiService? _wifi;
+
+    /// <summary>Read-only view of Volume Leveler (for the coming "Apps" section); null in demo mode.</summary>
+    private LevelerLink? _leveler;
     private bool _demo;
     private FlyoutViewModel? _flyoutViewModel;
     private SettingsViewModel? _settingsViewModel;
@@ -189,6 +193,7 @@ public partial class App : Application
         try
         {
             _flyoutViewModel.Start();
+            if (!_demo) StartLevelerLink();
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or UnauthorizedAccessException)
         {
@@ -340,10 +345,22 @@ public partial class App : Application
         SafeDispose(_bluetooth);
         SafeDispose(_audio);
         SafeDispose(_wifi);
+        try { _leveler?.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(1)); } catch (AggregateException ex) { Log.Error("Closing the Volume Leveler link failed", ex); }
         _settings?.Flush();
         _theme?.Dispose();
         _singleInstance?.Dispose();
         base.OnExit(e);
+    }
+
+    /// <summary>
+    /// Follows Volume Leveler when it runs (same user, same session, verified VolumeLeveler.exe). Read-only; Quick Pair
+    /// works the same without it.
+    /// </summary>
+    private void StartLevelerLink()
+    {
+        var me = new HelloData("QuickPair", UpdateChecker.Format(AppVersion), PipeFraming.ProtocolVersion);
+        _leveler = new LevelerLink(SecurePipes.Connector(LevelerPipe.App, "VolumeLeveler.exe", me), TimeSpan.FromSeconds(5), message => Log.Info(message));
+        _leveler.Start();
     }
 
     private static void SafeDispose(IDisposable? disposable)
