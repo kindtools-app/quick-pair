@@ -7,11 +7,15 @@
     <!-- CA1309: display sorting is intentionally culture aware. CA1848/CA2254: no logging framework. -->
     <NoWarn>$(NoWarn);CA1309;CA1822</NoWarn>
     <Deterministic>true</Deterministic>
-    <Version>1.5.1</Version>
+    <Version>1.6.0</Version>
     <Company>Kindtools</Company>
     <Product>Kindtools Quick Pair</Product>
     <Copyright>© 2026 Kindtools. PolyForm Strict License 1.0.0.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+  <!-- Local end-to-end test builds of the self-update only (dotnet publish -p:UpdateTest=true); never released. -->
+  <PropertyGroup Condition="'$(UpdateTest)' == 'true'">
+    <DefineConstants>$(DefineConstants);UPDATE_TEST</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <DebugType>none</DebugType>

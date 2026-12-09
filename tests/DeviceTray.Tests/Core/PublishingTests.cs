@@ -258,6 +258,77 @@ public sealed class UpdateCheckerTests
         Assert.Equal(1, _requests);
     }
 
+    private const string WithAssets = """
+        {"tag_name":"v1.2.0","html_url":"https://github.com/kindtools-app/quick-pair/releases/tag/v1.2.0","assets":[
+         {"name":"QuickPair.exe","browser_download_url":"https://github.com/kindtools-app/quick-pair/releases/download/v1.2.0/QuickPair.exe","size":100},
+         {"name":"SHA256SUMS.txt","browser_download_url":"https://github.com/kindtools-app/quick-pair/releases/download/v1.2.0/SHA256SUMS.txt","size":90}]}
+        """;
+
+    private UpdateChecker InstallableChecker() => new(
+        AppLinks.RepositoryName, _ => Task.FromResult<string?>(WithAssets), new SettingsUpdateState(_settings), new Version(1, 1, 0), _time, "QuickPair.exe");
+
+    [Fact]
+    public async Task Install_and_restart_downloads_with_progress()
+    {
+        UpdateInfo? installed = null;
+        var about = new AboutViewModel(new Version(1, 1, 0), AppEdition.Portable, InstallableChecker(), install: (update, progress, _) =>
+        {
+            installed = update;
+            progress.Report(0.5);
+            return Task.FromResult(UpdateInstallResult.Ok);
+        });
+        Assert.False(about.CanInstall);
+
+        await about.CheckCommand.ExecuteAsync();
+        Assert.True(about.CanInstall);
+        Assert.True(about.InstallCommand.CanExecute(null));
+
+        await about.InstallCommand.ExecuteAsync();
+        Assert.Equal(new Version(1, 2, 0), installed!.Version);
+        Assert.True(about.IsInstalling); // the app restarts; the window stays at "Downloading…/Installing…"
+        Assert.False(about.CanInstall);
+        Assert.False(about.InstallFailed);
+    }
+
+    [Theory]
+    [InlineData(UpdateInstallError.FolderNotWritable, "About_InstallErrorFolder")]
+    [InlineData(UpdateInstallError.Verification, "About_InstallErrorVerify")]
+    [InlineData(UpdateInstallError.Download, "About_InstallErrorDownload")]
+    [InlineData(UpdateInstallError.Apply, "About_InstallErrorOther")]
+    public async Task Failed_install_explains_and_keeps_the_release_page(UpdateInstallError error, string key)
+    {
+        var about = new AboutViewModel(new Version(1, 1, 0), AppEdition.Standard, InstallableChecker(), install: (_, _, _) =>
+            Task.FromResult(new UpdateInstallResult(error, "detail")));
+        await about.CheckCommand.ExecuteAsync();
+
+        await about.InstallCommand.ExecuteAsync();
+
+        Assert.False(about.IsInstalling);
+        Assert.True(about.InstallFailed);
+        Assert.True(about.HasUpdate); // "Open release page" stays
+        Assert.Equal(Strings.Get(key), about.UpdateStatus);
+        Assert.True(about.CanInstall); // the user may try again
+    }
+
+    [Fact]
+    public async Task Release_without_an_exe_offers_only_the_page()
+    {
+        _json = Release("v1.2.0");
+        var about = new AboutViewModel(new Version(1, 1, 0), AppEdition.Portable, Checker(), install: (_, _, _) => Task.FromResult(UpdateInstallResult.Ok));
+        await about.CheckCommand.ExecuteAsync();
+        Assert.True(about.HasUpdate);
+        Assert.False(about.CanInstall);
+    }
+
+    [Fact]
+    public async Task Store_build_never_installs()
+    {
+        var about = new AboutViewModel(new Version(1, 1, 0), AppEdition.Store, InstallableChecker(), install: (_, _, _) => throw new InvalidOperationException("must not run"));
+        await about.CheckCommand.ExecuteAsync();
+        Assert.False(about.CanInstall);
+        Assert.False(about.InstallCommand.CanExecute(null));
+    }
+
     [Fact]
     public void Store_about_window_has_no_update_check()
     {

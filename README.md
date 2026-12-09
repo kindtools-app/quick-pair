@@ -44,7 +44,7 @@ The mini bar: folded, expanded and pinned.
   - exe in a read-only folder (e.g. Program Files): `%APPDATA%\DeviceTray` (log in `%LOCALAPPDATA%\DeviceTray`);
   - Microsoft Store version: the app's own data folder managed by Windows;
   - `DEVICETRAY_DATA=<folder>` overrides all of the above (a separate test profile).
-- **Update check** (exe / portable only): once a day an anonymous request to the GitHub releases API. A newer version shows a notice with a link; nothing is downloaded automatically. Turn it off in Settings. The Store version doesn't check, the Store updates it. Details: [PRIVACY.md](PRIVACY.md).
+- **Update check** (exe / portable only): once a day an anonymous request to the GitHub releases API. A newer version shows a notice; nothing is downloaded until you click **Install and restart**, which downloads the release's exe from GitHub, checks its SHA-256 against `SHA256SUMS.txt` and GitHub's digest, replaces the exe and restarts the app (if the folder can't be written to, e.g. Program Files, use the release page). Turn it off in Settings. The Store version doesn't check, the Store updates it. Details: [PRIVACY.md](PRIVACY.md).
 - Only one copy runs at a time. Launching it again just opens the flyout.
 
 Works on Windows 10 (1809+) and Windows 11, x64.
@@ -144,7 +144,7 @@ Verified on the development machine (Windows 10 Pro 22H2 19045):
 
 1. Bump `<Version>` in `Directory.Build.props` (`publish.ps1` refuses to overwrite an existing `dist\<version>`).
 2. `./publish.ps1` → `dist\<version>\`.
-3. **GitHub** (`kindtools-app/quick-pair`): push the commit, then the tag: `git tag v<version>; git push origin v<version>`. The *Release* workflow builds `QuickPair.exe` and `KindtoolsQuickPair-<version>-portable.zip` on GitHub, attests their origin and creates a **draft** release with them and `SHA256SUMS.txt`; check it and press *Publish release*. The update check reads the latest non-prerelease release's tag. Anyone can verify a download with `gh attestation verify QuickPair.exe --repo kindtools-app/quick-pair`. (Without Actions: attach the files from `dist\<version>\` by hand, as before.)
+3. **GitHub** (`kindtools-app/quick-pair`): push the commit, then the tag: `git tag v<version>; git push origin v<version>`. The *Release* workflow builds `QuickPair.exe` and `KindtoolsQuickPair-<version>-portable.zip` on GitHub, attests their origin and creates a **draft** release with them and `SHA256SUMS.txt`; check it and press *Publish release*. The update check reads the latest non-prerelease release's tag; "Install and restart" needs the exe and `SHA256SUMS.txt` attached under exactly these names. Anyone can verify a download with `gh attestation verify QuickPair.exe --repo kindtools-app/quick-pair`. (Without Actions: attach the files from `dist\<version>\` by hand, as before.)
 4. **Microsoft Store:** fill `packaging\store-identity.json` with the three values from Partner Center → Product identity, run `publish.ps1` again for the new version, and upload `KindtoolsQuickPair-<version>.msix`. Privacy policy URL for the listing: the published PRIVACY.md.
    - Local test of the package: turn on Developer Mode, unzip the .msix (it's a zip) and run `Add-AppxPackage -Register <folder>\AppxManifest.xml`; or sign it with a test certificate.
 

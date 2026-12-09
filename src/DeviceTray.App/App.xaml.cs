@@ -38,6 +38,9 @@ public partial class App : Application
     /// <summary>Single-instance object names used since Device Tray 1.0 (a new version must still find an old running one).</summary>
     private const string InstanceId = @"Local\DeviceTray-6F1C2A7E-3B9D-4C55-9E0A-8D7B21F4C3A1";
 
+    /// <summary>The exe as attached to GitHub releases (self-update of the exe / portable build).</summary>
+    private const string ExeAssetName = "QuickPair.exe";
+
     /// <summary>Registry value under HKCU\…\Run (exe build) and TaskId in the MSIX manifest (Store build).</summary>
     private const string RunValueName = "DeviceTray";
     private const string StartupTaskId = "DeviceTrayStartup";
@@ -51,6 +54,8 @@ public partial class App : Application
     /// <summary>Read-only view of Volume Leveler (for the coming "Apps" section); null in demo mode.</summary>
     private LevelerLink? _leveler;
     private bool _demo;
+    private bool _background;
+    private string? _updatedFrom;
     private FlyoutViewModel? _flyoutViewModel;
     private SettingsViewModel? _settingsViewModel;
     private FlyoutWindow? _flyout;
@@ -85,7 +90,10 @@ public partial class App : Application
         // --demo: made-up devices for screenshots. Runs next to a normal instance; leaves autostart and hotkeys alone.
         _demo = e.Args.Any(a => string.Equals(a, "--demo", StringComparison.OrdinalIgnoreCase));
         string instance = InstanceId + (_demo ? ".Demo" : string.Empty);
-        _singleInstance = new SingleInstance(instance + ".Mutex", instance + ".Show");
+
+        // Started by a self-update: the old exe is still closing, wait for it instead of signalling it.
+        _updatedFrom = UpdateInstaller.TryGetUpdatedFrom(e.Args, out var from) ? from : null;
+        _singleInstance = new SingleInstance(instance + ".Mutex", instance + ".Show", waitForPrevious: _updatedFrom is null ? default : TimeSpan.FromSeconds(20));
         if (!_singleInstance.IsFirstInstance)
         {
             _singleInstance.SignalShow();
@@ -111,9 +119,13 @@ public partial class App : Application
             args.SetObserved();
         };
 
-        bool background = e.Args.Any(a => string.Equals(a, BackgroundArgument, StringComparison.OrdinalIgnoreCase))
+        bool background = _background = e.Args.Any(a => string.Equals(a, BackgroundArgument, StringComparison.OrdinalIgnoreCase))
             || PackageInfo.WasLaunchedByStartupTask();
-        Log.Info($"Starting {AppVersion.ToString(3)} (background={background}, edition={Edition}, data={_location.SettingsDirectory}{(migrated ? ", settings copied from the old folder" : string.Empty)})");
+        Log.Info($"Starting {AppVersion.ToString(3)} (background={background}, edition={Edition}, data={_location.SettingsDirectory}{(migrated ? ", settings copied from the old folder" : string.Empty)}{(_updatedFrom is null ? string.Empty : ", updated from " + _updatedFrom)})");
+        if (!packaged && Environment.ProcessPath is { } exePath)
+        {
+            _ = CleanUpAfterUpdateAsync(exePath);
+        }
 
         _store = new JsonSettingsStore(_location.SettingsPath(DataFiles.Settings));
         _settings = new SettingsManager(_store);
@@ -234,6 +246,42 @@ public partial class App : Application
         {
             StartUpdateChecks();
         }
+
+        if (_updatedFrom is not null && !packaged)
+        {
+            _tray.ShowBalloon(
+                Strings.Get("Balloon_UpdatedTitle"),
+                Strings.Format("Balloon_UpdatedText", UpdateChecker.Format(AppVersion)));
+        }
+
+#if UPDATE_TEST
+        if (_updates is not null && e.Args.Contains("--test-install-update", StringComparer.OrdinalIgnoreCase))
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, async () =>
+            {
+                // End-to-end test: the same path as clicking "Check for updates" and "Install and restart".
+                ShowAbout();
+                if (_aboutViewModel is not { } about) return;
+                await about.CheckCommand.ExecuteAsync();
+                Log.Info($"Test: check done, can install={about.CanInstall}");
+                await about.InstallCommand.ExecuteAsync();
+                Log.Info($"Test: install finished, failed={about.InstallFailed}, status={about.UpdateStatus}");
+            });
+        }
+
+        int aboutUpdateIndex = Array.FindIndex(e.Args, a => string.Equals(a, "--render-about-update", StringComparison.OrdinalIgnoreCase));
+        if (_updates is { } updates && aboutUpdateIndex >= 0 && aboutUpdateIndex + 1 < e.Args.Length)
+        {
+            // Screenshot of the update notice: check first, then render the About window.
+            string shot = e.Args[aboutUpdateIndex + 1];
+            Dispatcher.BeginInvoke(async () =>
+            {
+                _lastUpdate = await updates.CheckAsync(includeSkipped: true);
+                RenderWindowAndExit(() => { ShowAbout(); return _aboutWindow; }, shot);
+            });
+            return;
+        }
+#endif
 
         int renderIndex = Array.FindIndex(e.Args, a => string.Equals(a, "--render-flyout", StringComparison.OrdinalIgnoreCase));
         if (renderIndex >= 0 && renderIndex + 1 < e.Args.Length)
@@ -574,7 +622,7 @@ public partial class App : Application
 
         if (_aboutWindow is null)
         {
-            _aboutViewModel = new AboutViewModel(AppVersion, Edition, _updates, _lastUpdate);
+            _aboutViewModel = new AboutViewModel(AppVersion, Edition, _updates, _lastUpdate, PackageInfo.IsPackaged ? null : InstallUpdateAsync);
             _aboutWindow = new AboutWindow(_aboutViewModel, _theme.IsDark);
             _aboutWindow.Closed += (_, _) =>
             {
@@ -645,11 +693,20 @@ public partial class App : Application
         }
 
         var http = _http = UpdateChecker.CreateHttpClient("QuickPair", AppVersion);
+        var source = ReleaseSource.GitHub(DeviceTray.Core.AppLinks.RepositoryName);
+#if UPDATE_TEST
+        // Local end-to-end tests of the self-update only (built with -p:UpdateTest=true, never released).
+        if (Environment.GetEnvironmentVariable("KINDTOOLS_UPDATE_TEST_URL") is { Length: > 0 } testUrl)
+        {
+            source = ReleaseSource.LocalTest(DeviceTray.Core.AppLinks.RepositoryName, new Uri(testUrl));
+        }
+#endif
         _updates = new UpdateChecker(
-            DeviceTray.Core.AppLinks.RepositoryName,
-            ct => UpdateChecker.FetchLatestAsync(http, DeviceTray.Core.AppLinks.RepositoryName, ct),
+            source,
+            ct => UpdateChecker.FetchLatestAsync(http, source, ct),
             new SettingsUpdateState(_settings),
-            AppVersion);
+            AppVersion,
+            ExeAssetName);
 
         // First look shortly after start (not during sign-in rush), then the hourly tick checks whether a day has passed.
         _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
@@ -680,6 +737,51 @@ public partial class App : Application
             Strings.Format("Balloon_UpdateTitle", UpdateChecker.Format(update.Version)),
             Strings.Get("Balloon_UpdateText"),
             ShowAbout);
+    }
+
+    /// <summary>"Install and restart" in the About window: download, verify, swap the exe, start it and exit.</summary>
+    private async Task<UpdateInstallResult> InstallUpdateAsync(UpdateInfo update, IProgress<double> progress, CancellationToken cancellationToken)
+    {
+        if (_updates is null || Environment.ProcessPath is not { } exePath || IsShuttingDown)
+        {
+            return new UpdateInstallResult(UpdateInstallError.NotAvailable);
+        }
+
+        using var http = UpdateInstaller.CreateHttpClient("QuickPair", AppVersion);
+        var installer = new UpdateInstaller(update, _updates.Source, exePath, AppVersion, PackageInfo.IsPackaged, http);
+        Log.Info($"Downloading update {UpdateChecker.Format(update.Version)}");
+        var result = await installer.DownloadAndVerifyAsync(progress, cancellationToken);
+        Log.Info("Update download: " + result);
+        if (!result.Succeeded || IsShuttingDown)
+        {
+            return result;
+        }
+
+        _settings?.Flush();
+        var args = new List<string>();
+        if (_background) args.Add(BackgroundArgument);
+        if (_demo) args.Add("--demo");
+        result = installer.ApplyAndRestart(args);
+        Log.Info("Update install: " + result);
+        if (result.Succeeded)
+        {
+            ExitApp(); // the new instance waits for this one to release the single-instance mutex
+        }
+
+        return result;
+    }
+
+    /// <summary>Removes what an earlier update left (the old exe, the download folder); retried while the old exe closes.</summary>
+    private static async Task CleanUpAfterUpdateAsync(string exePath)
+    {
+        try
+        {
+            await UpdateInstaller.CleanUpAsync(exePath);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or OperationCanceledException)
+        {
+            Log.Error("Cleaning up after an update failed", ex);
+        }
     }
 
     private void ReportHotkeyProblems()
