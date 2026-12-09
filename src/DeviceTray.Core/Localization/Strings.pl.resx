@@ -26,7 +26,7 @@
   <data name="About_Version" xml:space="preserve"><value>Wersja {0}</value></data>
   <data name="Action_CycleOutput" xml:space="preserve"><value>Przełącz urządzenie odtwarzania</value></data>
   <data name="Action_OpenFlyout" xml:space="preserve"><value>Otwórz panel</value></data>
-  <data name="Apps_Download" xml:space="preserve"><value>Nie masz Levelera? Pobierz za darmo</value></data>
+  <data name="Apps_Download" xml:space="preserve"><value>Nie masz Volume Leveler? Pobierz za darmo</value></data>
   <data name="Apps_Footer" xml:space="preserve"><value>Głośności ustawiasz w Volume Leveler.</value></data>
   <data name="Apps_Header" xml:space="preserve"><value>Aplikacje</value></data>
   <data name="Apps_Hide" xml:space="preserve"><value>Ukryj tę sekcję</value></data>
@@ -37,7 +37,7 @@
   <data name="Apps_NoApps" xml:space="preserve"><value>Żadna aplikacja nie odtwarza dźwięku.</value></data>
   <data name="Apps_NotLeveled" xml:space="preserve"><value>bez wyrównywania</value></data>
   <data name="Apps_NotRunning" xml:space="preserve"><value>Volume Leveler nie działa. Gdy go uruchomisz, zobaczysz tutaj aplikacje odtwarzające dźwięk i ich wyrównywanie.</value></data>
-  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Otwórz Leveler</value></data>
+  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Otwórz Volume Leveler</value></data>
   <data name="Apps_RowName" xml:space="preserve"><value>{0}, {1}, głośność {2}. Otwórz w Volume Leveler</value></data>
   <data name="Apps_Silent" xml:space="preserve"><value>cisza</value></data>
   <data name="Apps_Start" xml:space="preserve"><value>Uruchom Volume Leveler</value></data>

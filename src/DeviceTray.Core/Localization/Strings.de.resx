@@ -37,7 +37,7 @@
   <data name="Apps_NoApps" xml:space="preserve"><value>Keine App gibt Ton wieder.</value></data>
   <data name="Apps_NotLeveled" xml:space="preserve"><value>ohne Angleichung</value></data>
   <data name="Apps_NotRunning" xml:space="preserve"><value>Volume Leveler läuft nicht. Starten Sie es, um hier die Apps mit Ton und ihre Angleichung zu sehen.</value></data>
-  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Leveler öffnen</value></data>
+  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Volume Leveler öffnen</value></data>
   <data name="Apps_RowName" xml:space="preserve"><value>{0}, {1}, Lautstärke {2}. In Volume Leveler öffnen</value></data>
   <data name="Apps_Silent" xml:space="preserve"><value>still</value></data>
   <data name="Apps_Start" xml:space="preserve"><value>Volume Leveler starten</value></data>

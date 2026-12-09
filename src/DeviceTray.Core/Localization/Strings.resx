@@ -37,7 +37,7 @@
   <data name="Apps_NoApps" xml:space="preserve"><value>No apps are playing sound.</value></data>
   <data name="Apps_NotLeveled" xml:space="preserve"><value>not leveled</value></data>
   <data name="Apps_NotRunning" xml:space="preserve"><value>Volume Leveler is not running. Start it to see the apps playing sound and their leveling here.</value></data>
-  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Open Leveler</value></data>
+  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Open Volume Leveler</value></data>
   <data name="Apps_RowName" xml:space="preserve"><value>{0}, {1}, volume {2}. Open in Volume Leveler</value></data>
   <data name="Apps_Silent" xml:space="preserve"><value>silent</value></data>
   <data name="Apps_Start" xml:space="preserve"><value>Start Volume Leveler</value></data>

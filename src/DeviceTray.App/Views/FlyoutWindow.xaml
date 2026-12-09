@@ -356,26 +356,28 @@
                         <Border Height="1" Margin="12,8" Background="{DynamicResource Brush.Separator}" />
                         <Grid Margin="12,0,6,4">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE71D;" Margin="0,0,8,0" />
-                                <TextBlock Style="{StaticResource Text.Header}" Text="{svc:Tr Apps_Header}" />
-                                <TextBlock x:Name="LevelingState" Text="{Binding LevelingText}" Margin="10,0,0,0"
-                                           VerticalAlignment="Center" Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Secondary}">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsLevelingOn}" Value="True">
-                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
-                            <Button Grid.Column="1" Style="{StaticResource Button.Link}" Content="{svc:Tr Apps_OpenLeveler}"
+                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE71D;" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Style="{StaticResource Text.Header}" Text="{svc:Tr Apps_Header}" VerticalAlignment="Center" />
+                            <!-- Shrinks (ellipsis, full text in the tooltip) so the long "Open Volume Leveler" always fits -->
+                            <TextBlock Grid.Column="2" Text="{Binding LevelingText}" ToolTip="{Binding LevelingText}" Margin="10,0,4,0"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Secondary}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLevelingOn}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Button Grid.Column="3" Style="{StaticResource Button.Link}" Content="{svc:Tr Apps_OpenLeveler}"
                                     Command="{Binding OpenLevelerCommand}"
                                     Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}" />
                         </Grid>

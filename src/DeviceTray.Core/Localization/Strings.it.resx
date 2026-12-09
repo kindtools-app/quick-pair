@@ -37,7 +37,7 @@
   <data name="Apps_NoApps" xml:space="preserve"><value>Nessuna app sta riproducendo audio.</value></data>
   <data name="Apps_NotLeveled" xml:space="preserve"><value>senza livellamento</value></data>
   <data name="Apps_NotRunning" xml:space="preserve"><value>Volume Leveler non è in esecuzione. Avvialo per vedere qui le app che riproducono audio e il loro livellamento.</value></data>
-  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Apri Leveler</value></data>
+  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Apri Volume Leveler</value></data>
   <data name="Apps_RowName" xml:space="preserve"><value>{0}, {1}, volume {2}. Apri in Volume Leveler</value></data>
   <data name="Apps_Silent" xml:space="preserve"><value>silenzio</value></data>
   <data name="Apps_Start" xml:space="preserve"><value>Avvia Volume Leveler</value></data>
