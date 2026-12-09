@@ -289,10 +289,9 @@ public sealed class FlyoutViewModelTests : IDisposable
     }
 
     [Theory]
-    [InlineData(RadioState.Off, "turned off", true)]
-    [InlineData(RadioState.NotPresent, "No Bluetooth adapter", false)]
-    [InlineData(RadioState.Disabled, "airplane mode", false)]
-    public void Radio_state_drives_banner_and_toggle(RadioState state, string banner, bool toggleVisible)
+    [InlineData(RadioState.NotPresent, "No Bluetooth adapter")]
+    [InlineData(RadioState.Disabled, "airplane mode")]
+    public void Unusable_radio_shows_banner_without_toggle(RadioState state, string banner)
     {
         PublishBt(Devices.Bt("a"));
 
@@ -300,9 +299,43 @@ public sealed class FlyoutViewModelTests : IDisposable
         _dispatcher.RunAll();
 
         Assert.Contains(banner, _vm.BluetoothBanner, StringComparison.Ordinal);
-        Assert.Equal(toggleVisible, _vm.ShowRadioToggle);
+        Assert.False(_vm.ShowRadioToggle);
         Assert.False(_vm.BluetoothDevices[0].CanToggle);
         Assert.False(_vm.ShowNoDevicesHint);
+    }
+
+    [Fact]
+    public void Radio_off_shows_status_in_header_not_a_banner()
+    {
+        // Regression (1.6.1): the "Bluetooth is turned off" banner appeared under the switch, so flipping it
+        // changed the flyout's height and the window jumped. The state now sits next to the header, like Wi-Fi.
+        PublishBt(Devices.Bt("a"));
+
+        _bt.PublishRadio(RadioState.Off);
+        _dispatcher.RunAll();
+
+        Assert.Null(_vm.BluetoothBanner);
+        Assert.False(_vm.HasBluetoothBanner);
+        Assert.Equal("Off", _vm.BluetoothStatusText);
+        Assert.True(_vm.ShowRadioToggle);
+        Assert.False(_vm.BluetoothDevices[0].CanToggle);
+    }
+
+    [Fact]
+    public void Flipping_the_radio_does_not_change_the_flyout_layout()
+    {
+        // Everything whose visibility changes the flyout's height must stay the same between On and Off.
+        bool[] Layout() => [_vm.HasBluetoothBanner, _vm.ShowNoDevicesHint, _vm.ShowRadioToggle];
+
+        _bt.PublishRadio(RadioState.On);
+        _dispatcher.RunAll();
+        var on = Layout();
+        Assert.Equal("On", _vm.BluetoothStatusText);
+
+        _bt.PublishRadio(RadioState.Off);
+        _dispatcher.RunAll();
+
+        Assert.Equal(on, Layout());
     }
 
     [Fact]
@@ -398,6 +431,15 @@ public sealed class FlyoutViewModelTests : IDisposable
         Assert.True(_vm.ShowNoDevicesHint);
         PublishBt(Devices.Bt("a"));
         Assert.False(_vm.ShowNoDevicesHint);
+    }
+
+    [Fact]
+    public void No_devices_hint_stays_while_radio_is_off()
+    {
+        _bt.PublishRadio(RadioState.Off);
+        _dispatcher.RunAll();
+
+        Assert.True(_vm.ShowNoDevicesHint);
     }
 
     [Fact]

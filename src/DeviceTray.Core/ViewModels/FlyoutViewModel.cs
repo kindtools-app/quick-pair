@@ -97,6 +97,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(CanToggleRadio));
                 OnPropertyChanged(nameof(BluetoothBanner));
                 OnPropertyChanged(nameof(HasBluetoothBanner));
+                OnPropertyChanged(nameof(BluetoothStatusText));
                 OnPropertyChanged(nameof(ShowNoDevicesHint));
                 ToggleRadioCommand.RaiseCanExecuteChanged();
                 foreach (var vm in _btById.Values)
@@ -127,9 +128,12 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// A banner only for states the switch cannot change. On / Off is shown next to the header instead (like Wi-Fi),
+    /// so flipping the switch never changes the flyout's height (a height change makes the window jump).
+    /// </summary>
     public string? BluetoothBanner => _radioState switch
     {
-        RadioState.Off => Strings.Get("Flyout_BluetoothOff"),
         RadioState.Disabled => Strings.Get("Flyout_BluetoothBlocked"),
         RadioState.NotPresent => Strings.Get("Flyout_NoAdapter"),
         _ => null,
@@ -137,7 +141,10 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
 
     public bool HasBluetoothBanner => BluetoothBanner is not null;
 
-    public bool ShowNoDevicesHint => BluetoothDevices.Count == 0 && _radioState is RadioState.On or RadioState.Unknown;
+    /// <summary>"On" / "Off" next to the Bluetooth header while the switch is shown.</summary>
+    public string BluetoothStatusText => Strings.Get(_radioState == RadioState.On ? "Wifi_On" : "Wifi_Off");
+
+    public bool ShowNoDevicesHint => BluetoothDevices.Count == 0 && _radioState is RadioState.On or RadioState.Off or RadioState.Unknown;
 
     /// <summary>Any paired device connected (hidden ones included) - drives the tray icon badge.</summary>
     public bool AnyBluetoothConnected => _btById.Values.Any(d => d.IsConnected);

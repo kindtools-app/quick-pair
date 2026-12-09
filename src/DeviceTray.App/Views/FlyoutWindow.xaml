@@ -301,6 +301,9 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE702;" Margin="0,0,8,0" />
                             <TextBlock Style="{StaticResource Text.Header}" Text="Bluetooth" />
+                            <!-- On / Off here, not in a banner below: the flyout keeps its height when the switch flips -->
+                            <TextBlock Style="{StaticResource Text.Secondary}" Text="{Binding BluetoothStatusText}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Visibility="{Binding ShowRadioToggle, Converter={StaticResource BoolToVisibility}}" />
                         </StackPanel>
                         <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
                                   IsChecked="{Binding IsRadioOn, Mode=OneWay}" Command="{Binding ToggleRadioCommand}"
