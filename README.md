@@ -144,7 +144,7 @@ Verified on the development machine (Windows 10 Pro 22H2 19045):
 
 1. Bump `<Version>` in `Directory.Build.props` (`publish.ps1` refuses to overwrite an existing `dist\<version>`).
 2. `./publish.ps1` → `dist\<version>\`.
-3. **GitHub** (`kindtools-app/quick-pair`): create a release with tag `v<version>` and attach `KindtoolsQuickPair-<version>-portable.zip`, `QuickPair.exe` and `SHA256SUMS.txt`. The update check reads the latest non-prerelease release's tag.
+3. **GitHub** (`kindtools-app/quick-pair`): push the commit, then the tag: `git tag v<version>; git push origin v<version>`. The *Release* workflow builds `QuickPair.exe` and `KindtoolsQuickPair-<version>-portable.zip` on GitHub, attests their origin and creates a **draft** release with them and `SHA256SUMS.txt`; check it and press *Publish release*. The update check reads the latest non-prerelease release's tag. Anyone can verify a download with `gh attestation verify QuickPair.exe --repo kindtools-app/quick-pair`. (Without Actions: attach the files from `dist\<version>\` by hand, as before.)
 4. **Microsoft Store:** fill `packaging\store-identity.json` with the three values from Partner Center → Product identity, run `publish.ps1` again for the new version, and upload `KindtoolsQuickPair-<version>.msix`. Privacy policy URL for the listing: the published PRIVACY.md.
    - Local test of the package: turn on Developer Mode, unzip the .msix (it's a zip) and run `Add-AppxPackage -Register <folder>\AppxManifest.xml`; or sign it with a test certificate.
 
