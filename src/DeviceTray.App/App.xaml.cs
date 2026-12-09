@@ -157,9 +157,17 @@ public partial class App : Application
         _flyout = new FlyoutWindow { DataContext = _flyoutViewModel };
         _flyout.SettingsRequested += (_, _) => ShowSettings();
 
-        _startup = packaged
-            ? new PackagedStartupRegistration(StartupTaskId, Strings.Get)
-            : new RunKeyStartupRegistration(Environment.ProcessPath ?? string.Empty, RunValueName, BackgroundArgument, Strings.Get);
+        if (packaged)
+        {
+            var task = new PackagedStartupRegistration(StartupTaskId, Strings.Get);
+            task.Preload();
+            _startup = task;
+        }
+        else
+        {
+            _startup = new RunKeyStartupRegistration(Environment.ProcessPath ?? string.Empty, RunValueName, BackgroundArgument, Strings.Get);
+        }
+
         if (!_demo)
         {
             TryRepairStartup();
