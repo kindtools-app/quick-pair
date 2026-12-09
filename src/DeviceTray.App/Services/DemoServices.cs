@@ -1,5 +1,6 @@
 using DeviceTray.Core.Models;
 using DeviceTray.Core.Services;
+using Kindtools.Common.Interop;
 
 namespace DeviceTray.App.Services;
 
@@ -151,6 +152,28 @@ internal sealed class DemoWifiService : IWifiService
     }
 
     public void Dispose()
+    {
+    }
+}
+
+/// <summary>Volume Leveler as shown on the screenshots (--demo); nothing is started.</summary>
+internal sealed class DemoLevelerActions : ILevelerActions
+{
+    public static LevelerStatus Status { get; } = new(true, "Headphones", [
+        new LevelerApp(@"C:\Demo\Spotify.exe", "Spotify", true, true, false, false, 0.8, -4),
+        new LevelerApp(@"C:\Demo\Discord.exe", "Discord", true, true, true, false, 1.0, 3),
+        new LevelerApp(@"C:\Demo\chrome.exe", "Google Chrome", true, false, false, false, 0.65, 0),
+        new LevelerApp(@"C:\Demo\game.exe", "Steam game", false, true, false, false, 0.5, 0),
+        new LevelerApp("#system", "System sounds", false, false, false, true, 0.4, 0),
+    ]);
+
+    public bool CanStart => true;
+
+    public bool Start() => true;
+
+    public Task<bool> ShowAsync() => Task.FromResult(true);
+
+    public void OpenDownloadPage()
     {
     }
 }

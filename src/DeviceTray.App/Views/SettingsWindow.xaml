@@ -124,6 +124,12 @@
                     <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowWifiToggle}" Margin="0,0,0,12">
                         <TextBlock Style="{StaticResource Text.Base}" Text="{svc:Tr Settings_ShowWifi}" TextWrapping="Wrap" TextTrimming="None" />
                     </CheckBox>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowAppsSection}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Base}" Text="{svc:Tr Settings_ShowApps}" TextWrapping="Wrap" TextTrimming="None" />
+                            <TextBlock Style="{StaticResource Text.Secondary}" Text="{svc:Tr Settings_ShowAppsHint}" TextWrapping="Wrap" TextTrimming="None" />
+                        </StackPanel>
+                    </CheckBox>
                     <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowCycleNotification}">
                         <TextBlock Style="{StaticResource Text.Base}" Text="{svc:Tr Settings_ShowCycleNotice}" TextWrapping="Wrap" TextTrimming="None" />
                     </CheckBox>

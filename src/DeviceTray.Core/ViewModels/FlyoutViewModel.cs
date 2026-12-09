@@ -78,6 +78,9 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<BluetoothDeviceViewModel> BluetoothDevices { get; } = [];
 
+    /// <summary>The "Apps" section (Kindtools Volume Leveler); null hides it.</summary>
+    public AppsSectionViewModel? Apps { get; set; }
+
     public ObservableCollection<AudioDeviceViewModel> OutputDevices { get; } = [];
 
     public ObservableCollection<AudioDeviceViewModel> InputDevices { get; } = [];
@@ -331,6 +334,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
             vm.RefreshTexts();
         }
 
+        Apps?.RefreshTexts();
         OnAllPropertiesChanged();
     }
 

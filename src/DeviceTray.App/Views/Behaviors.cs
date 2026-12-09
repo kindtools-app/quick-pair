@@ -28,6 +28,49 @@ public sealed class InverseBoolToVisibilityConverter : IValueConverter
 }
 
 /// <summary>
+/// Icon of an app's exe for the "Apps" section, or null (the row then shows a letter tile). The path comes from
+/// Volume Leveler, so only absolute paths on a local drive to an existing .exe are read, never a network path.
+/// </summary>
+public sealed class ExeIconConverter : IValueConverter
+{
+    private static readonly Dictionary<string, System.Windows.Media.ImageSource?> Cache = new(StringComparer.OrdinalIgnoreCase);
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not string path) return null;
+        if (Cache.TryGetValue(path, out var cached)) return cached;
+        var icon = Load(path);
+        if (Cache.Count > 200) Cache.Clear();
+        Cache[path] = icon;
+        return icon;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+
+    private static System.Windows.Media.Imaging.BitmapSource? Load(string path)
+    {
+        if (path.Length is < 4 or > 1024 || !char.IsAsciiLetter(path[0]) || path[1] != ':' || path[2] != '\\'
+            || !path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            return null;
+        try
+        {
+            if (!System.IO.File.Exists(path) || new System.IO.DriveInfo(path[..3]).DriveType == System.IO.DriveType.Network) return null;
+            using var icon = System.Drawing.Icon.ExtractAssociatedIcon(path);
+            if (icon is null) return null;
+            var image = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
+                icon.Handle, Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromWidthAndHeight(32, 32));
+            image.Freeze();
+            return image;
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException or System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException)
+        {
+            return null;
+        }
+    }
+}
+
+/// <summary>
 /// Inline rename box: focuses and selects all when shown, Enter commits, Esc cancels, losing focus commits.
 /// </summary>
 public static class RenameBehavior

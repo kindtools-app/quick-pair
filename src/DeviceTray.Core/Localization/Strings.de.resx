@@ -26,6 +26,23 @@
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Action_CycleOutput" xml:space="preserve"><value>Wiedergabegerät wechseln</value></data>
   <data name="Action_OpenFlyout" xml:space="preserve"><value>Bereich öffnen</value></data>
+  <data name="Apps_Download" xml:space="preserve"><value>Noch nicht installiert? Volume Leveler kostenlos holen</value></data>
+  <data name="Apps_Footer" xml:space="preserve"><value>App-Lautstärken stellen Sie in Volume Leveler ein.</value></data>
+  <data name="Apps_Header" xml:space="preserve"><value>Apps</value></data>
+  <data name="Apps_Hide" xml:space="preserve"><value>Diesen Bereich ausblenden</value></data>
+  <data name="Apps_Level" xml:space="preserve"><value>angeglichen</value></data>
+  <data name="Apps_LevelingOff" xml:space="preserve"><value>Angleichung aus</value></data>
+  <data name="Apps_LevelingOn" xml:space="preserve"><value>Angleichung an</value></data>
+  <data name="Apps_Muted" xml:space="preserve"><value>stumm</value></data>
+  <data name="Apps_NoApps" xml:space="preserve"><value>Keine App gibt Ton wieder.</value></data>
+  <data name="Apps_NotLeveled" xml:space="preserve"><value>ohne Angleichung</value></data>
+  <data name="Apps_NotRunning" xml:space="preserve"><value>Volume Leveler läuft nicht. Starten Sie es, um hier die Apps mit Ton und ihre Angleichung zu sehen.</value></data>
+  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Leveler öffnen</value></data>
+  <data name="Apps_RowName" xml:space="preserve"><value>{0}, {1}, Lautstärke {2}. In Volume Leveler öffnen</value></data>
+  <data name="Apps_Silent" xml:space="preserve"><value>still</value></data>
+  <data name="Apps_Start" xml:space="preserve"><value>Volume Leveler starten</value></data>
+  <data name="Apps_StartFailed" xml:space="preserve"><value>Volume Leveler konnte nicht gestartet werden.</value></data>
+  <data name="Apps_VoiceChat" xml:space="preserve"><value>Anruf</value></data>
   <data name="Audio_AdapterDefaultForCalls" xml:space="preserve"><value>{0} · Standard für Anrufe</value></data>
   <data name="Audio_AutoSwitchOff" xml:space="preserve"><value>Nicht automatisch zu diesem Gerät wechseln</value></data>
   <data name="Audio_AutoSwitchOn" xml:space="preserve"><value>Zu diesem Gerät wechseln, sobald es verbunden ist</value></data>
@@ -151,6 +168,8 @@
   <data name="Settings_Shortcuts" xml:space="preserve"><value>Tastenkombinationen</value></data>
   <data name="Settings_ShortcutsHint" xml:space="preserve"><value>Klicken Sie in ein Feld und drücken Sie die neue Kombination. Die Rücktaste entfernt die Tastenkombination.</value></data>
   <data name="Settings_ShowAll" xml:space="preserve"><value>Alle anzeigen</value></data>
+  <data name="Settings_ShowApps" xml:space="preserve"><value>Apps aus Kindtools Volume Leveler anzeigen</value></data>
+  <data name="Settings_ShowAppsHint" xml:space="preserve"><value>Wenn Volume Leveler läuft, zeigt der Bereich die Apps mit Ton und ihre Angleichung. Nur lesend, nur auf diesem Computer.</value></data>
   <data name="Settings_ShowBattery" xml:space="preserve"><value>Akkustand von Bluetooth-Geräten anzeigen</value></data>
   <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Hinweis anzeigen, wenn das Wiedergabegerät per Tastenkombination wechselt</value></data>
   <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Mini-Leiste am rechten Bildschirmrand anzeigen</value></data>

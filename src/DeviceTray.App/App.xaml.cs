@@ -18,6 +18,7 @@ using DeviceTray.Core.ViewModels;
 using DeviceTray.Platform;
 using DeviceTray.Platform.Audio;
 using DeviceTray.Platform.Bluetooth;
+using DeviceTray.Platform.Leveler;
 using DeviceTray.Platform.Wifi;
 using Kindtools.Common;
 using Kindtools.Common.Interop;
@@ -152,6 +153,7 @@ public partial class App : Application
         _flyoutViewModel.PropertyChanged += (_, _) => ScheduleTooltipUpdate();
         _flyoutViewModel.BluetoothDevices.CollectionChanged += (_, _) => ScheduleTooltipUpdate();
 
+        _flyoutViewModel.Apps = CreateAppsSection();
         _flyout = new FlyoutWindow { DataContext = _flyoutViewModel };
         _flyout.SettingsRequested += (_, _) => ShowSettings();
 
@@ -193,7 +195,7 @@ public partial class App : Application
         try
         {
             _flyoutViewModel.Start();
-            if (!_demo) StartLevelerLink();
+            _leveler?.Start();
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or UnauthorizedAccessException)
         {
@@ -356,11 +358,25 @@ public partial class App : Application
     /// Follows Volume Leveler when it runs (same user, same session, verified VolumeLeveler.exe). Read-only; Quick Pair
     /// works the same without it.
     /// </summary>
-    private void StartLevelerLink()
+    private AppsSectionViewModel CreateAppsSection()
     {
+        if (_demo)
+        {
+            var demo = new AppsSectionViewModel(_settings!, new DemoLevelerActions());
+            demo.ApplyStatus(DemoLevelerActions.Status);
+            return demo;
+        }
+
         var me = new HelloData("QuickPair", UpdateChecker.Format(AppVersion), PipeFraming.ProtocolVersion);
-        _leveler = new LevelerLink(SecurePipes.Connector(LevelerPipe.App, "VolumeLeveler.exe", me), TimeSpan.FromSeconds(5), message => Log.Info(message));
-        _leveler.Start();
+        LevelerActions? actions = null;
+        _leveler = new LevelerLink(
+            SecurePipes.Connector(LevelerPipe.App, LevelerLaunch.ExeName, me, path => Dispatcher.BeginInvoke(() => actions?.Remember(path))),
+            TimeSpan.FromSeconds(5),
+            message => Log.Info(message));
+        actions = new LevelerActions(_settings!, _leveler, message => Log.Info(message));
+        var section = new AppsSectionViewModel(_settings!, actions);
+        _leveler.StatusChanged += status => Dispatcher.BeginInvoke(() => section.ApplyStatus(status));
+        return section;
     }
 
     private static void SafeDispose(IDisposable? disposable)

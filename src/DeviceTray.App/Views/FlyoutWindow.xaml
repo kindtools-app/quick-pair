@@ -21,6 +21,64 @@
     <Window.Resources>
         <local:NullToCollapsedConverter x:Key="NullToCollapsed" />
         <local:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+        <local:ExeIconConverter x:Key="ExeIcon" />
+
+        <!-- App row of the "Apps" section (Volume Leveler, read-only) -->
+        <DataTemplate x:Key="LevelerAppRow" DataType="{x:Type vm:LevelerAppViewModel}">
+            <Button Style="{StaticResource Button.Row}" Command="{Binding OpenCommand}" Margin="0,0,0,2"
+                    AutomationProperties.Name="{Binding AutomationName}">
+                <Grid x:Name="Content">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="36" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.RowSpan="2" Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Border CornerRadius="6" Background="{Binding TileColor}">
+                            <TextBlock Text="{Binding Initial}" FontSize="13" FontWeight="SemiBold" Foreground="Black"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Border Background="{DynamicResource Brush.Background}"
+                                Visibility="{Binding Source, ElementName=AppIcon, Converter={StaticResource NullToCollapsed}}">
+                            <Image x:Name="AppIcon" Source="{Binding Key, Converter={StaticResource ExeIcon}}" Width="24" Height="24"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                    </Grid>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Text.Base}" Text="{Binding Name}" MaxWidth="170" TextTrimming="CharacterEllipsis" />
+                        <Border Margin="6,0,0,0" Padding="6,0" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border}"
+                                VerticalAlignment="Center" Visibility="{Binding IsVoiceChat, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Style="{StaticResource Text.Secondary}" FontSize="11" Text="{svc:Tr Apps_VoiceChat}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="State" Grid.Column="2" Style="{StaticResource Text.Secondary}" Text="{Binding StateText}"
+                               VerticalAlignment="Center" Margin="8,0,2,0" />
+                    <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="8,6,2,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="40" />
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar x:Name="Bar" Height="4" Minimum="0" Maximum="100" Value="{Binding Volume, Mode=OneWay}"
+                                     BorderThickness="0" Background="{DynamicResource Brush.Separator}" Foreground="{DynamicResource Brush.TextSecondary}"
+                                     VerticalAlignment="Center" IsTabStop="False" AutomationProperties.Name="{Binding VolumeText}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource Text.Secondary}" Text="{Binding VolumeText}" TextAlignment="Right" />
+                    </Grid>
+                </Grid>
+            </Button>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsAccent}" Value="True">
+                    <Setter TargetName="State" Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                    <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsActive}" Value="False">
+                    <Setter TargetName="Content" Property="Opacity" Value="0.6" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
 
         <!-- Bluetooth device row -->
         <DataTemplate x:Key="BluetoothRow" DataType="{x:Type vm:BluetoothDeviceViewModel}">
@@ -292,6 +350,58 @@
                     <ItemsControl ItemsSource="{Binding OutputDevices}" ItemTemplate="{StaticResource AudioRow}" Focusable="False" />
                     <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Flyout_NoPlayback}"
                                Visibility="{Binding HasOutputDevices, Converter={StaticResource InverseBoolToVisibility}}" />
+                    <!-- Apps (Kindtools Volume Leveler, read-only) -->
+                    <StackPanel DataContext="{Binding Apps}"
+                                Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                        <Border Height="1" Margin="12,8" Background="{DynamicResource Brush.Separator}" />
+                        <Grid Margin="12,0,6,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE71D;" Margin="0,0,8,0" />
+                                <TextBlock Style="{StaticResource Text.Header}" Text="{svc:Tr Apps_Header}" />
+                                <TextBlock x:Name="LevelingState" Text="{Binding LevelingText}" Margin="10,0,0,0"
+                                           VerticalAlignment="Center" Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Secondary}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsLevelingOn}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource Button.Link}" Content="{svc:Tr Apps_OpenLeveler}"
+                                    Command="{Binding OpenLevelerCommand}"
+                                    Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource LevelerAppRow}" Focusable="False" />
+                        <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Apps_NoApps}"
+                                   Visibility="{Binding ShowNoApps, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,2,12,2" Text="{svc:Tr Apps_Footer}"
+                                   Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}" />
+                        <Border Margin="8,2,8,4" Padding="12,8,12,4" CornerRadius="6" Background="{DynamicResource Brush.Notice}"
+                                Visibility="{Binding ShowNotRunning, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Base}" FontSize="{StaticResource FontSize.Caption}" TextWrapping="Wrap"
+                                           TextTrimming="None" Foreground="{DynamicResource Brush.NoticeText}" Text="{svc:Tr Apps_NotRunning}" />
+                                <WrapPanel Margin="-6,2,0,0">
+                                    <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Apps_Start}" Command="{Binding StartLevelerCommand}"
+                                            Visibility="{Binding CanStart, Converter={StaticResource BoolToVisibility}}" />
+                                    <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Apps_Hide}" Command="{Binding HideSectionCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="6,0,12,2" Content="{svc:Tr Apps_Download}"
+                                Command="{Binding DownloadCommand}"
+                                Visibility="{Binding CanStart, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,2,12,4" Text="{Binding Notice}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.Error}" Visibility="{Binding Notice, Converter={StaticResource NullToCollapsed}}" />
+                    </StackPanel>
 
                     <Border Height="1" Margin="12,8" Background="{DynamicResource Brush.Separator}" />
 

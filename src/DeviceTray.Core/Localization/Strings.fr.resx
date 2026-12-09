@@ -26,6 +26,23 @@
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Action_CycleOutput" xml:space="preserve"><value>Changer de périphérique de sortie</value></data>
   <data name="Action_OpenFlyout" xml:space="preserve"><value>Ouvrir le panneau</value></data>
+  <data name="Apps_Download" xml:space="preserve"><value>Pas encore installé ? Obtenez Volume Leveler gratuitement</value></data>
+  <data name="Apps_Footer" xml:space="preserve"><value>Réglez le volume des applications dans Volume Leveler.</value></data>
+  <data name="Apps_Header" xml:space="preserve"><value>Applications</value></data>
+  <data name="Apps_Hide" xml:space="preserve"><value>Masquer cette section</value></data>
+  <data name="Apps_Level" xml:space="preserve"><value>nivelé</value></data>
+  <data name="Apps_LevelingOff" xml:space="preserve"><value>Nivellement désactivé</value></data>
+  <data name="Apps_LevelingOn" xml:space="preserve"><value>Nivellement activé</value></data>
+  <data name="Apps_Muted" xml:space="preserve"><value>muet</value></data>
+  <data name="Apps_NoApps" xml:space="preserve"><value>Aucune application ne joue de son.</value></data>
+  <data name="Apps_NotLeveled" xml:space="preserve"><value>sans nivellement</value></data>
+  <data name="Apps_NotRunning" xml:space="preserve"><value>Volume Leveler n’est pas lancé. Démarrez-le pour voir ici les applications qui émettent du son et leur nivellement.</value></data>
+  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Ouvrir Leveler</value></data>
+  <data name="Apps_RowName" xml:space="preserve"><value>{0}, {1}, volume {2}. Ouvrir dans Volume Leveler</value></data>
+  <data name="Apps_Silent" xml:space="preserve"><value>silencieux</value></data>
+  <data name="Apps_Start" xml:space="preserve"><value>Démarrer Volume Leveler</value></data>
+  <data name="Apps_StartFailed" xml:space="preserve"><value>Impossible de démarrer Volume Leveler.</value></data>
+  <data name="Apps_VoiceChat" xml:space="preserve"><value>Appel</value></data>
   <data name="Audio_AdapterDefaultForCalls" xml:space="preserve"><value>{0} · par défaut pour les appels</value></data>
   <data name="Audio_AutoSwitchOff" xml:space="preserve"><value>Ne plus basculer automatiquement vers cet appareil</value></data>
   <data name="Audio_AutoSwitchOn" xml:space="preserve"><value>Basculer vers cet appareil dès sa connexion</value></data>
@@ -151,6 +168,8 @@
   <data name="Settings_Shortcuts" xml:space="preserve"><value>Raccourcis clavier</value></data>
   <data name="Settings_ShortcutsHint" xml:space="preserve"><value>Cliquez dans une case et appuyez sur la nouvelle combinaison. Retour arrière supprime le raccourci.</value></data>
   <data name="Settings_ShowAll" xml:space="preserve"><value>Tout afficher</value></data>
+  <data name="Settings_ShowApps" xml:space="preserve"><value>Afficher les applications de Kindtools Volume Leveler</value></data>
+  <data name="Settings_ShowAppsHint" xml:space="preserve"><value>Quand Volume Leveler est lancé, le panneau affiche les applications qui émettent du son et leur nivellement. Lecture seule, sur cet ordinateur uniquement.</value></data>
   <data name="Settings_ShowBattery" xml:space="preserve"><value>Afficher le niveau de batterie des appareils Bluetooth</value></data>
   <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Afficher un avis quand le périphérique de sortie change par raccourci</value></data>
   <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Afficher la mini-barre sur le bord droit de l’écran</value></data>

@@ -26,6 +26,23 @@
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Action_CycleOutput" xml:space="preserve"><value>Cycle output device</value></data>
   <data name="Action_OpenFlyout" xml:space="preserve"><value>Open flyout</value></data>
+  <data name="Apps_Download" xml:space="preserve"><value>Don’t have it? Get Volume Leveler for free</value></data>
+  <data name="Apps_Footer" xml:space="preserve"><value>Set app volumes in Volume Leveler.</value></data>
+  <data name="Apps_Header" xml:space="preserve"><value>Apps</value></data>
+  <data name="Apps_Hide" xml:space="preserve"><value>Hide this section</value></data>
+  <data name="Apps_Level" xml:space="preserve"><value>leveled</value></data>
+  <data name="Apps_LevelingOff" xml:space="preserve"><value>Leveling off</value></data>
+  <data name="Apps_LevelingOn" xml:space="preserve"><value>Leveling on</value></data>
+  <data name="Apps_Muted" xml:space="preserve"><value>muted</value></data>
+  <data name="Apps_NoApps" xml:space="preserve"><value>No apps are playing sound.</value></data>
+  <data name="Apps_NotLeveled" xml:space="preserve"><value>not leveled</value></data>
+  <data name="Apps_NotRunning" xml:space="preserve"><value>Volume Leveler is not running. Start it to see the apps playing sound and their leveling here.</value></data>
+  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Open Leveler</value></data>
+  <data name="Apps_RowName" xml:space="preserve"><value>{0}, {1}, volume {2}. Open in Volume Leveler</value></data>
+  <data name="Apps_Silent" xml:space="preserve"><value>silent</value></data>
+  <data name="Apps_Start" xml:space="preserve"><value>Start Volume Leveler</value></data>
+  <data name="Apps_StartFailed" xml:space="preserve"><value>Volume Leveler could not be started.</value></data>
+  <data name="Apps_VoiceChat" xml:space="preserve"><value>Call</value></data>
   <data name="Audio_AdapterDefaultForCalls" xml:space="preserve"><value>{0} · default for calls</value></data>
   <data name="Audio_AutoSwitchOff" xml:space="preserve"><value>Don't switch to this device automatically</value></data>
   <data name="Audio_AutoSwitchOn" xml:space="preserve"><value>Switch to this device when it connects</value></data>
@@ -151,6 +168,8 @@
   <data name="Settings_Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="Settings_ShortcutsHint" xml:space="preserve"><value>Click a box and press the new combination. Backspace removes the shortcut.</value></data>
   <data name="Settings_ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="Settings_ShowApps" xml:space="preserve"><value>Show apps from Kindtools Volume Leveler</value></data>
+  <data name="Settings_ShowAppsHint" xml:space="preserve"><value>When Volume Leveler runs, the flyout lists the apps playing sound and their leveling. Read only, on this computer only.</value></data>
   <data name="Settings_ShowBattery" xml:space="preserve"><value>Show battery level of Bluetooth devices</value></data>
   <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Show a notice when the output device changes by hotkey</value></data>
   <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Show the mini bar at the right screen edge</value></data>

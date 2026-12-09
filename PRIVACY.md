@@ -24,8 +24,9 @@ information never leaves your computer.
 If Kindtools Volume Leveler is running, Quick Pair connects to it over a local named pipe to read the list of apps
 playing sound and their leveling. This is not a network connection: Windows allows it only between programs of your
 own account in your own Windows session, and Quick Pair checks that the other side really is `VolumeLeveler.exe`.
-Quick Pair only reads this information to show it; nothing is stored or sent anywhere. You can stop it in Volume
-Leveler's Settings.
+Quick Pair only reads this information to show it in the "Apps" section; nothing of it is stored or sent anywhere.
+To offer "Start Volume Leveler", Quick Pair remembers where `VolumeLeveler.exe` is installed (in its `settings.json`).
+You can hide the section in Quick Pair's Settings, or stop the sharing in Volume Leveler's Settings.
 
 ## The only internet connection: update check
 

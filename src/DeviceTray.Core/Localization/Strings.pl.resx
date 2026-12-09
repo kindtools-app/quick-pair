@@ -26,6 +26,23 @@
   <data name="About_Version" xml:space="preserve"><value>Wersja {0}</value></data>
   <data name="Action_CycleOutput" xml:space="preserve"><value>Przełącz urządzenie odtwarzania</value></data>
   <data name="Action_OpenFlyout" xml:space="preserve"><value>Otwórz panel</value></data>
+  <data name="Apps_Download" xml:space="preserve"><value>Nie masz Levelera? Pobierz za darmo</value></data>
+  <data name="Apps_Footer" xml:space="preserve"><value>Głośności ustawiasz w Volume Leveler.</value></data>
+  <data name="Apps_Header" xml:space="preserve"><value>Aplikacje</value></data>
+  <data name="Apps_Hide" xml:space="preserve"><value>Ukryj tę sekcję</value></data>
+  <data name="Apps_Level" xml:space="preserve"><value>wyrównana</value></data>
+  <data name="Apps_LevelingOff" xml:space="preserve"><value>Wyrównywanie wyłączone</value></data>
+  <data name="Apps_LevelingOn" xml:space="preserve"><value>Wyrównywanie włączone</value></data>
+  <data name="Apps_Muted" xml:space="preserve"><value>wyciszona</value></data>
+  <data name="Apps_NoApps" xml:space="preserve"><value>Żadna aplikacja nie odtwarza dźwięku.</value></data>
+  <data name="Apps_NotLeveled" xml:space="preserve"><value>bez wyrównywania</value></data>
+  <data name="Apps_NotRunning" xml:space="preserve"><value>Volume Leveler nie działa. Gdy go uruchomisz, zobaczysz tutaj aplikacje odtwarzające dźwięk i ich wyrównywanie.</value></data>
+  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Otwórz Leveler</value></data>
+  <data name="Apps_RowName" xml:space="preserve"><value>{0}, {1}, głośność {2}. Otwórz w Volume Leveler</value></data>
+  <data name="Apps_Silent" xml:space="preserve"><value>cisza</value></data>
+  <data name="Apps_Start" xml:space="preserve"><value>Uruchom Volume Leveler</value></data>
+  <data name="Apps_StartFailed" xml:space="preserve"><value>Nie udało się uruchomić Volume Leveler.</value></data>
+  <data name="Apps_VoiceChat" xml:space="preserve"><value>Rozmowa</value></data>
   <data name="Audio_AdapterDefaultForCalls" xml:space="preserve"><value>{0} · domyślne dla rozmów</value></data>
   <data name="Audio_AutoSwitchOff" xml:space="preserve"><value>Nie przełączaj automatycznie na to urządzenie</value></data>
   <data name="Audio_AutoSwitchOn" xml:space="preserve"><value>Przełączaj na to urządzenie po podłączeniu</value></data>
@@ -151,6 +168,8 @@
   <data name="Settings_Shortcuts" xml:space="preserve"><value>Skróty klawiszowe</value></data>
   <data name="Settings_ShortcutsHint" xml:space="preserve"><value>Kliknij pole i naciśnij nową kombinację. Backspace usuwa skrót.</value></data>
   <data name="Settings_ShowAll" xml:space="preserve"><value>Pokaż wszystkie</value></data>
+  <data name="Settings_ShowApps" xml:space="preserve"><value>Pokazuj aplikacje z Kindtools Volume Leveler</value></data>
+  <data name="Settings_ShowAppsHint" xml:space="preserve"><value>Gdy Volume Leveler działa, panel pokazuje aplikacje odtwarzające dźwięk i ich wyrównywanie. Tylko odczyt, tylko na tym komputerze.</value></data>
   <data name="Settings_ShowBattery" xml:space="preserve"><value>Pokazuj poziom baterii urządzeń Bluetooth</value></data>
   <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Pokazuj komunikat po zmianie urządzenia odtwarzania skrótem</value></data>
   <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Pokazuj mini pasek przy prawej krawędzi ekranu</value></data>

@@ -26,6 +26,23 @@
   <data name="About_Version" xml:space="preserve"><value>Versione {0}</value></data>
   <data name="Action_CycleOutput" xml:space="preserve"><value>Cambia dispositivo di uscita</value></data>
   <data name="Action_OpenFlyout" xml:space="preserve"><value>Apri il pannello</value></data>
+  <data name="Apps_Download" xml:space="preserve"><value>Non ce l’hai? Scarica Volume Leveler gratis</value></data>
+  <data name="Apps_Footer" xml:space="preserve"><value>Regola il volume delle app in Volume Leveler.</value></data>
+  <data name="Apps_Header" xml:space="preserve"><value>App</value></data>
+  <data name="Apps_Hide" xml:space="preserve"><value>Nascondi questa sezione</value></data>
+  <data name="Apps_Level" xml:space="preserve"><value>livellata</value></data>
+  <data name="Apps_LevelingOff" xml:space="preserve"><value>Livellamento disattivato</value></data>
+  <data name="Apps_LevelingOn" xml:space="preserve"><value>Livellamento attivo</value></data>
+  <data name="Apps_Muted" xml:space="preserve"><value>muta</value></data>
+  <data name="Apps_NoApps" xml:space="preserve"><value>Nessuna app sta riproducendo audio.</value></data>
+  <data name="Apps_NotLeveled" xml:space="preserve"><value>senza livellamento</value></data>
+  <data name="Apps_NotRunning" xml:space="preserve"><value>Volume Leveler non è in esecuzione. Avvialo per vedere qui le app che riproducono audio e il loro livellamento.</value></data>
+  <data name="Apps_OpenLeveler" xml:space="preserve"><value>Apri Leveler</value></data>
+  <data name="Apps_RowName" xml:space="preserve"><value>{0}, {1}, volume {2}. Apri in Volume Leveler</value></data>
+  <data name="Apps_Silent" xml:space="preserve"><value>silenzio</value></data>
+  <data name="Apps_Start" xml:space="preserve"><value>Avvia Volume Leveler</value></data>
+  <data name="Apps_StartFailed" xml:space="preserve"><value>Impossibile avviare Volume Leveler.</value></data>
+  <data name="Apps_VoiceChat" xml:space="preserve"><value>Chiamata</value></data>
   <data name="Audio_AdapterDefaultForCalls" xml:space="preserve"><value>{0} · predefinito per le chiamate</value></data>
   <data name="Audio_AutoSwitchOff" xml:space="preserve"><value>Non passare automaticamente a questo dispositivo</value></data>
   <data name="Audio_AutoSwitchOn" xml:space="preserve"><value>Passa a questo dispositivo quando si connette</value></data>
@@ -151,6 +168,8 @@
   <data name="Settings_Shortcuts" xml:space="preserve"><value>Scorciatoie da tastiera</value></data>
   <data name="Settings_ShortcutsHint" xml:space="preserve"><value>Fai clic su una casella e premi la nuova combinazione. Backspace rimuove la scorciatoia.</value></data>
   <data name="Settings_ShowAll" xml:space="preserve"><value>Mostra tutti</value></data>
+  <data name="Settings_ShowApps" xml:space="preserve"><value>Mostra le app di Kindtools Volume Leveler</value></data>
+  <data name="Settings_ShowAppsHint" xml:space="preserve"><value>Quando Volume Leveler è in esecuzione, il pannello mostra le app che riproducono audio e il loro livellamento. Sola lettura, solo su questo computer.</value></data>
   <data name="Settings_ShowBattery" xml:space="preserve"><value>Mostra il livello della batteria dei dispositivi Bluetooth</value></data>
   <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Mostra un avviso quando il dispositivo di uscita cambia tramite scorciatoia</value></data>
   <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Mostra la mini barra sul bordo destro dello schermo</value></data>

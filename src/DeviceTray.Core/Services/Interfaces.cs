@@ -70,6 +70,22 @@ public sealed class VolumeChangedEventArgs(string endpointId, float volume, bool
 }
 
 /// <summary>Marshals work onto the UI thread.</summary>
+/// <summary>Starting and showing Kindtools Volume Leveler (the flyout's "Apps" section).</summary>
+public interface ILevelerActions
+{
+    /// <summary>Quick Pair knows how to start the Leveler (it has seen it before, or it starts with Windows).</summary>
+    bool CanStart { get; }
+
+    /// <summary>Starts the Leveler; false when that failed.</summary>
+    bool Start();
+
+    /// <summary>Brings the running Leveler's window to the front, or starts it; false when neither worked.</summary>
+    Task<bool> ShowAsync();
+
+    /// <summary>Opens the Leveler's download page.</summary>
+    void OpenDownloadPage();
+}
+
 public interface IUiDispatcher
 {
     bool CheckAccess();

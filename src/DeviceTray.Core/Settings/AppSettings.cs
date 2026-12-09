@@ -44,6 +44,15 @@ public sealed class AppSettings
     /// <summary>Show the Wi-Fi on/off switch at the top of the flyout (only when the PC has Wi-Fi).</summary>
     public bool ShowWifiToggle { get; set; } = true;
 
+    /// <summary>Show the "Apps" section (Kindtools Volume Leveler's apps) in the flyout.</summary>
+    public bool ShowAppsSection { get; set; } = true;
+
+    /// <summary>
+    /// How to start Volume Leveler again: its exe path or a "shell:AppsFolder\…" id, remembered from the last verified
+    /// connection. Checked again before use.
+    /// </summary>
+    public string? LevelerLaunchTarget { get; set; }
+
     /// <summary>Moving one playback slider moves the other visible playback sliders by the same amount.</summary>
     public bool LinkOutputVolumes { get; set; }
 
@@ -122,6 +131,8 @@ public sealed class AppSettings
         ShowBattery = ShowBattery,
         ShowVolumeSliders = ShowVolumeSliders,
         ShowWifiToggle = ShowWifiToggle,
+        ShowAppsSection = ShowAppsSection,
+        LevelerLaunchTarget = LevelerLaunchTarget,
         LinkOutputVolumes = LinkOutputVolumes,
         LinkInputVolumes = LinkInputVolumes,
         ShowMiniBar = ShowMiniBar,
