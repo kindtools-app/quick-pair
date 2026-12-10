@@ -22,6 +22,12 @@ public sealed class WinRtBluetoothService : IBluetoothService
     private static readonly TimeSpan BatteryInterval = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan WatcherRestartDelay = TimeSpan.FromSeconds(3);
 
+    /// <summary>
+    /// Extra attempts to find the radio when the adapter just appeared or reading it failed: an adapter that was just
+    /// enabled (e.g. in Device Manager) is often not ready yet, and without a retry the app would stay on "no adapter".
+    /// </summary>
+    private static readonly TimeSpan[] RadioRetryDelays = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(10)];
+
     private readonly object _gate = new();
     private readonly BluetoothAudioConnector _audioConnector;
     private readonly Dictionary<string, DeviceInformation> _devices = new(StringComparer.OrdinalIgnoreCase);
@@ -38,6 +44,7 @@ public sealed class WinRtBluetoothService : IBluetoothService
     private Radio? _radio;
     private Core.Models.RadioState _radioState = Core.Models.RadioState.Unknown;
     private bool _started;
+    private int _radioInitGeneration;
     private volatile bool _disposed;
 
     public WinRtBluetoothService(BluetoothAudioConnector? audioConnector = null)
@@ -53,6 +60,9 @@ public sealed class WinRtBluetoothService : IBluetoothService
 
     /// <summary>Unexpected failures, for logging.</summary>
     public event EventHandler<string>? Error;
+
+    /// <summary>What the Bluetooth switch sent and what Windows answered, for the log.</summary>
+    public event EventHandler<string>? Info;
 
     public Core.Models.RadioState RadioState => _radioState;
 
@@ -77,7 +87,7 @@ public sealed class WinRtBluetoothService : IBluetoothService
             }
         }
 
-        _ = InitializeRadioAsync();
+        _ = InitializeRadioWithRetriesAsync("start");
         StartAdapterWatcher();
         _batteryTimer.Change(TimeSpan.FromSeconds(2), BatteryInterval);
     }
@@ -139,28 +149,43 @@ public sealed class WinRtBluetoothService : IBluetoothService
     public async Task<bool> SetRadioStateAsync(bool turnOn)
     {
         var radio = _radio;
+        var target = turnOn ? WinRadioState.On : WinRadioState.Off;
         if (radio is null)
         {
+            Info?.Invoke(this, $"Bluetooth switch: {target} requested, but there is no radio");
             return false;
         }
 
         await _radioLock.WaitAsync().ConfigureAwait(false);
         try
         {
+            // The switch shows the last state Windows reported. Read the real state again: if Windows already is
+            // where the user wants it (the switch was out of date), only resync the switch and send nothing.
+            var before = radio.State;
+            if (before == target)
+            {
+                Info?.Invoke(this, $"Bluetooth switch: {target} requested, the radio already is {before}; nothing sent");
+                UpdateRadioState(radio);
+                return true;
+            }
+
             var access = await Radio.RequestAccessAsync();
             if (access != RadioAccessStatus.Allowed)
             {
-                Error?.Invoke(this, $"Radio access: {access}");
+                Error?.Invoke(this, $"Bluetooth switch: radio access {access}");
                 return false;
             }
 
-            var status = await radio.SetStateAsync(turnOn ? WinRadioState.On : WinRadioState.Off);
+            Info?.Invoke(this, $"Bluetooth switch: sending {target} (radio was {before})");
+            var started = Environment.TickCount64;
+            var status = await radio.SetStateAsync(target);
+            Info?.Invoke(this, $"Bluetooth switch: Windows answered {status} after {Environment.TickCount64 - started} ms, radio now {radio.State}");
             UpdateRadioState(radio);
             return status == RadioAccessStatus.Allowed;
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
-            Error?.Invoke(this, "Changing the radio failed: " + ex.Message);
+            Error?.Invoke(this, $"Bluetooth switch: changing the radio to {target} failed: {Describe(ex)}");
             return false;
         }
         finally
@@ -551,14 +576,43 @@ public sealed class WinRtBluetoothService : IBluetoothService
 
     // ---- Radio ----------------------------------------------------------------------------------------------------
 
-    private async Task InitializeRadioAsync()
+    /// <summary>
+    /// Looks for the radio now and, while none is found, again after <see cref="RadioRetryDelays"/>. A newer call
+    /// (another adapter event) takes over from an older one.
+    /// </summary>
+    private async Task InitializeRadioWithRetriesAsync(string reason)
+    {
+        int generation = Interlocked.Increment(ref _radioInitGeneration);
+        if (await InitializeRadioAsync(reason).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        foreach (var delay in RadioRetryDelays)
+        {
+            await Task.Delay(delay).ConfigureAwait(false);
+            if (_disposed || generation != Volatile.Read(ref _radioInitGeneration))
+            {
+                return;
+            }
+
+            if (await InitializeRadioAsync($"{reason}, retry after {delay.TotalSeconds:0} s").ConfigureAwait(false))
+            {
+                Info?.Invoke(this, $"Bluetooth radio found ({reason}, retry after {delay.TotalSeconds:0} s)");
+                return;
+            }
+        }
+    }
+
+    /// <returns>True when a radio was found.</returns>
+    private async Task<bool> InitializeRadioAsync(string reason)
     {
         await _radioLock.WaitAsync().ConfigureAwait(false);
         try
         {
             if (_disposed)
             {
-                return;
+                return true;
             }
 
             Radio? radio = null;
@@ -578,17 +632,19 @@ public sealed class WinRtBluetoothService : IBluetoothService
             if (radio is null)
             {
                 SetRadioState(Core.Models.RadioState.NotPresent);
-                return;
+                return false;
             }
 
             radio.StateChanged -= OnRadioStateChanged;
             radio.StateChanged += OnRadioStateChanged;
             UpdateRadioState(radio);
+            return true;
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Runtime.InteropServices.COMException or InvalidOperationException)
         {
-            Error?.Invoke(this, "Bluetooth radio unavailable: " + ex.Message);
+            Error?.Invoke(this, $"Bluetooth radio unavailable ({reason}): {Describe(ex)}");
             SetRadioState(Core.Models.RadioState.NotPresent);
+            return false;
         }
         finally
         {
@@ -611,11 +667,22 @@ public sealed class WinRtBluetoothService : IBluetoothService
         }
     }
 
-    private void OnAdapterChanged(DeviceWatcher sender, DeviceInformation args) => _ = InitializeRadioAsync();
+    private void OnAdapterChanged(DeviceWatcher sender, DeviceInformation args) => _ = InitializeRadioWithRetriesAsync("adapter added");
 
-    private void OnAdapterRemoved(DeviceWatcher sender, DeviceInformationUpdate args) => _ = InitializeRadioAsync();
+    private void OnAdapterRemoved(DeviceWatcher sender, DeviceInformationUpdate args) => _ = InitializeRadioWithRetriesAsync("adapter removed");
 
-    private void OnRadioStateChanged(Radio sender, object args) => UpdateRadioState(sender);
+    private void OnRadioStateChanged(Radio sender, object args)
+    {
+        var before = _radioState;
+        UpdateRadioState(sender);
+        if (before != _radioState)
+        {
+            Info?.Invoke(this, $"Bluetooth radio is now {_radioState}");
+        }
+    }
+
+    private static string Describe(Exception ex) =>
+        $"{ex.GetType().Name} 0x{ex.HResult:X8}{(string.IsNullOrWhiteSpace(ex.Message) ? string.Empty : " " + ex.Message.Trim())}";
 
     private void UpdateRadioState(Radio radio) => SetRadioState(radio.State switch
     {

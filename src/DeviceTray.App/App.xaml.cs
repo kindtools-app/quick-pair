@@ -151,6 +151,7 @@ public partial class App : Application
         {
             var bluetooth = new WinRtBluetoothService();
             bluetooth.Error += (_, message) => Log.Error(message);
+            bluetooth.Info += (_, message) => Log.Info(message);
             var audio = new CoreAudioService();
             audio.Error += (_, message) => Log.Error(message);
             _bluetooth = bluetooth;
