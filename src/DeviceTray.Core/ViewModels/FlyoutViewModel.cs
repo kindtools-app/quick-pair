@@ -260,6 +260,9 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     /// <summary>Default output, for the tray tooltip.</summary>
     public AudioDeviceViewModel? DefaultOutput => _audioById.Values.FirstOrDefault(a => a.Flow == AudioFlow.Render && a.IsDefault);
 
+    /// <summary>Default recording device (the mini bar's microphone mute button).</summary>
+    public AudioDeviceViewModel? DefaultInput => _audioById.Values.FirstOrDefault(a => a.Flow == AudioFlow.Capture && a.IsDefault);
+
     /// <summary>Starts the services and loads the current state. Call once, on the UI thread.</summary>
     public void Start()
     {
@@ -491,6 +494,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         _knownOutputIds = outputIds;
         RebuildAudio();
         OnPropertyChanged(nameof(DefaultOutput));
+        OnPropertyChanged(nameof(DefaultInput));
     }
 
     private void RequestDefault(AudioDeviceViewModel device)

@@ -147,6 +147,9 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Impostazioni…</value></data>
   <data name="Menu_SoundSettings" xml:space="preserve"><value>Impostazioni audio</value></data>
   <data name="MiniBar_Grip" xml:space="preserve"><value>Fai clic per aprire Quick Pair, trascina per spostare la barra</value></data>
+  <data name="MiniBar_MicMuted" xml:space="preserve"><value>Microfono disattivato</value></data>
+  <data name="MiniBar_MicOn" xml:space="preserve"><value>Microfono attivo</value></data>
+  <data name="MiniBar_NoMic" xml:space="preserve"><value>Nessun microfono trovato</value></data>
   <data name="MiniBar_Pin" xml:space="preserve"><value>Fissa aperta</value></data>
   <data name="MiniBar_Unpin" xml:space="preserve"><value>Sblocca: richiudi quando non in uso</value></data>
   <data name="MiniBar_Volume" xml:space="preserve"><value>{0}: {1}%. Ruota con la rotellina o trascina; fai clic per silenziare.</value></data>
@@ -191,6 +194,8 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>«Sistema» segue il colore della barra delle applicazioni di Windows.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Impostazioni di Quick Pair</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Suono delicato dopo una modifica del volume</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Suona al volume appena impostato, quando rilasci il cursore di riproduzione o la manopola della mini barra.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>L’avvio è gestito da un criterio della tua organizzazione.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>L’avvio è stato disattivato in Gestione attività. Riattivalo lì: Gestione attività → App di avvio → Kindtools Quick Pair.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>Questa copia di Quick Pair non può avviarsi con Windows.</value></data>

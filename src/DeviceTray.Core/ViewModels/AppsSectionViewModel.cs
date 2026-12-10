@@ -23,10 +23,15 @@ public sealed class AppsSectionViewModel : ObservableObject, IDisposable
     private LevelerStatus? _status;
     private string? _notice;
 
-    public AppsSectionViewModel(SettingsManager settings, ILevelerActions actions)
+    private readonly string? _ownExeName;
+
+    /// <param name="ownExePath">Quick Pair's exe (default: this process): the Leveler lists it too while the volume sound
+    /// plays, and that row is hidden.</param>
+    public AppsSectionViewModel(SettingsManager settings, ILevelerActions actions, string? ownExePath = null)
     {
         _settings = settings;
         _actions = actions;
+        _ownExeName = Path.GetFileName(ownExePath ?? Environment.ProcessPath);
         OpenLevelerCommand = new AsyncRelayCommand(OpenAsync);
         StartLevelerCommand = new RelayCommand(Start, () => _actions.CanStart);
         HideSectionCommand = new RelayCommand(() => _settings.Update(s => s.ShowAppsSection = false));
@@ -72,13 +77,18 @@ public sealed class AppsSectionViewModel : ObservableObject, IDisposable
         bool wasConnected = IsConnected;
         _status = status;
         if (status is not null) Notice = null;
-        var rows = (status?.Apps ?? [])
+        // The Leveler's own order (by name, System sounds last), so a row never jumps when an app starts or stops
+        // playing. Only when there are more apps than rows do playing apps win the places, still in that order.
+        // Quick Pair's own row (its volume sound) is left out.
+        var apps = (status?.Apps ?? []).Where(a => !IsOwnApp(a.Key)).ToList();
+        var shown = apps
             .Select((app, index) => (app, index))
             .OrderBy(x => x.app.Active ? 0 : 1)
             .ThenBy(x => x.index)
             .Take(MaxRows)
-            .Select(x => x.app)
-            .ToList();
+            .Select(x => x.index)
+            .ToHashSet();
+        var rows = apps.Where((_, index) => shown.Contains(index)).ToList();
         Sync(rows, status?.LevelingEnabled == true);
         if (wasConnected != IsConnected)
         {
@@ -120,6 +130,11 @@ public sealed class AppsSectionViewModel : ObservableObject, IDisposable
             Apps.Add(vm);
         }
     }
+
+    /// <summary>The Leveler's key is usually the exe's full path; compare the file name (Store and portable paths differ).</summary>
+    private bool IsOwnApp(string key) =>
+        !string.IsNullOrEmpty(_ownExeName)
+        && string.Equals(Path.GetFileName(key), _ownExeName, StringComparison.OrdinalIgnoreCase);
 
     private async Task OpenAsync()
     {

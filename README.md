@@ -22,7 +22,7 @@ The mini bar: folded, expanded and pinned.
   - Bluetooth LE devices: the app opens a GATT session with *maintain connection*.
   - The row shows *Connecting… / Couldn't connect* (the reason is in a tooltip) and recovers by itself.
   - When Bluetooth is off the flyout says so and offers an on/off switch. It also tells you when there is no adapter, or when airplane mode or a hardware switch blocks Bluetooth.
-- **Mini bar** (Settings → Panel, or the tray menu) – a slim bar at the right screen edge with the Bluetooth switch, your paired devices (lit when connected; click to connect or disconnect) and a **volume knob** for the default playback device: turn it with the mouse wheel or drag it, click it to mute. It folds into a small tab until you point at it; the pin keeps it open. Click the Q at the top to open the full panel, drag it to move the bar up or down.
+- **Mini bar** (Settings → Panel, or the tray menu) – a slim bar at the right screen edge with the Bluetooth switch, your paired devices (lit when connected; click to connect or disconnect) and a **volume knob** for the default playback device: turn it with the mouse wheel or drag it, click it to mute. Below it, a **microphone button** mutes or unmutes the default recording device (red when muted). It folds into a small tab until you point at it; the pin keeps it open. Click the Q at the top to open the full panel, drag it to move the bar up or down.
 - **Wi-Fi switch** – turns the Wi-Fi radio on or off, like the tile in Windows quick settings. Shown only when the PC has Wi-Fi; Settings can hide it.
 - **Audio** – lists active playback and recording devices and ticks the default.
   - **Click a device to make it the default for all roles** (console, multimedia, communications). This uses the same `IPolicyConfig` interface Windows itself uses.
@@ -36,6 +36,7 @@ The mini bar: folded, expanded and pinned.
   - Add to favorites (pinned to the top).
   - Rename (inline).
   - Hide (with *Show hidden devices* in the footer).
+- **Soft volume sound** – after you change the volume of the default playback device (slider or knob), a short, quiet sound plays at the volume you just set, the same sound as Kindtools Volume Leveler's. It replaces the Windows "ping" and can be turned off in Settings → Panel.
 - **Settings** (gear icon or right-click the tray icon): start with Windows, theme, language, update check, battery display, volume sliders, the mini bar, the Wi-Fi switch, the cycle notice, hotkeys, and resetting hidden devices and names.
 - **Languages:** English, Polish, German, French, Spanish and Italian. The Windows display language is used by default; Settings → Language switches immediately.
 - **About window** (tray menu → *About Quick Pair*): version and edition, update check, Ko-fi, license and privacy policy (both readable offline).

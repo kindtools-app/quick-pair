@@ -147,6 +147,9 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Settings…</value></data>
   <data name="Menu_SoundSettings" xml:space="preserve"><value>Sound settings</value></data>
   <data name="MiniBar_Grip" xml:space="preserve"><value>Click to open Quick Pair, drag to move the bar</value></data>
+  <data name="MiniBar_MicMuted" xml:space="preserve"><value>Microphone muted</value></data>
+  <data name="MiniBar_MicOn" xml:space="preserve"><value>Microphone on</value></data>
+  <data name="MiniBar_NoMic" xml:space="preserve"><value>No microphone found</value></data>
   <data name="MiniBar_Pin" xml:space="preserve"><value>Pin open</value></data>
   <data name="MiniBar_Unpin" xml:space="preserve"><value>Unpin: fold when not in use</value></data>
   <data name="MiniBar_Volume" xml:space="preserve"><value>{0}: {1}%. Turn with the mouse wheel or drag; click to mute.</value></data>
@@ -191,6 +194,8 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>System follows the Windows taskbar color.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Quick Pair settings</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Soft sound after a volume change</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Plays at the volume you just set, when you let go of the playback slider or the mini bar's knob.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Start-up is controlled by your organization's policy.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>Start-up was turned off in Task Manager. Turn it back on there: Task Manager → Startup apps → Kindtools Quick Pair.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>This copy of Quick Pair can't start with Windows.</value></data>

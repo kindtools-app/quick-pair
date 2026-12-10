@@ -147,6 +147,9 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Configuración…</value></data>
   <data name="Menu_SoundSettings" xml:space="preserve"><value>Configuración de sonido</value></data>
   <data name="MiniBar_Grip" xml:space="preserve"><value>Haz clic para abrir Quick Pair, arrastra para mover la barra</value></data>
+  <data name="MiniBar_MicMuted" xml:space="preserve"><value>Micrófono silenciado</value></data>
+  <data name="MiniBar_MicOn" xml:space="preserve"><value>Micrófono activado</value></data>
+  <data name="MiniBar_NoMic" xml:space="preserve"><value>No se encontró ningún micrófono</value></data>
   <data name="MiniBar_Pin" xml:space="preserve"><value>Fijar abierta</value></data>
   <data name="MiniBar_Unpin" xml:space="preserve"><value>Desfijar: plegar cuando no se usa</value></data>
   <data name="MiniBar_Volume" xml:space="preserve"><value>{0}: {1} %. Gira con la rueda del ratón o arrastra; haz clic para silenciar.</value></data>
@@ -191,6 +194,8 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>«Sistema» sigue el color de la barra de tareas de Windows.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Configuración de Quick Pair</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Sonido suave tras cambiar el volumen</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Suena al volumen que acabas de ajustar, al soltar el control de reproducción o la rueda de la minibarra.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>El inicio lo controla una directiva de tu organización.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>El inicio se desactivó en el Administrador de tareas. Vuelve a activarlo allí: Administrador de tareas → Aplicaciones de arranque → Kindtools Quick Pair.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>Esta copia de Quick Pair no puede iniciarse con Windows.</value></data>

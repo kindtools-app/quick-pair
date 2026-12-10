@@ -147,6 +147,9 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Einstellungen…</value></data>
   <data name="Menu_SoundSettings" xml:space="preserve"><value>Soundeinstellungen</value></data>
   <data name="MiniBar_Grip" xml:space="preserve"><value>Klicken öffnet Quick Pair, Ziehen verschiebt die Leiste</value></data>
+  <data name="MiniBar_MicMuted" xml:space="preserve"><value>Mikrofon stummgeschaltet</value></data>
+  <data name="MiniBar_MicOn" xml:space="preserve"><value>Mikrofon ein</value></data>
+  <data name="MiniBar_NoMic" xml:space="preserve"><value>Kein Mikrofon gefunden</value></data>
   <data name="MiniBar_Pin" xml:space="preserve"><value>Geöffnet anheften</value></data>
   <data name="MiniBar_Unpin" xml:space="preserve"><value>Lösen: bei Nichtgebrauch einklappen</value></data>
   <data name="MiniBar_Volume" xml:space="preserve"><value>{0}: {1} %. Mit dem Mausrad drehen oder ziehen; klicken schaltet stumm.</value></data>
@@ -191,6 +194,8 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Design</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>„System“ folgt der Farbe der Windows-Taskleiste.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Quick Pair-Einstellungen</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Sanfter Ton nach einer Lautstärkeänderung</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Ertönt in der gerade eingestellten Lautstärke, wenn Sie den Wiedergaberegler oder den Drehknopf der Mini-Leiste loslassen.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Der Autostart wird durch eine Richtlinie Ihrer Organisation gesteuert.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>Der Autostart wurde im Task-Manager deaktiviert. Aktivieren Sie ihn dort wieder: Task-Manager → Autostart-Apps → Kindtools Quick Pair.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>Diese Kopie von Quick Pair kann nicht mit Windows starten.</value></data>

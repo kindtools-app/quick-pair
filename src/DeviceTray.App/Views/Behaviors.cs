@@ -163,8 +163,8 @@ public static class SliderBehavior
 }
 
 /// <summary>
-/// Plays the Windows "Default Beep" after the user changes the volume of the default playback device, like the
-/// Windows volume slider does. It plays on the default device, so other devices stay silent.
+/// Plays the soft Kindtools volume sound (<see cref="Services.VolumeSound"/>) after the user changes the volume of the
+/// default playback device, like the Windows volume slider does. It plays on the default device, so other devices stay silent.
 /// Changes made outside the app (no pointer or keyboard on the slider) don't beep.
 /// </summary>
 public static class VolumeFeedback
@@ -222,7 +222,7 @@ public static class VolumeFeedback
         timer.Stop();
         if (slider.DataContext is AudioDeviceViewModel { IsOutput: true, IsDefault: true, IsMuted: false })
         {
-            System.Media.SystemSounds.Beep.Play();
+            Services.VolumeSound.Play();
         }
     }
 }

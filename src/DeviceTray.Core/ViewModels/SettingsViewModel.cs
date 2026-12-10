@@ -130,6 +130,12 @@ public sealed class SettingsViewModel : ObservableObject
         set => UpdateBool(value, ShowMiniBar, s => s.ShowMiniBar = value);
     }
 
+    public bool VolumeSound
+    {
+        get => _settings.Current.VolumeSound;
+        set => UpdateBool(value, VolumeSound, s => s.VolumeSound = value);
+    }
+
     public bool ShowWifiToggle
     {
         get => _settings.Current.ShowWifiToggle;
@@ -299,6 +305,7 @@ public sealed class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowBattery));
         OnPropertyChanged(nameof(ShowVolumeSliders));
         OnPropertyChanged(nameof(ShowWifiToggle));
+        OnPropertyChanged(nameof(VolumeSound));
         OnPropertyChanged(nameof(ShowAppsSection));
         OnPropertyChanged(nameof(ShowMiniBar));
         OnPropertyChanged(nameof(ShowCycleNotification));

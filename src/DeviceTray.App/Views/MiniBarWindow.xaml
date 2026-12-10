@@ -131,6 +131,51 @@
                                   UserChanged="OnKnobChanged"
                                   Visibility="{Binding RelativeSource={RelativeSource Self}, Path=DataContext, Converter={StaticResource NullToCollapsed}}" />
 
+                <!-- Microphone: click mutes / unmutes the default recording device (red when muted).
+                     Always shown; greyed out with "No microphone" while Windows has no recording device. -->
+                <Button x:Name="MicButton" DataContext="{Binding DefaultInput}"
+                        Content="{Binding VolumeGlyph, FallbackValue=&#xEC54;}" Command="{Binding ToggleMuteCommand}"
+                        AutomationProperties.Name="{Binding DisplayName, FallbackValue=''}" ToolTipService.ShowOnDisabled="True">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource Button.Round}">
+                            <Setter Property="AutomationProperties.HelpText" Value="{svc:Tr MiniBar_MicOn}" />
+                            <Setter Property="ToolTip">
+                                <Setter.Value>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="{svc:Tr MiniBar_MicOn}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                            <Setter Property="Text" Value="{svc:Tr MiniBar_MicMuted}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{svc:Tr Audio_MuteTip}" Opacity="0.7" />
+                                    </StackPanel>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
+                                    <Setter Property="AutomationProperties.HelpText" Value="{svc:Tr MiniBar_MicMuted}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                    <Setter Property="Opacity" Value="0.45" />
+                                    <Setter Property="ToolTip" Value="{svc:Tr MiniBar_NoMic}" />
+                                    <Setter Property="AutomationProperties.Name" Value="{svc:Tr MiniBar_NoMic}" />
+                                    <Setter Property="AutomationProperties.HelpText" Value="" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
                 <Button x:Name="PinButton" Style="{StaticResource Button.Icon}" Width="30" Height="28" FontSize="13" Margin="0,4,0,0"
                         Foreground="{DynamicResource Brush.TextSecondary}" Click="OnPinClick" ToolTipService.Placement="Left" />
             </StackPanel>

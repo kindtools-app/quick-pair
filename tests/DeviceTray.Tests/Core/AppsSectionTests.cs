@@ -44,15 +44,36 @@ public sealed class AppsSectionTests : IDisposable
     }
 
     [Fact]
-    public void Playing_apps_come_first_and_rows_are_reused()
+    public void Rows_keep_the_leveler_order_when_apps_start_and_stop_playing()
     {
-        _vm.ApplyStatus(new LevelerStatus(true, null, [App("quiet.exe", active: false), App("game.exe")]));
-        Assert.Equal(["game.exe", "quiet.exe"], _vm.Apps.Select(a => a.Key));
-        var game = _vm.Apps[0];
+        // The reported bug: System sounds jumped to the top while a sound played, then dropped back to the bottom.
+        _vm.ApplyStatus(new LevelerStatus(true, null, [App("game.exe"), App("quiet.exe", active: false), App("System sounds", active: false)]));
+        Assert.Equal(["game.exe", "quiet.exe", "System sounds"], _vm.Apps.Select(a => a.Key));
+        var rows = _vm.Apps.ToList();
 
-        _vm.ApplyStatus(new LevelerStatus(true, null, [App("quiet.exe", active: false), App("game.exe", gain: 3)]));
-        Assert.Same(game, _vm.Apps[0]);
-        Assert.Equal("+3 dB", game.StateText);
+        _vm.ApplyStatus(new LevelerStatus(true, null, [App("game.exe", gain: 3), App("quiet.exe", active: false), App("System sounds")]));
+        Assert.Equal(rows, _vm.Apps);
+        Assert.Equal("+3 dB", rows[0].StateText);
+        Assert.True(rows[2].IsActive);
+    }
+
+    [Fact]
+    public void Quick_pairs_own_row_is_hidden()
+    {
+        using var vm = new AppsSectionViewModel(_settings, _actions, @"C:\Program Files\WindowsApps\Kindtools.KindtoolsQuickPair_1.6.2.0_x64__abc\QuickPair.exe");
+        vm.ApplyStatus(new LevelerStatus(true, null, [App(@"D:\Apps\QuickPair.exe"), App("spotify.exe")]));
+        Assert.Equal(["spotify.exe"], vm.Apps.Select(a => a.Key));
+    }
+
+    [Fact]
+    public void Playing_apps_win_the_places_when_there_are_too_many_but_keep_their_order()
+    {
+        var many = Enumerable.Range(0, 20).Select(i => App($"app{i:00}.exe", active: i is 3 or 18)).ToList();
+        _vm.ApplyStatus(new LevelerStatus(true, null, many));
+        var keys = _vm.Apps.Select(a => a.Key).ToList();
+        Assert.Equal(AppsSectionViewModel.MaxRows, keys.Count);
+        Assert.Contains("app18.exe", keys);
+        Assert.Equal(keys.Order(StringComparer.Ordinal), keys);
     }
 
     [Fact]

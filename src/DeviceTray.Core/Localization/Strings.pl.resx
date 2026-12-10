@@ -147,6 +147,9 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Ustawienia…</value></data>
   <data name="Menu_SoundSettings" xml:space="preserve"><value>Ustawienia dźwięku</value></data>
   <data name="MiniBar_Grip" xml:space="preserve"><value>Kliknij, by otworzyć Quick Pair; przeciągnij, by przesunąć pasek</value></data>
+  <data name="MiniBar_MicMuted" xml:space="preserve"><value>Mikrofon wyciszony</value></data>
+  <data name="MiniBar_MicOn" xml:space="preserve"><value>Mikrofon włączony</value></data>
+  <data name="MiniBar_NoMic" xml:space="preserve"><value>Nie znaleziono mikrofonu</value></data>
   <data name="MiniBar_Pin" xml:space="preserve"><value>Przypnij, żeby był zawsze otwarty</value></data>
   <data name="MiniBar_Unpin" xml:space="preserve"><value>Odepnij: zwijaj, gdy nieużywany</value></data>
   <data name="MiniBar_Volume" xml:space="preserve"><value>{0}: {1}%. Kręć kółkiem myszy lub przeciągnij; kliknij, by wyciszyć.</value></data>
@@ -191,6 +194,8 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Motyw</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>Systemowy dopasowuje się do koloru paska zadań Windows.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Ustawienia Quick Pair</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Cichy dźwięk po zmianie głośności</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Gra z ustawioną właśnie głośnością, gdy puścisz suwak odtwarzania lub pokrętło mini paska.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Autostartem zarządzają zasady Twojej organizacji.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>Autostart wyłączono w Menedżerze zadań. Włącz go tam: Menedżer zadań → Aplikacje autostartu → Kindtools Quick Pair.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>Ta kopia Quick Pair nie może uruchamiać się z Windows.</value></data>

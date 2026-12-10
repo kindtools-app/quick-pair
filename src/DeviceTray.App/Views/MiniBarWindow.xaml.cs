@@ -248,7 +248,7 @@ public partial class MiniBarWindow : Window
         _beepTimer.Start();
     }
 
-    /// <summary>The Windows "ping" once the knob stops turning, like the Windows volume slider (default output only).</summary>
+    /// <summary>The soft volume sound once the knob stops turning, like the Windows volume slider (default output only).</summary>
     private void PlayVolumeFeedback()
     {
         if (Knob.IsMouseCaptured)
@@ -259,7 +259,7 @@ public partial class MiniBarWindow : Window
         _beepTimer.Stop();
         if (Knob.DataContext is AudioDeviceViewModel { IsOutput: true, IsDefault: true, IsMuted: false })
         {
-            System.Media.SystemSounds.Beep.Play();
+            Services.VolumeSound.Play();
         }
     }
 }

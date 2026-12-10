@@ -147,6 +147,9 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Paramètres…</value></data>
   <data name="Menu_SoundSettings" xml:space="preserve"><value>Paramètres audio</value></data>
   <data name="MiniBar_Grip" xml:space="preserve"><value>Cliquez pour ouvrir Quick Pair, faites glisser pour déplacer la barre</value></data>
+  <data name="MiniBar_MicMuted" xml:space="preserve"><value>Micro coupé</value></data>
+  <data name="MiniBar_MicOn" xml:space="preserve"><value>Micro activé</value></data>
+  <data name="MiniBar_NoMic" xml:space="preserve"><value>Aucun micro trouvé</value></data>
   <data name="MiniBar_Pin" xml:space="preserve"><value>Épingler ouverte</value></data>
   <data name="MiniBar_Unpin" xml:space="preserve"><value>Détacher : replier quand inutilisée</value></data>
   <data name="MiniBar_Volume" xml:space="preserve"><value>{0} : {1} %. Tournez avec la molette ou faites glisser ; cliquez pour couper le son.</value></data>
@@ -191,6 +194,8 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Thème</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>« Système » suit la couleur de la barre des tâches de Windows.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Paramètres de Quick Pair</value></data>
+  <data name="Settings_VolumeSound" xml:space="preserve"><value>Son doux après un changement de volume</value></data>
+  <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Retentit au volume que vous venez de régler, lorsque vous relâchez le curseur de lecture ou le bouton de la mini-barre.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Le démarrage est géré par une stratégie de votre organisation.</value></data>
   <data name="Startup_DisabledByUser" xml:space="preserve"><value>Le démarrage a été désactivé dans le Gestionnaire des tâches. Réactivez-le là : Gestionnaire des tâches → Applications de démarrage → Kindtools Quick Pair.</value></data>
   <data name="Startup_TaskMissing" xml:space="preserve"><value>Cette copie de Quick Pair ne peut pas démarrer avec Windows.</value></data>

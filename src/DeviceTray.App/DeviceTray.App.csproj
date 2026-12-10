@@ -28,6 +28,8 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <Resource Include="Assets\DeviceTray.ico" />
+    <!-- Soft volume sound: the same file as Volume Leveler's (made by its tools\make-sound.py). -->
+    <Resource Include="Assets\volume-soft.wav" />
     <!-- Shown in the About window, readable offline. -->
     <Resource Include="..\..\LICENSE" Link="Assets\LICENSE.txt" />
     <Resource Include="..\..\PRIVACY.md" Link="Assets\PRIVACY.md" />

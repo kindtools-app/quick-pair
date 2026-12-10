@@ -223,7 +223,12 @@ public partial class App : Application
             _flyoutViewModel.ShowNotice(Strings.Get("Notice_LoadFailed"));
         }
 
-        _settings.Changed += (_, _) => UpdateMiniBar();
+        Services.VolumeSound.Enabled = _settings.Current.VolumeSound;
+        _settings.Changed += (_, _) =>
+        {
+            Services.VolumeSound.Enabled = _settings.Current.VolumeSound;
+            UpdateMiniBar();
+        };
         if (NoRenderArgs(e.Args))
         {
             UpdateMiniBar();

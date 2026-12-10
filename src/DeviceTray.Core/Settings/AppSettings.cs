@@ -44,6 +44,9 @@ public sealed class AppSettings
     /// <summary>Show the Wi-Fi on/off switch at the top of the flyout (only when the PC has Wi-Fi).</summary>
     public bool ShowWifiToggle { get; set; } = true;
 
+    /// <summary>Play the soft volume sound after the user changes the volume of the default playback device.</summary>
+    public bool VolumeSound { get; set; } = true;
+
     /// <summary>Show the "Apps" section (Kindtools Volume Leveler's apps) in the flyout.</summary>
     public bool ShowAppsSection { get; set; } = true;
 
@@ -131,6 +134,7 @@ public sealed class AppSettings
         ShowBattery = ShowBattery,
         ShowVolumeSliders = ShowVolumeSliders,
         ShowWifiToggle = ShowWifiToggle,
+        VolumeSound = VolumeSound,
         ShowAppsSection = ShowAppsSection,
         LevelerLaunchTarget = LevelerLaunchTarget,
         LinkOutputVolumes = LinkOutputVolumes,

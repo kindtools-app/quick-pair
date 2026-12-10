@@ -121,6 +121,12 @@
                             <TextBlock Style="{StaticResource Text.Secondary}" Text="{svc:Tr Settings_ShowMiniBarHint}" TextWrapping="Wrap" TextTrimming="None" />
                         </StackPanel>
                     </CheckBox>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding VolumeSound}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Base}" Text="{svc:Tr Settings_VolumeSound}" TextWrapping="Wrap" TextTrimming="None" />
+                            <TextBlock Style="{StaticResource Text.Secondary}" Text="{svc:Tr Settings_VolumeSoundHint}" TextWrapping="Wrap" TextTrimming="None" />
+                        </StackPanel>
+                    </CheckBox>
                     <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowWifiToggle}" Margin="0,0,0,12">
                         <TextBlock Style="{StaticResource Text.Base}" Text="{svc:Tr Settings_ShowWifi}" TextWrapping="Wrap" TextTrimming="None" />
                     </CheckBox>
