@@ -4,6 +4,7 @@ using System.Windows.Interop;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using DeviceTray.App.Native;
+using DeviceTray.Core.Layout;
 using DeviceTray.Core.Localization;
 using DeviceTray.Core.Settings;
 using DeviceTray.Core.ViewModels;
@@ -29,6 +30,12 @@ public partial class MiniBarWindow : Window
     private Point? _gripStart;
     private double _gripStartTop;
     private bool _gripDragged;
+    private static readonly TimeSpan FullScreenPoll = TimeSpan.FromSeconds(1);
+    private readonly NativeMethods.WinEventProc _onForeground; // kept in a field so the GC doesn't collect the callback
+    private readonly DispatcherTimer _fullScreenTimer;
+    private IntPtr _foregroundHook;
+    private IntPtr _lastForeground;
+    private bool _hiddenForFullScreen;
 
     public MiniBarWindow(FlyoutViewModel viewModel, SettingsManager settings)
     {
@@ -66,6 +73,28 @@ public partial class MiniBarWindow : Window
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         Closed += (_, _) => Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
 
+        // Windows can push a topmost window below normal ones (it happened under Claude desktop), so the bar takes its
+        // place on top back whenever another app becomes active, and steps aside while that app is full screen.
+        _onForeground = (_, _, _, _, _, _, _) => Dispatcher.BeginInvoke(CheckForeground);
+        _fullScreenTimer = new DispatcherTimer { Interval = FullScreenPoll };
+        _fullScreenTimer.Tick += (_, _) => CheckForeground(); // a video or game can go full screen without a focus change
+        Loaded += (_, _) =>
+        {
+            _foregroundHook = NativeMethods.SetWinEventHook(
+                NativeMethods.EVENT_SYSTEM_FOREGROUND, NativeMethods.EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, _onForeground,
+                0, 0, NativeMethods.WINEVENT_OUTOFCONTEXT | NativeMethods.WINEVENT_SKIPOWNPROCESS);
+            _fullScreenTimer.Start();
+        };
+        Closed += (_, _) =>
+        {
+            _fullScreenTimer.Stop();
+            if (_foregroundHook != IntPtr.Zero)
+            {
+                NativeMethods.UnhookWinEvent(_foregroundHook);
+                _foregroundHook = IntPtr.Zero;
+            }
+        };
+
         UpdatePinButton();
         if (!Pinned)
         {
@@ -92,6 +121,59 @@ public partial class MiniBarWindow : Window
     }
 
     private void OnDisplayChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(PlaceVertically);
+
+    // ---- Staying on top / stepping aside for full screen ----------------------------------------------------------
+
+    /// <summary>
+    /// Hides the bar while the active app is full screen on the bar's monitor; otherwise shows it and, when another app
+    /// has just become active, puts it back on top of the normal windows (without taking focus).
+    /// </summary>
+    private void CheckForeground()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        var foreground = NativeMethods.GetForegroundWindow();
+        if (hwnd == IntPtr.Zero || foreground == IntPtr.Zero)
+        {
+            return;
+        }
+
+        NativeMethods.GetWindowThreadProcessId(foreground, out uint processId);
+        if (processId == (uint)Environment.ProcessId)
+        {
+            return; // our own flyout or settings: leave the bar as it is
+        }
+
+        bool fullScreen = NativeMethods.GetWindowRect(foreground, out var rect)
+            && FullScreenCheck.IsFullScreen(
+                rect.ToPixelRect(), NativeMethods.GetMonitorOfWindow(hwnd), NativeMethods.IsZoomed(foreground), NativeMethods.GetClassName(foreground));
+
+        if (fullScreen)
+        {
+            if (!_hiddenForFullScreen)
+            {
+                _hiddenForFullScreen = true;
+                Hide();
+            }
+
+            _lastForeground = foreground;
+            return;
+        }
+
+        bool reassert = foreground != _lastForeground;
+        _lastForeground = foreground;
+        if (_hiddenForFullScreen)
+        {
+            _hiddenForFullScreen = false;
+            Show();
+            reassert = true;
+        }
+
+        if (reassert)
+        {
+            NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
+                NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
+        }
+    }
 
     private void Expand()
     {

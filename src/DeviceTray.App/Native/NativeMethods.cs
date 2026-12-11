@@ -170,4 +170,63 @@ internal static partial class NativeMethods
     }
 
     public static bool IsKeyDown(int virtualKey) => (GetKeyState(virtualKey) & 0x8000) != 0;
+
+    // ---- Foreground window watching (mini bar) -----------------------------------------------------------------------
+
+    public static readonly IntPtr HWND_TOPMOST = new(-1);
+    public const uint SWP_NOMOVE = 0x0002;
+    public const uint EVENT_SYSTEM_FOREGROUND = 0x0003;
+    public const uint WINEVENT_OUTOFCONTEXT = 0x0000;
+    public const uint WINEVENT_SKIPOWNPROCESS = 0x0002;
+
+    public delegate void WinEventProc(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
+
+    // DllImport: LibraryImport can't marshal the callback delegate.
+#pragma warning disable SYSLIB1054
+    [DllImport("user32.dll")]
+    public static extern IntPtr SetWinEventHook(uint eventMin, uint eventMax, IntPtr module, WinEventProc callback, uint process, uint thread, uint flags);
+#pragma warning restore SYSLIB1054
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool UnhookWinEvent(IntPtr hook);
+
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr GetForegroundWindow();
+
+    [LibraryImport("user32.dll")]
+    public static partial IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool IsZoomed(IntPtr hwnd);
+
+    [LibraryImport("user32.dll")]
+    public static partial uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
+
+    [LibraryImport("user32.dll", EntryPoint = "GetClassNameW")]
+    private static partial int GetClassName(IntPtr hwnd, IntPtr buffer, int maxCount);
+
+    public static string GetClassName(IntPtr hwnd)
+    {
+        const int MaxChars = 256;
+        IntPtr buffer = Marshal.AllocHGlobal(MaxChars * sizeof(char));
+        try
+        {
+            int length = GetClassName(hwnd, buffer, MaxChars);
+            return length > 0 ? Marshal.PtrToStringUni(buffer, length) : string.Empty;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
+
+    /// <summary>The whole monitor (taskbar included) that holds the window, in pixels.</summary>
+    public static PixelRect GetMonitorOfWindow(IntPtr hwnd)
+    {
+        var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
+        GetMonitorInfo(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), ref info);
+        return info.Monitor.ToPixelRect();
+    }
 }
