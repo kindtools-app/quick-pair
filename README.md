@@ -52,7 +52,7 @@ Works on Windows 10 (1809+) and Windows 11, x64.
 
 ## Install / run
 
-- **Microsoft Store** (recommended): signed, updates itself.
+- **[Microsoft Store](https://apps.microsoft.com/detail/9MTWZ31TKXH9)** (recommended): signed, updates itself.
 - **Portable zip** from GitHub Releases: unzip the `Quick Pair` folder anywhere (also a USB stick); settings stay in its `Data` folder. Windows SmartScreen may warn on first start because the exe isn't code-signed: *More info → Run anyway*. Compare the file with `SHA256SUMS.txt` from the release.
 
 1. Copy `QuickPair.exe` anywhere (it is self-contained: no .NET installation needed).
