@@ -1,5 +1,6 @@
 ﻿# Microsoft Store screenshots (1920x1080 PNG) for every language, from the --demo instance (made-up devices).
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File packaging\store-screenshots.ps1 -Exe <QuickPair.exe> -Out dist\store
+# The exe must be a screenshot build: dotnet publish ... -p:Screenshots=true (released builds have no --render-* switches).
 #        add -ArtOnly to make only the Store logos (app tile icon 300x300, box art 2160x2160, poster art 1440x2160).
 param(
     [string]$Exe,

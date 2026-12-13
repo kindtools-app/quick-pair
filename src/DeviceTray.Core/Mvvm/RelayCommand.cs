@@ -53,6 +53,9 @@ public sealed class AsyncRelayCommand : ICommand
 
     public bool IsRunning => _isRunning;
 
+    /// <summary>Errors of commands without their own handler (the app writes them to its log).</summary>
+    public static Action<Exception>? UnhandledError { get; set; }
+
     public bool CanExecute(object? parameter) => !_isRunning && (_canExecute?.Invoke() ?? true);
 
     public async void Execute(object? parameter) => await ExecuteAsync().ConfigureAwait(true);
@@ -72,7 +75,15 @@ public sealed class AsyncRelayCommand : ICommand
         }
         catch (Exception ex)
         {
-            _onError?.Invoke(ex);
+            if (_onError is not null)
+            {
+                _onError(ex);
+            }
+            else
+            {
+                // no handler of its own: never swallow silently, the log shows what went wrong
+                UnhandledError?.Invoke(ex);
+            }
         }
         finally
         {

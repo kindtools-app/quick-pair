@@ -65,8 +65,8 @@ Command-line options:
 | Option | Meaning |
 |---|---|
 | `--background` | Start without opening the flyout (used by autostart). |
-| `--render-flyout <file.png>` | Diagnostics: load devices, save a PNG of the flyout, exit. Changes nothing. |
-| `--render-settings <file.png>`, `--render-about <file.png>` | The same for the Settings and About windows. |
+| `--render-flyout <file.png>` | Store screenshots only (build with `-p:Screenshots=true`, not in released builds): load devices, save a PNG of the flyout, exit. Changes nothing. |
+| `--render-settings <file.png>`, `--render-about <file.png>` | The same for the Settings and About windows (screenshot builds only). |
 | `--demo` | Made-up devices instead of the real ones (for screenshots). Runs next to a normal instance and doesn't touch autostart or hotkeys. Combine with the `DEVICETRAY_DATA` environment variable to use a separate settings folder. |
 
 To remove the app: turn off *Start with Windows* (or delete the `DeviceTray` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), exit it, and delete the exe with its `Data` folder (or `%APPDATA%\DeviceTray` and `%LOCALAPPDATA%\DeviceTray`). The Store version uninstalls like any Store app.

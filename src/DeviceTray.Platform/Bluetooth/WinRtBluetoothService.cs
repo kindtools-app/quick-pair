@@ -36,6 +36,8 @@ public sealed class WinRtBluetoothService : IBluetoothService
     private readonly List<WatcherSlot> _watchers = [];
     private readonly Timer _publishTimer;
     private readonly Timer _batteryTimer;
+    // Deliberately not disposed in Dispose: a radio toggle still awaiting it at exit would then fail in Release.
+    // A SemaphoreSlim without AvailableWaitHandle holds no OS handle, so nothing leaks.
     private readonly SemaphoreSlim _radioLock = new(1, 1);
     private IReadOnlySet<Guid> _audioContainers = new HashSet<Guid>();
     private IReadOnlyList<BluetoothDeviceInfo> _snapshot = [];
@@ -246,7 +248,11 @@ public sealed class WinRtBluetoothService : IBluetoothService
         watcher.Removed += OnRemoved;
         watcher.EnumerationCompleted += OnEnumerationCompleted;
         watcher.Stopped += OnStopped;
-        slot.Watcher = watcher;
+        lock (_gate)
+        {
+            slot.Watcher = watcher;
+        }
+
         try
         {
             watcher.Start();
@@ -260,7 +266,15 @@ public sealed class WinRtBluetoothService : IBluetoothService
 
     private void StopWatcher(WatcherSlot slot)
     {
-        if (slot.Watcher is not { } watcher)
+        DeviceWatcher? watcher;
+        lock (_gate)
+        {
+            // taken and cleared in one step: Dispose and a watcher's own Stopped event can both get here
+            watcher = slot.Watcher;
+            slot.Watcher = null;
+        }
+
+        if (watcher is null)
         {
             return;
         }
@@ -271,7 +285,6 @@ public sealed class WinRtBluetoothService : IBluetoothService
         watcher.EnumerationCompleted -= OnEnumerationCompleted;
         watcher.Stopped -= OnStopped;
         TryStop(watcher);
-        slot.Watcher = null;
     }
 
     private static void TryStop(DeviceWatcher watcher)
@@ -386,16 +399,31 @@ public sealed class WinRtBluetoothService : IBluetoothService
         _ = Task.Delay(WatcherRestartDelay).ContinueWith(
             _ =>
             {
-                if (!_disposed && slot.Watcher is null)
+                // checked and reserved under the lock: two restarts due at once must not start two watchers
+                lock (_gate)
+                {
+                    if (_disposed || slot.Watcher is not null || slot.Restarting)
+                    {
+                        return;
+                    }
+
+                    slot.Restarting = true;
+
+                    // Entries from the previous run stay visible until the new run finishes enumerating;
+                    // whatever it does not report again is dropped in OnEnumerationCompleted.
+                    slot.Stale = new HashSet<string>(_devices.Keys.Where(slot.Owns), StringComparer.OrdinalIgnoreCase);
+                }
+
+                try
+                {
+                    StartWatcher(slot);
+                }
+                finally
                 {
                     lock (_gate)
                     {
-                        // Entries from the previous run stay visible until the new run finishes enumerating;
-                        // whatever it does not report again is dropped in OnEnumerationCompleted.
-                        slot.Stale = new HashSet<string>(_devices.Keys.Where(slot.Owns), StringComparer.OrdinalIgnoreCase);
+                        slot.Restarting = false;
                     }
-
-                    StartWatcher(slot);
                 }
             },
             TaskScheduler.Default);
@@ -708,6 +736,9 @@ public sealed class WinRtBluetoothService : IBluetoothService
         public string Selector { get; } = selector;
 
         public DeviceWatcher? Watcher { get; set; }
+
+        /// <summary>A restart is starting a new watcher right now (guarded by <c>_gate</c>).</summary>
+        public bool Restarting { get; set; }
 
         /// <summary>Ids reported by the previous (aborted) run and not yet seen again.</summary>
         public HashSet<string>? Stale { get; set; }

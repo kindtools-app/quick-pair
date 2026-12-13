@@ -113,6 +113,7 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Error("Unhandled exception", args.ExceptionObject as Exception);
+        DeviceTray.Core.Mvvm.AsyncRelayCommand.UnhandledError = ex => Log.Error("Command failed", ex);
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
             Log.Error("Unobserved task exception", args.Exception);
@@ -289,6 +290,8 @@ public partial class App : Application
         }
 #endif
 
+#if SCREENSHOTS
+        // Store screenshots (packaging\store-screenshots.ps1, build with -p:Screenshots=true); not in released builds
         int renderIndex = Array.FindIndex(e.Args, a => string.Equals(a, "--render-flyout", StringComparison.OrdinalIgnoreCase));
         if (renderIndex >= 0 && renderIndex + 1 < e.Args.Length)
         {
@@ -309,6 +312,7 @@ public partial class App : Application
                 return;
             }
         }
+#endif
 
         if (!background)
         {

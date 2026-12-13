@@ -14,7 +14,12 @@ public sealed class CoreAudioService : IAudioService
 {
     private static readonly TimeSpan Debounce = TimeSpan.FromMilliseconds(150);
 
+    // _gate guards the fields below and is only held briefly. _refresh serialises Refresh (the slow COM
+    // enumeration runs under it, not under _gate, so slider moves never wait for a slow Bluetooth driver)
+    // and Dispose. Lock order: _refresh before _gate.
     private readonly object _gate = new();
+    private readonly object _refresh = new();
+    private readonly LatestWins<float> _volumeWriter;
     private readonly Dictionary<string, VolumeControl> _volumes = new(StringComparer.OrdinalIgnoreCase);
     private readonly Guid _eventContext = Guid.NewGuid();
     private readonly Timer _refreshTimer;
@@ -26,6 +31,7 @@ public sealed class CoreAudioService : IAudioService
     public CoreAudioService()
     {
         _refreshTimer = new Timer(_ => SafeRefresh(), null, Timeout.Infinite, Timeout.Infinite);
+        _volumeWriter = new LatestWins<float>(ApplyVolume, (id, ex) => Error?.Invoke(this, "Volume change failed: " + ex.Message));
     }
 
     public event EventHandler<IReadOnlyList<AudioEndpointInfo>>? EndpointsChanged;
@@ -87,19 +93,43 @@ public sealed class CoreAudioService : IAudioService
         ScheduleRefresh();
     }
 
+    /// <summary>
+    /// Returns at once: the level is set on a background (MTA) thread, and while one is being set newer ones replace
+    /// each other (a slider drag). A device that has just disappeared is skipped quietly (the list refresh removes its
+    /// row a moment later, no "error" for a slider moved during an unplug); other failures go to <see cref="Error"/>.
+    /// </summary>
     public void SetVolume(string endpointId, float volume)
     {
-        var control = GetVolumeControl(endpointId);
-        float level = Math.Clamp(volume, 0f, 1f);
-        Mta.Run(() =>
+        ArgumentException.ThrowIfNullOrEmpty(endpointId);
+        _volumeWriter.Post(endpointId, Math.Clamp(volume, 0f, 1f));
+    }
+
+    private void ApplyVolume(string endpointId, float level)
+    {
+        VolumeControl? control;
+        lock (_gate)
         {
-            var context = _eventContext;
-            int hr = control.Volume.SetMasterVolumeLevelScalar(level, ref context);
-            if (!HResult.Succeeded(hr) && hr != HResult.AUDCLNT_E_DEVICE_INVALIDATED)
+            if (_disposed || !_volumes.TryGetValue(endpointId, out control))
             {
-                throw new InvalidOperationException(EndpointReader.Describe(hr));
+                return; // gone in the meantime
             }
-        });
+        }
+
+        var context = _eventContext;
+        int hr;
+        try
+        {
+            hr = control.Volume.SetMasterVolumeLevelScalar(level, ref context);
+        }
+        catch (InvalidComObjectException)
+        {
+            return; // released by a refresh that saw the device go
+        }
+
+        if (!HResult.Succeeded(hr) && hr != HResult.AUDCLNT_E_DEVICE_INVALIDATED)
+        {
+            throw new InvalidOperationException(EndpointReader.Describe(hr));
+        }
     }
 
     public void SetMute(string endpointId, bool muted)
@@ -131,6 +161,7 @@ public sealed class CoreAudioService : IAudioService
         _refreshTimer.Dispose();
         Mta.Run(() =>
         {
+            lock (_refresh) // waits for a refresh in progress
             lock (_gate)
             {
                 if (_enumerator is not null && _client is not null)
@@ -197,31 +228,39 @@ public sealed class CoreAudioService : IAudioService
     private void Refresh()
     {
         IReadOnlyList<AudioEndpointInfo> snapshot;
-        lock (_gate)
+        lock (_refresh)
         {
-            if (_disposed || _enumerator is null)
+            IMMDeviceEnumerator enumerator;
+            Dictionary<string, VolumeControl> known;
+            lock (_gate)
             {
-                return;
+                if (_disposed || _enumerator is null)
+                {
+                    return;
+                }
+
+                enumerator = _enumerator; // released only by Dispose, which waits for _refresh
+                known = new Dictionary<string, VolumeControl>(_volumes, StringComparer.OrdinalIgnoreCase);
             }
 
-            var enumerator = _enumerator;
+            // The slow part (hundreds of ms with some Bluetooth drivers), without _gate.
             string? defaultRender = EndpointReader.GetDefaultId(enumerator, EDataFlow.Render, ERole.Console);
             string? defaultRenderComms = EndpointReader.GetDefaultId(enumerator, EDataFlow.Render, ERole.Communications);
             string? defaultCapture = EndpointReader.GetDefaultId(enumerator, EDataFlow.Capture, ERole.Console);
             string? defaultCaptureComms = EndpointReader.GetDefaultId(enumerator, EDataFlow.Capture, ERole.Communications);
 
             var list = new List<AudioEndpointInfo>();
-            var present = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var present = new Dictionary<string, VolumeControl>(StringComparer.OrdinalIgnoreCase);
             foreach (var flow in new[] { EDataFlow.Render, EDataFlow.Capture })
             {
                 foreach (var props in EndpointReader.Enumerate(enumerator, flow, DeviceState.Active))
                 {
-                    present.Add(props.Id);
-                    var control = GetOrCreateVolume(enumerator, props.Id);
+                    var control = known.TryGetValue(props.Id, out var existing) ? existing : CreateVolume(enumerator, props.Id);
                     float volume = 1f;
                     bool muted = false;
                     if (control is not null)
                     {
+                        present[props.Id] = control;
                         control.Volume.GetMasterVolumeLevelScalar(out volume);
                         control.Volume.GetMute(out muted);
                     }
@@ -243,26 +282,32 @@ public sealed class CoreAudioService : IAudioService
                 }
             }
 
-            foreach (var gone in _volumes.Keys.Where(id => !present.Contains(id)).ToList())
+            // Swap in the new set briefly under _gate; controls of devices that went away are released after it.
+            List<VolumeControl> gone;
+            lock (_gate)
             {
-                _volumes[gone].Dispose();
-                _volumes.Remove(gone);
+                gone = _volumes.Where(kv => !present.ContainsKey(kv.Key)).Select(kv => kv.Value).ToList();
+                _volumes.Clear();
+                foreach (var kv in present)
+                {
+                    _volumes[kv.Key] = kv.Value;
+                }
+
+                snapshot = list;
+                Volatile.Write(ref _endpoints, snapshot);
             }
 
-            snapshot = list;
-            Volatile.Write(ref _endpoints, snapshot);
+            foreach (var control in gone)
+            {
+                control.Dispose();
+            }
         }
 
         EndpointsChanged?.Invoke(this, snapshot);
     }
 
-    private VolumeControl? GetOrCreateVolume(IMMDeviceEnumerator enumerator, string id)
+    private VolumeControl? CreateVolume(IMMDeviceEnumerator enumerator, string id)
     {
-        if (_volumes.TryGetValue(id, out var existing))
-        {
-            return existing;
-        }
-
         if (!HResult.Succeeded(enumerator.GetDevice(id, out var device)) || device is null)
         {
             return null;
@@ -276,9 +321,7 @@ public sealed class CoreAudioService : IAudioService
                 return null;
             }
 
-            var control = new VolumeControl(id, volume, this);
-            _volumes[id] = control;
-            return control;
+            return new VolumeControl(id, volume, this);
         }
         finally
         {
