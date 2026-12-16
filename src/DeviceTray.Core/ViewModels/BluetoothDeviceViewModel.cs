@@ -24,7 +24,8 @@ public enum ConnectionState
 /// Connected --click--> Disconnecting --(reported disconnected)--> Disconnected
 /// </code>
 /// The service only accepts a request; the outcome is what the device watcher reports afterwards.
-/// If the device reaches the target state on its own while a request is running, the request completes early.
+/// If the device reaches the target state while a request is still running, the request completes early.
+/// The time limit covers the whole request, including a service call that never returns.
 /// Must be used from one thread (the UI thread).
 /// </summary>
 public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
@@ -191,23 +192,31 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
         try
         {
             var token = _lifetime.Token;
-            var result = target
-                ? await _service.ConnectAsync(Id, token).ConfigureAwait(true)
-                : await _service.DisconnectAsync(Id, token).ConfigureAwait(true);
-
-            if (!result.Success)
+            var reached = _targetReached.Task;
+            // One time limit for the whole request, so the spinner always ends even if the service call hangs.
+            var timeout = Task.Delay(_timeout, _time, token);
+            var request = target ? _service.ConnectAsync(Id, token) : _service.DisconnectAsync(Id, token);
+            var first = await Task.WhenAny(request, reached, timeout).ConfigureAwait(true);
+            token.ThrowIfCancellationRequested();
+            if (first == request)
             {
-                failure = result.Error ?? (target ? Strings.Get("Bt_NotAccepted") : Strings.Get("Bt_NotDisconnected"));
-            }
-            else if (_info.IsConnected != target)
-            {
-                var timeout = Task.Delay(_timeout, _time, token);
-                var finished = await Task.WhenAny(_targetReached.Task, timeout).ConfigureAwait(true);
-                if (finished != _targetReached.Task)
+                var result = await request.ConfigureAwait(true);
+                if (!result.Success)
                 {
-                    failure = target
-                        ? Strings.Get("Bt_NoResponse")
-                        : Strings.Get("Bt_StillConnected");
+                    failure = result.Error ?? (target ? Strings.Get("Bt_NotAccepted") : Strings.Get("Bt_NotDisconnected"));
+                }
+                else if (_info.IsConnected != target && await Task.WhenAny(reached, timeout).ConfigureAwait(true) != reached)
+                {
+                    token.ThrowIfCancellationRequested();
+                    failure = TimeoutText(target);
+                }
+            }
+            else
+            {
+                ObserveLater(request);
+                if (first == timeout)
+                {
+                    failure = TimeoutText(target);
                 }
             }
         }
@@ -271,6 +280,13 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
             State = _info.IsConnected ? ConnectionState.Connected : ConnectionState.Disconnected;
         }
     }
+
+    private static string TimeoutText(bool connect) =>
+        connect ? Strings.Get("Bt_NoResponse") : Strings.Get("Bt_StillConnected");
+
+    /// <summary>A request left behind (target reached or timed out) must not raise an unobserved-task error later.</summary>
+    private static void ObserveLater(Task task) =>
+        _ = task.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
 
     private void RaiseInfoChanged()
     {

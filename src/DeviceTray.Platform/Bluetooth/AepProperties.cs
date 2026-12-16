@@ -53,6 +53,20 @@ internal static class AepProperties
         return new BluetoothDeviceInfo(id, displayName, kind, transport, connected, level, hasAudio, canConnect, container);
     }
 
+    /// <summary>"12:34:56:ab:cd:ef" (AEP device address) -> 48-bit BTH_ADDR; null when it isn't one.</summary>
+    public static ulong? ParseAddress(object? value)
+    {
+        if (value is not string text)
+        {
+            return null;
+        }
+
+        var hex = text.Replace(":", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal);
+        return hex.Length == 12 && ulong.TryParse(hex, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out var address) && address != 0
+            ? address
+            : null;
+    }
+
     public static int? AsInt(object? value) => value switch
     {
         byte b => b,

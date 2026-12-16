@@ -18,7 +18,7 @@ The mini bar: folded, expanded and pinned.
 
 - **Tray flyout** – left-click the Quick Pair icon (a "Q") in the notification area (or press **Win+Shift+B**). It opens next to the tray on whichever edge the taskbar is on, on the monitor you clicked, at that monitor's DPI. It follows the Windows light/dark theme and accent color, and high-contrast mode.
 - **Bluetooth devices** – every paired device with a type icon, its connection state and **battery %** when Windows knows it. The list updates live. **Click a device to connect or disconnect it.**
-  - Audio devices (headphones, headsets, speakers) connect the same way the Sound control panel's *Connect* does. The app sends `KSPROPERTY_ONESHOT_RECONNECT` / `DISCONNECT` through `IKsControl` to the Bluetooth audio driver's kernel-streaming filters.
+  - Audio devices (headphones, headsets, speakers) connect the same way the Sound control panel's *Connect* does. The app sends `KSPROPERTY_ONESHOT_RECONNECT` / `DISCONNECT` through `IKsControl` to the Bluetooth audio driver's kernel-streaming filters. If a headset still stays connected after that (some keep another profile open), the app drops the whole Bluetooth link with `IOCTL_BTH_DISCONNECT_DEVICE`, like *Disconnect* in Windows Settings.
   - Bluetooth LE devices: the app opens a GATT session with *maintain connection*.
   - The row shows *Connecting… / Couldn't connect* (the reason is in a tooltip) and recovers by itself.
   - When Bluetooth is off the flyout says so and offers an on/off switch. It also tells you when there is no adapter, or when airplane mode or a hardware switch blocks Bluetooth.

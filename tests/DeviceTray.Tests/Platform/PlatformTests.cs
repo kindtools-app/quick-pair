@@ -176,10 +176,22 @@ public sealed class AepPropertiesTests
     [InlineData("   ")]
     public void Missing_name_falls_back_to_address(string? name)
     {
-        var props = new Dictionary<string, object?> { [AepProperties.DeviceAddress] = "64:68:76:d8:78:95" };
+        var props = new Dictionary<string, object?> { [AepProperties.DeviceAddress] = "12:34:56:ab:cd:ef" };
 
-        Assert.Equal("64:68:76:d8:78:95", AepProperties.ToInfo("Bluetooth#x", name, props, new HashSet<Guid>(), null).Name);
+        Assert.Equal("12:34:56:ab:cd:ef", AepProperties.ToInfo("Bluetooth#x", name, props, new HashSet<Guid>(), null).Name);
         Assert.Equal("Unknown device", AepProperties.ToInfo("Bluetooth#x", name, new Dictionary<string, object?>(), new HashSet<Guid>(), null).Name);
+    }
+
+    [Theory]
+    [InlineData("12:34:56:ab:cd:ef", 0x123456abcdefUL)]
+    [InlineData("12-34-56-AB-CD-EF", 0x123456abcdefUL)]
+    [InlineData("00:00:00:00:00:00", null)]
+    [InlineData("12:34:56:ab:cd", null)]
+    [InlineData("zz:68:76:d8:78:95", null)]
+    [InlineData(null, null)]
+    public void Device_address_parses_to_bth_addr(string? text, ulong? expected)
+    {
+        Assert.Equal(expected, AepProperties.ParseAddress(text));
     }
 
     [Theory]

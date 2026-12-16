@@ -13,7 +13,8 @@ namespace DeviceTray.Platform.Bluetooth;
 /// <summary>
 /// Paired Bluetooth devices via two association-endpoint <see cref="DeviceWatcher"/>s (Classic and LE), the Bluetooth
 /// radio via <see cref="Radio"/>, battery levels from the device-node property, and connect/disconnect through
-/// <see cref="BluetoothAudioConnector"/> (audio devices) or a GATT session (LE devices).
+/// <see cref="BluetoothAudioConnector"/> (audio devices, plus a Bluetooth link drop when profiles stay open) or a GATT
+/// session (LE devices).
 /// <para>Watcher callbacks run on thread-pool threads; all shared state is guarded by <c>_gate</c>.</para>
 /// </summary>
 public sealed class WinRtBluetoothService : IBluetoothService
@@ -21,6 +22,9 @@ public sealed class WinRtBluetoothService : IBluetoothService
     private static readonly TimeSpan PublishDelay = TimeSpan.FromMilliseconds(120);
     private static readonly TimeSpan BatteryInterval = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan WatcherRestartDelay = TimeSpan.FromSeconds(3);
+
+    /// <summary>How long the audio-profile disconnect gets before the whole Bluetooth link is dropped.</summary>
+    private static readonly TimeSpan LinkDropDelay = TimeSpan.FromSeconds(4);
 
     /// <summary>
     /// Extra attempts to find the radio when the adapter just appeared or reading it failed: an adapter that was just
@@ -109,7 +113,9 @@ public sealed class WinRtBluetoothService : IBluetoothService
 
         if ((info.HasAudio || DeviceClassifier.IsAudioKind(info.Kind)) && info.ContainerId is { } container)
         {
-            return await Task.Run(() => _audioConnector.Connect(container), cancellationToken).ConfigureAwait(false);
+            var result = await Task.Run(() => _audioConnector.Connect(container), cancellationToken).ConfigureAwait(false);
+            Info?.Invoke(this, $"Connect \"{info.Name}\": audio profiles {Describe(result)}");
+            return result;
         }
 
         if (info.Transport == BluetoothTransport.LowEnergy)
@@ -130,7 +136,7 @@ public sealed class WinRtBluetoothService : IBluetoothService
 
         if ((info.HasAudio || DeviceClassifier.IsAudioKind(info.Kind)) && info.ContainerId is { } container)
         {
-            return await Task.Run(() => _audioConnector.Disconnect(container), cancellationToken).ConfigureAwait(false);
+            return await DisconnectAudioDeviceAsync(info, container, cancellationToken).ConfigureAwait(false);
         }
 
         if (info.Transport == BluetoothTransport.LowEnergy)
@@ -147,6 +153,65 @@ public sealed class WinRtBluetoothService : IBluetoothService
 
         return ConnectResult.Fail(Strings.Get("Bt_CantDisconnectKind"));
     }
+
+    /// <summary>
+    /// First closes the audio profiles (like the Sound panel), then, if Windows still reports the device connected
+    /// because the headset keeps another profile open, drops the whole Bluetooth link like Windows Settings does.
+    /// </summary>
+    private async Task<ConnectResult> DisconnectAudioDeviceAsync(BluetoothDeviceInfo info, Guid container, CancellationToken cancellationToken)
+    {
+        var audio = await Task.Run(() => _audioConnector.Disconnect(container), cancellationToken).ConfigureAwait(false);
+        Info?.Invoke(this, $"Disconnect \"{info.Name}\": audio profiles {Describe(audio)}");
+        if (info.Transport != BluetoothTransport.Classic)
+        {
+            return audio;
+        }
+
+        if (await WaitUntilDisconnectedAsync(info.Id, LinkDropDelay, cancellationToken).ConfigureAwait(false))
+        {
+            Info?.Invoke(this, $"Disconnect \"{info.Name}\": disconnected");
+            return ConnectResult.Ok;
+        }
+
+        ulong? address;
+        lock (_gate)
+        {
+            address = _devices.TryGetValue(info.Id, out var device) && device.Properties.TryGetValue(AepProperties.DeviceAddress, out var value)
+                ? AepProperties.ParseAddress(value)
+                : null;
+        }
+
+        if (address is not { } bthAddress)
+        {
+            Info?.Invoke(this, $"Disconnect \"{info.Name}\": still connected, no device address to drop the link");
+            return audio;
+        }
+
+        int error = await Task.Run(() => BluetoothLinkInterop.Disconnect(bthAddress), cancellationToken).ConfigureAwait(false);
+        Info?.Invoke(this, $"Disconnect \"{info.Name}\": still connected after {LinkDropDelay.TotalSeconds:0} s, Bluetooth link drop {(error == 0 ? "accepted" : $"refused (error {error})")}");
+        return error == 0 || audio.Success ? ConnectResult.Ok : audio;
+    }
+
+    private async Task<bool> WaitUntilDisconnectedAsync(string deviceId, TimeSpan limit, CancellationToken cancellationToken)
+    {
+        var deadline = DateTime.UtcNow + limit;
+        while (true)
+        {
+            if (Find(deviceId) is not { IsConnected: true })
+            {
+                return true;
+            }
+
+            if (DateTime.UtcNow >= deadline)
+            {
+                return false;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static string Describe(ConnectResult result) => result.Success ? "accepted" : "refused: " + result.Error;
 
     public async Task<bool> SetRadioStateAsync(bool turnOn)
     {

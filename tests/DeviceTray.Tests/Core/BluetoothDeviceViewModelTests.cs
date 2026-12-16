@@ -87,6 +87,40 @@ public sealed class BluetoothDeviceViewModelTests
     }
 
     [Fact]
+    public async Task Disconnect_that_never_returns_still_ends_after_the_timeout()
+    {
+        _service.Handler = (_, _) => new TaskCompletionSource<ConnectResult>().Task; // service call hangs
+        var vm = Create(Devices.Bt("a", connected: true));
+
+        var toggle = vm.ToggleAsync();
+        Assert.Equal(ConnectionState.Disconnecting, vm.State);
+        _time.Advance(Timeout);
+        await toggle;
+
+        Assert.Equal(ConnectionState.Failed, vm.State);
+        Assert.Equal("Couldn't disconnect", vm.StatusText);
+        Assert.True(vm.CanToggle);
+    }
+
+    [Fact]
+    public async Task Timeout_counts_from_the_click_not_from_when_the_service_returns()
+    {
+        var pending = new TaskCompletionSource<ConnectResult>();
+        _service.Handler = (_, _) => pending.Task;
+        var vm = Create(Devices.Bt("a", connected: true));
+
+        var toggle = vm.ToggleAsync();
+        _time.Advance(Timeout - TimeSpan.FromSeconds(1));
+        pending.SetResult(ConnectResult.Ok); // accepted late, device still connected
+        await Task.Yield();
+        Assert.Equal(ConnectionState.Disconnecting, vm.State);
+        _time.Advance(TimeSpan.FromSeconds(1));
+        await toggle;
+
+        Assert.Equal(ConnectionState.Failed, vm.State);
+    }
+
+    [Fact]
     public async Task Service_exception_becomes_a_failure_not_a_crash()
     {
         _service.Handler = (_, _) => throw new InvalidOperationException("boom");
