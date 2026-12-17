@@ -238,6 +238,15 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!-- "Show hidden devices (N)" link under a section (DataContext = HiddenSectionViewModel); only while something is hidden -->
+        <Style x:Key="HiddenLink" TargetType="Button" BasedOn="{StaticResource Button.Link}">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="6,0,12,4" />
+            <Setter Property="Content" Value="{Binding Text}" />
+            <Setter Property="Command" Value="{Binding ToggleCommand}" />
+            <Setter Property="Visibility" Value="{Binding HasHidden, Converter={StaticResource BoolToVisibility}}" />
+        </Style>
+
         <!-- "Link sliders" button in a section header: accent when on -->
         <Style x:Key="Button.Link.Toggle" TargetType="Button" BasedOn="{StaticResource Button.Icon}">
             <Setter Property="Width" Value="28" />
@@ -324,6 +333,7 @@
                         <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="-6,0,0,0"
                                 Content="{svc:Tr Flyout_AddDevice}" Click="OnOpenBluetoothSettings" />
                     </StackPanel>
+                    <Button DataContext="{Binding HiddenBluetooth}" Style="{StaticResource HiddenLink}" />
 
                     <Border Height="1" Margin="12,8" Background="{DynamicResource Brush.Separator}" />
 
@@ -353,6 +363,7 @@
                     <ItemsControl ItemsSource="{Binding OutputDevices}" ItemTemplate="{StaticResource AudioRow}" Focusable="False" />
                     <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Flyout_NoPlayback}"
                                Visibility="{Binding HasOutputDevices, Converter={StaticResource InverseBoolToVisibility}}" />
+                    <Button DataContext="{Binding HiddenPlayback}" Style="{StaticResource HiddenLink}" />
                     <!-- Apps (Kindtools Volume Leveler, read-only) -->
                     <StackPanel DataContext="{Binding Apps}"
                                 Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
@@ -436,6 +447,7 @@
                     <ItemsControl ItemsSource="{Binding InputDevices}" ItemTemplate="{StaticResource AudioRow}" Focusable="False" />
                     <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Flyout_NoRecording}"
                                Visibility="{Binding HasInputDevices, Converter={StaticResource InverseBoolToVisibility}}" />
+                    <Button DataContext="{Binding HiddenRecording}" Style="{StaticResource HiddenLink}" />
                 </StackPanel>
             </ScrollViewer>
 
@@ -466,8 +478,6 @@
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Menu_BluetoothSettings}" Click="OnOpenBluetoothSettings" />
                         <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Menu_SoundSettings}" Click="OnOpenSoundSettings" />
-                        <Button Style="{StaticResource Button.Link}" Content="{Binding ShowHiddenText}" Command="{Binding ToggleShowHiddenCommand}"
-                                Visibility="{Binding HasHiddenDevices, Converter={StaticResource BoolToVisibility}}" />
                     </StackPanel>
                     <Button Grid.Column="1" Style="{StaticResource Button.Icon}" Content="&#xE713;" Click="OnOpenSettings"
                             ToolTip="{svc:Tr Settings_Title}" AutomationProperties.Name="{svc:Tr Settings_Title}" />

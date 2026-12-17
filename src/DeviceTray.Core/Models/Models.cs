@@ -82,9 +82,15 @@ public sealed record AudioEndpointInfo(
             : $"{Name} ({AdapterName})";
 }
 
-public sealed record ConnectResult(bool Success, string? Error = null)
+/// <param name="KeptByWindows">
+/// The request was refused because Windows itself keeps the device connected (e.g. a Bluetooth LE mouse held by the HID
+/// driver): no app can change that, so the row explains it for longer instead of a plain failure.
+/// </param>
+public sealed record ConnectResult(bool Success, string? Error = null, bool KeptByWindows = false)
 {
     public static ConnectResult Ok { get; } = new(true);
 
     public static ConnectResult Fail(string error) => new(false, error);
+
+    public static ConnectResult FailKeptByWindows(string error) => new(false, error, KeptByWindows: true);
 }

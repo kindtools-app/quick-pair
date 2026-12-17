@@ -19,7 +19,7 @@ The mini bar: folded, expanded and pinned.
 - **Tray flyout** – left-click the Quick Pair icon (a "Q") in the notification area (or press **Win+Shift+B**). It opens next to the tray on whichever edge the taskbar is on, on the monitor you clicked, at that monitor's DPI. It follows the Windows light/dark theme and accent color, and high-contrast mode.
 - **Bluetooth devices** – every paired device with a type icon, its connection state and **battery %** when Windows knows it. The list updates live. **Click a device to connect or disconnect it.**
   - Audio devices (headphones, headsets, speakers) connect the same way the Sound control panel's *Connect* does. The app sends `KSPROPERTY_ONESHOT_RECONNECT` / `DISCONNECT` through `IKsControl` to the Bluetooth audio driver's kernel-streaming filters. If a headset still stays connected after that (some keep another profile open), the app drops the whole Bluetooth link with `IOCTL_BTH_DISCONNECT_DEVICE`, like *Disconnect* in Windows Settings.
-  - Bluetooth LE devices: the app opens a GATT session with *maintain connection*.
+  - Bluetooth LE devices: the app opens a GATT session with *maintain connection*. Disconnecting closes that session; an LE mouse or keyboard that Windows itself keeps connected can't be disconnected by any app, so the row says *Can't disconnect* and explains why.
   - The row shows *Connecting… / Couldn't connect* (the reason is in a tooltip) and recovers by itself.
   - When Bluetooth is off the flyout says so and offers an on/off switch. It also tells you when there is no adapter, or when airplane mode or a hardware switch blocks Bluetooth.
 - **Mini bar** (Settings → Panel, or the tray menu) – a slim bar at the right screen edge with the Bluetooth switch, your paired devices (lit when connected; click to connect or disconnect) and a **volume knob** for the default playback device: turn it with the mouse wheel or drag it, click it to mute. Below it, a **microphone button** mutes or unmutes the default recording device (red when muted). It folds into a small tab until you point at it; the pin keeps it open. Click the Q at the top to open the full panel, drag it to move the bar up or down.
@@ -35,7 +35,7 @@ The mini bar: folded, expanded and pinned.
 - **Per-device customization** (right-click any device):
   - Add to favorites (pinned to the top).
   - Rename (inline).
-  - Hide (with *Show hidden devices* in the footer).
+  - Hide (a *Show hidden devices* link appears under the Bluetooth, Playback or Recording list while that list hides something).
 - **Soft volume sound** – after you change the volume of the default playback device (slider or knob), a short, quiet sound plays at the volume you just set, the same sound as Kindtools Volume Leveler's. It replaces the Windows "ping" and can be turned off in Settings → Panel.
 - **Settings** (gear icon or right-click the tray icon): start with Windows, theme, language, update check, battery display, volume sliders, the mini bar, the Wi-Fi switch, the cycle notice, hotkeys, and resetting hidden devices and names.
 - **Languages:** English, Polish, German, French, Spanish and Italian. The Windows display language is used by default; Settings → Language switches immediately.
@@ -135,7 +135,7 @@ Verified on the development machine (Windows 10 Pro 22H2 19045):
 ## Known limitations
 
 - **Classic (non-LE) keyboards, mice and gamepads can't be connected or disconnected by apps.** Windows exposes no API for that. They reconnect by themselves when switched on. The row is still listed with its battery level.
-- **BLE disconnect** only drops the link if nothing else holds it. HID devices are usually kept connected by Windows; the row then reports *Couldn't disconnect*.
+- **BLE disconnect** only drops the link if nothing else holds it. HID devices (mice, keyboards) are kept connected by Windows, and Windows has no app API to drop an LE link (`IOCTL_BTH_DISCONNECT_DEVICE` answers "not connected" for LE); the row then shows *Can't disconnect* with the reason. Windows Settings itself only offers *Remove device* for them. They disconnect when switched off.
 - **Battery %** appears only for devices that report it to Windows (hands-free headsets, LE devices with a Battery Service), and only while connected.
 - **`IPolicyConfig` is undocumented.** It has been stable from Windows 7 to 11, but Microsoft could change it.
 - If the Bluetooth radio switch is controlled by policy (MDM, airplane mode), the toggle is hidden and the flyout explains why.

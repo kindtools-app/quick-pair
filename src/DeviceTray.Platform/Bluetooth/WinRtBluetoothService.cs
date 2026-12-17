@@ -26,6 +26,9 @@ public sealed class WinRtBluetoothService : IBluetoothService
     /// <summary>How long the audio-profile disconnect gets before the whole Bluetooth link is dropped.</summary>
     private static readonly TimeSpan LinkDropDelay = TimeSpan.FromSeconds(4);
 
+    /// <summary>How long a Bluetooth LE device gets to drop its link after our GATT session is closed.</summary>
+    private static readonly TimeSpan LeDisconnectCheck = TimeSpan.FromSeconds(3);
+
     /// <summary>
     /// Extra attempts to find the radio when the adapter just appeared or reading it failed: an adapter that was just
     /// enabled (e.g. in Device Manager) is often not ready yet, and without a retry the app would stay on "no adapter".
@@ -141,17 +144,34 @@ public sealed class WinRtBluetoothService : IBluetoothService
 
         if (info.Transport == BluetoothTransport.LowEnergy)
         {
-            LeConnection? connection;
-            lock (_gate)
-            {
-                _leConnections.Remove(deviceId, out connection);
-            }
-
-            connection?.Dispose();
-            return ConnectResult.Ok; // Windows drops the link if nothing else (e.g. the HID driver) uses it.
+            return await DisconnectLowEnergyAsync(info, cancellationToken).ConfigureAwait(false);
         }
 
         return ConnectResult.Fail(Strings.Get("Bt_CantDisconnectKind"));
+    }
+
+    /// <summary>
+    /// Closes our own GATT session; Windows drops the LE link only when nothing else uses it. A device that Windows itself
+    /// holds (a mouse or keyboard through the HID driver) stays connected: there is no app API to drop an LE link
+    /// (IOCTL_BTH_DISCONNECT_DEVICE answers "not connected" for LE), so that is reported as kept by Windows.
+    /// </summary>
+    private async Task<ConnectResult> DisconnectLowEnergyAsync(BluetoothDeviceInfo info, CancellationToken cancellationToken)
+    {
+        LeConnection? connection;
+        lock (_gate)
+        {
+            _leConnections.Remove(info.Id, out connection);
+        }
+
+        connection?.Dispose();
+        if (await WaitUntilDisconnectedAsync(info.Id, LeDisconnectCheck, cancellationToken).ConfigureAwait(false))
+        {
+            Info?.Invoke(this, $"Disconnect \"{info.Name}\" (LE): disconnected");
+            return ConnectResult.Ok;
+        }
+
+        Info?.Invoke(this, $"Disconnect \"{info.Name}\" (LE): still connected after {LeDisconnectCheck.TotalSeconds:0} s, kept by Windows{(connection is null ? string.Empty : " (our GATT session closed)")}");
+        return ConnectResult.FailKeptByWindows(Strings.Get("Bt_LeCantDisconnect"));
     }
 
     /// <summary>

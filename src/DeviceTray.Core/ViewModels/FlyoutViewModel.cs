@@ -31,7 +31,6 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     private bool _isRadioBusy;
     private RadioState _wifiState = RadioState.Unknown;
     private bool _isWifiBusy;
-    private bool _showHidden;
     private string? _notice;
     private ITimer? _noticeTimer;
     private bool _disposed;
@@ -56,7 +55,9 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         _wifiState = wifi?.State ?? RadioState.NotPresent;
 
         ToggleRadioCommand = new AsyncRelayCommand(ToggleRadioAsync, () => CanToggleRadio, ex => ShowNotice(ex.Message));
-        ToggleShowHiddenCommand = new RelayCommand(() => ShowHidden = !ShowHidden);
+        HiddenBluetooth = new HiddenSectionViewModel(() => _btById.Values.Count(d => d.IsHidden), RebuildBluetooth);
+        HiddenPlayback = new HiddenSectionViewModel(() => _audioById.Values.Count(d => d.Flow == AudioFlow.Render && d.IsHidden), RebuildAudio);
+        HiddenRecording = new HiddenSectionViewModel(() => _audioById.Values.Count(d => d.Flow == AudioFlow.Capture && d.IsHidden), RebuildAudio);
         DismissNoticeCommand = new RelayCommand(() => Notice = null);
         ToggleWifiCommand = new AsyncRelayCommand(ToggleWifiAsync, () => CanToggleWifi, ex => ShowNotice(ex.Message));
         ToggleLinkOutputCommand = new RelayCommand(() => _settings.Update(s => s.LinkOutputVolumes = !s.LinkOutputVolumes));
@@ -211,24 +212,14 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         }
     }
 
-    public int HiddenCount => _btById.Keys.Concat(_audioById.Keys).Count(_settings.IsHidden);
+    /// <summary>"Show hidden devices" link under the Bluetooth list.</summary>
+    public HiddenSectionViewModel HiddenBluetooth { get; }
 
-    public bool HasHiddenDevices => HiddenCount > 0;
+    /// <summary>"Show hidden devices" link under the Playback list.</summary>
+    public HiddenSectionViewModel HiddenPlayback { get; }
 
-    public string ShowHiddenText => ShowHidden ? Strings.Get("Flyout_HideHidden") : Strings.Format("Flyout_ShowHidden", HiddenCount);
-
-    public bool ShowHidden
-    {
-        get => _showHidden;
-        set
-        {
-            if (SetProperty(ref _showHidden, value))
-            {
-                OnPropertyChanged(nameof(ShowHiddenText));
-                RebuildAll();
-            }
-        }
-    }
+    /// <summary>"Show hidden devices" link under the Recording list.</summary>
+    public HiddenSectionViewModel HiddenRecording { get; }
 
     /// <summary>Transient message (errors, auto-switch info) shown at the bottom of the flyout.</summary>
     public string? Notice
@@ -246,8 +237,6 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     public bool HasNotice => _notice is not null;
 
     public AsyncRelayCommand ToggleRadioCommand { get; }
-
-    public RelayCommand ToggleShowHiddenCommand { get; }
 
     public RelayCommand DismissNoticeCommand { get; }
 
@@ -345,6 +334,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         }
 
         Apps?.RefreshTexts();
+        RaiseHiddenChanged();
         OnAllPropertiesChanged();
     }
 
@@ -512,7 +502,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
 
     private void RebuildBluetooth()
     {
-        var visible = _btById.Values.Where(IsVisible).ToList();
+        var visible = _btById.Values.Where(d => HiddenBluetooth.Show || !d.IsHidden).ToList();
         visible.Sort(DeviceItemViewModel.CompareForDisplay);
         BluetoothDevices.SyncTo(visible);
         OnPropertyChanged(nameof(ShowNoDevicesHint));
@@ -522,8 +512,8 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
 
     private void RebuildAudio()
     {
-        var outputs = _audioById.Values.Where(a => a.Flow == AudioFlow.Render && IsVisible(a)).ToList();
-        var inputs = _audioById.Values.Where(a => a.Flow == AudioFlow.Capture && IsVisible(a)).ToList();
+        var outputs = _audioById.Values.Where(a => a.Flow == AudioFlow.Render && (HiddenPlayback.Show || !a.IsHidden)).ToList();
+        var inputs = _audioById.Values.Where(a => a.Flow == AudioFlow.Capture && (HiddenRecording.Show || !a.IsHidden)).ToList();
         outputs.Sort(DeviceItemViewModel.CompareForDisplay);
         inputs.Sort(DeviceItemViewModel.CompareForDisplay);
         OutputDevices.SyncTo(outputs);
@@ -592,13 +582,11 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
             }
         });
 
-    private bool IsVisible(DeviceItemViewModel item) => _showHidden || !item.IsHidden;
-
     private void RaiseHiddenChanged()
     {
-        OnPropertyChanged(nameof(HiddenCount));
-        OnPropertyChanged(nameof(HasHiddenDevices));
-        OnPropertyChanged(nameof(ShowHiddenText));
+        HiddenBluetooth.Refresh();
+        HiddenPlayback.Refresh();
+        HiddenRecording.Refresh();
     }
 
     private async Task ToggleRadioAsync()

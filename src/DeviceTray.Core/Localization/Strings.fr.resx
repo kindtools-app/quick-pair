@@ -87,6 +87,8 @@
   <data name="Bt_Disconnect" xml:space="preserve"><value>Déconnecter</value></data>
   <data name="Bt_DisconnectFailed" xml:space="preserve"><value>Déconnexion impossible</value></data>
   <data name="Bt_Disconnecting" xml:space="preserve"><value>Déconnexion…</value></data>
+  <data name="Bt_LeCantDisconnect" xml:space="preserve"><value>Windows ne permet pas aux applications de déconnecter les appareils Bluetooth LE (comme une souris). Il se déconnecte tout seul quand vous l’éteignez.</value></data>
+  <data name="Bt_LeCantDisconnectShort" xml:space="preserve"><value>Impossible de déconnecter</value></data>
   <data name="Bt_NoResponse" xml:space="preserve"><value>L’appareil ne répond pas. Vérifiez qu’il est allumé et à portée.</value></data>
   <data name="Bt_NotAccepted" xml:space="preserve"><value>L’appareil n’a pas accepté la connexion.</value></data>
   <data name="Bt_NotConnected" xml:space="preserve"><value>Non connecté</value></data>

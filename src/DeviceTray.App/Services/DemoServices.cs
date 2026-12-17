@@ -1,3 +1,4 @@
+using DeviceTray.Core.Localization;
 using DeviceTray.Core.Models;
 using DeviceTray.Core.Services;
 using Kindtools.Common.Interop;
@@ -14,7 +15,7 @@ internal sealed class DemoBluetoothService : IBluetoothService
     [
         new("demo-bt-headphones", "Studio Headphones", DeviceKind.Headphones, BluetoothTransport.Classic, IsConnected: true, BatteryPercent: 80, HasAudio: true, CanConnect: true),
         new("demo-bt-speaker", "Travel Speaker", DeviceKind.Speaker, BluetoothTransport.Classic, IsConnected: false, HasAudio: true, CanConnect: true),
-        new("demo-bt-mouse", "Wireless Mouse", DeviceKind.Mouse, BluetoothTransport.LowEnergy, IsConnected: true, BatteryPercent: 55),
+        new("demo-bt-mouse", "Wireless Mouse", DeviceKind.Mouse, BluetoothTransport.LowEnergy, IsConnected: true, BatteryPercent: 55, CanConnect: true),
         new("demo-bt-keyboard", "Compact Keyboard", DeviceKind.Keyboard, BluetoothTransport.LowEnergy, IsConnected: false),
     ];
 
@@ -59,6 +60,12 @@ internal sealed class DemoBluetoothService : IBluetoothService
     private async Task<ConnectResult> SetConnectedAsync(string deviceId, bool connected, CancellationToken cancellationToken)
     {
         await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken).ConfigureAwait(false);
+        if (!connected && Devices.FirstOrDefault(d => d.Id == deviceId) is { Transport: BluetoothTransport.LowEnergy, Kind: DeviceKind.Mouse or DeviceKind.Keyboard })
+        {
+            // Like a real Bluetooth LE mouse or keyboard: Windows keeps it connected.
+            return ConnectResult.FailKeptByWindows(Strings.Get("Bt_LeCantDisconnect"));
+        }
+
         lock (_gate)
         {
             _devices = [.. _devices.Select(d => d.Id == deviceId ? d with { IsConnected = connected } : d)];

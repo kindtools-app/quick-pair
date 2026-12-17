@@ -87,6 +87,8 @@
   <data name="Bt_Disconnect" xml:space="preserve"><value>Rozłącz</value></data>
   <data name="Bt_DisconnectFailed" xml:space="preserve"><value>Nie udało się rozłączyć</value></data>
   <data name="Bt_Disconnecting" xml:space="preserve"><value>Rozłączanie…</value></data>
+  <data name="Bt_LeCantDisconnect" xml:space="preserve"><value>Windows nie pozwala rozłączać urządzeń Bluetooth LE (np. myszy) z aplikacji. Rozłączy się samo, gdy je wyłączysz.</value></data>
+  <data name="Bt_LeCantDisconnectShort" xml:space="preserve"><value>Nie da się rozłączyć</value></data>
   <data name="Bt_NoResponse" xml:space="preserve"><value>Urządzenie nie odpowiada. Sprawdź, czy jest włączone i w zasięgu.</value></data>
   <data name="Bt_NotAccepted" xml:space="preserve"><value>Urządzenie nie przyjęło połączenia.</value></data>
   <data name="Bt_NotConnected" xml:space="preserve"><value>Nie połączono</value></data>

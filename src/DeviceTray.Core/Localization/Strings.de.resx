@@ -87,6 +87,8 @@
   <data name="Bt_Disconnect" xml:space="preserve"><value>Trennen</value></data>
   <data name="Bt_DisconnectFailed" xml:space="preserve"><value>Trennen fehlgeschlagen</value></data>
   <data name="Bt_Disconnecting" xml:space="preserve"><value>Verbindung wird getrennt…</value></data>
+  <data name="Bt_LeCantDisconnect" xml:space="preserve"><value>Windows erlaubt Apps nicht, Bluetooth-LE-Geräte (z. B. eine Maus) zu trennen. Die Verbindung wird automatisch getrennt, wenn Sie das Gerät ausschalten.</value></data>
+  <data name="Bt_LeCantDisconnectShort" xml:space="preserve"><value>Trennen nicht möglich</value></data>
   <data name="Bt_NoResponse" xml:space="preserve"><value>Das Gerät reagiert nicht. Stellen Sie sicher, dass es eingeschaltet und in Reichweite ist.</value></data>
   <data name="Bt_NotAccepted" xml:space="preserve"><value>Das Gerät hat die Verbindung nicht angenommen.</value></data>
   <data name="Bt_NotConnected" xml:space="preserve"><value>Nicht verbunden</value></data>

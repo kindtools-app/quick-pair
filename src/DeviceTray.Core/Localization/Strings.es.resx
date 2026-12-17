@@ -87,6 +87,8 @@
   <data name="Bt_Disconnect" xml:space="preserve"><value>Desconectar</value></data>
   <data name="Bt_DisconnectFailed" xml:space="preserve"><value>No se pudo desconectar</value></data>
   <data name="Bt_Disconnecting" xml:space="preserve"><value>Desconectando…</value></data>
+  <data name="Bt_LeCantDisconnect" xml:space="preserve"><value>Windows no permite que las aplicaciones desconecten dispositivos Bluetooth LE (como un ratón). Se desconecta solo cuando lo apagas.</value></data>
+  <data name="Bt_LeCantDisconnectShort" xml:space="preserve"><value>No se puede desconectar</value></data>
   <data name="Bt_NoResponse" xml:space="preserve"><value>El dispositivo no responde. Comprueba que esté encendido y dentro del alcance.</value></data>
   <data name="Bt_NotAccepted" xml:space="preserve"><value>El dispositivo no aceptó la conexión.</value></data>
   <data name="Bt_NotConnected" xml:space="preserve"><value>No conectado</value></data>

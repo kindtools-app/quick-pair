@@ -33,6 +33,9 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
     public static readonly TimeSpan DefaultConnectTimeout = TimeSpan.FromSeconds(20);
     public static readonly TimeSpan FailedDisplayTime = TimeSpan.FromSeconds(6);
 
+    /// <summary>A device Windows keeps connected: the explanation stays up longer so it can be read.</summary>
+    public static readonly TimeSpan KeptByWindowsDisplayTime = TimeSpan.FromSeconds(15);
+
     private readonly IBluetoothService _service;
     private readonly TimeProvider _time;
     private readonly TimeSpan _timeout;
@@ -46,6 +49,7 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
     private bool _radioAvailable = true;
     private bool _showBattery = true;
     private bool _pendingFailureWasConnect = true;
+    private bool _failureKeptByWindows;
 
     public BluetoothDeviceViewModel(
         BluetoothDeviceInfo info,
@@ -84,6 +88,7 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
                 OnPropertyChanged(nameof(ActionText));
                 OnPropertyChanged(nameof(CanToggle));
                 OnPropertyChanged(nameof(IsFailed));
+                OnPropertyChanged(nameof(IsKeptByWindows));
                 ToggleCommand.RaiseCanExecuteChanged();
             }
         }
@@ -92,6 +97,9 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
     public bool IsBusy => _state is ConnectionState.Connecting or ConnectionState.Disconnecting;
 
     public bool IsFailed => _state == ConnectionState.Failed;
+
+    /// <summary>The last failure was Windows keeping the device connected (Bluetooth LE mouse, keyboard, ...).</summary>
+    public bool IsKeptByWindows => IsFailed && _failureKeptByWindows;
 
     /// <summary>Last failure message (tooltip).</summary>
     public string? Error
@@ -110,7 +118,8 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
     {
         ConnectionState.Connecting => Strings.Get("Bt_Connecting"),
         ConnectionState.Disconnecting => Strings.Get("Bt_Disconnecting"),
-        ConnectionState.Failed => _pendingFailureWasConnect ? Strings.Get("Bt_ConnectFailed") : Strings.Get("Bt_DisconnectFailed"),
+        ConnectionState.Failed => _failureKeptByWindows ? Strings.Get("Bt_LeCantDisconnectShort")
+            : _pendingFailureWasConnect ? Strings.Get("Bt_ConnectFailed") : Strings.Get("Bt_DisconnectFailed"),
         ConnectionState.Connected => BatteryPercent is { } p ? Strings.Format("Bt_ConnectedBattery", p) : Strings.Get("Bt_Connected"),
         _ => _info.CanConnect ? Strings.Get("Bt_NotConnected") : Strings.Get("Bt_NotConnectedAuto"),
     };
@@ -184,11 +193,13 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
         int generation = ++_generation;
         _pendingTarget = target;
         _pendingFailureWasConnect = target;
+        _failureKeptByWindows = false;
         _targetReached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         Error = null;
         State = target ? ConnectionState.Connecting : ConnectionState.Disconnecting;
 
         string? failure = null;
+        bool keptByWindows = false;
         try
         {
             var token = _lifetime.Token;
@@ -204,6 +215,7 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
                 if (!result.Success)
                 {
                     failure = result.Error ?? (target ? Strings.Get("Bt_NotAccepted") : Strings.Get("Bt_NotDisconnected"));
+                    keptByWindows = result.KeptByWindows;
                 }
                 else if (_info.IsConnected != target && await Task.WhenAny(reached, timeout).ConfigureAwait(true) != reached)
                 {
@@ -249,8 +261,10 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
         }
 
         Error = failure;
+        _failureKeptByWindows = keptByWindows;
         State = ConnectionState.Failed;
-        _ = ResetFailedLaterAsync(generation); // the command completes now; the error clears itself later
+        // The command completes now; the error clears itself later.
+        _ = ResetFailedLaterAsync(generation, keptByWindows ? KeptByWindowsDisplayTime : FailedDisplayTime);
     }
 
     public void Dispose()
@@ -260,11 +274,11 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
         _lifetime.Dispose();
     }
 
-    private async Task ResetFailedLaterAsync(int generation)
+    private async Task ResetFailedLaterAsync(int generation, TimeSpan displayTime)
     {
         try
         {
-            await Task.Delay(FailedDisplayTime, _time, _lifetime.Token).ConfigureAwait(true);
+            await Task.Delay(displayTime, _time, _lifetime.Token).ConfigureAwait(true);
         }
         catch (OperationCanceledException)
         {

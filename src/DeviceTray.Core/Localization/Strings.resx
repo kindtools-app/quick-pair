@@ -87,6 +87,8 @@
   <data name="Bt_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
   <data name="Bt_DisconnectFailed" xml:space="preserve"><value>Couldn't disconnect</value></data>
   <data name="Bt_Disconnecting" xml:space="preserve"><value>Disconnecting…</value></data>
+  <data name="Bt_LeCantDisconnect" xml:space="preserve"><value>Windows doesn't let apps disconnect Bluetooth LE devices (such as a mouse). It disconnects by itself when you turn it off.</value></data>
+  <data name="Bt_LeCantDisconnectShort" xml:space="preserve"><value>Can't disconnect</value></data>
   <data name="Bt_NoResponse" xml:space="preserve"><value>The device didn't respond. Make sure it's turned on and in range.</value></data>
   <data name="Bt_NotAccepted" xml:space="preserve"><value>The device did not accept the connection.</value></data>
   <data name="Bt_NotConnected" xml:space="preserve"><value>Not connected</value></data>

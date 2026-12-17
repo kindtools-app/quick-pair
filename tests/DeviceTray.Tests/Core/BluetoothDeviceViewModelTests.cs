@@ -74,6 +74,62 @@ public sealed class BluetoothDeviceViewModelTests
     }
 
     [Fact]
+    public async Task Device_kept_by_windows_explains_it_for_longer()
+    {
+        _service.Handler = (_, _) => Task.FromResult(ConnectResult.FailKeptByWindows("Windows keeps it"));
+        var vm = Create(Devices.Bt("a", connected: true));
+
+        await vm.ToggleAsync();
+
+        Assert.Equal(ConnectionState.Failed, vm.State);
+        Assert.True(vm.IsKeptByWindows);
+        Assert.Equal("Windows keeps it", vm.Error);
+        Assert.Equal("Can't disconnect", vm.StatusText);
+
+        _time.Advance(BluetoothDeviceViewModel.FailedDisplayTime);
+        await Task.Yield();
+        Assert.Equal(ConnectionState.Failed, vm.State); // still readable after the normal 6 s
+
+        _time.Advance(BluetoothDeviceViewModel.KeptByWindowsDisplayTime - BluetoothDeviceViewModel.FailedDisplayTime);
+        await Wait.UntilAsync(() => vm.State == ConnectionState.Connected);
+        Assert.False(vm.IsKeptByWindows);
+    }
+
+    [Fact]
+    public async Task Ordinary_failure_after_kept_by_windows_uses_the_normal_text()
+    {
+        _service.Handler = (_, _) => Task.FromResult(ConnectResult.FailKeptByWindows("Windows keeps it"));
+        var vm = Create(Devices.Bt("a", connected: true));
+        await vm.ToggleAsync();
+
+        _service.Handler = (_, _) => Task.FromResult(ConnectResult.Fail("Driver said no"));
+        await vm.ToggleAsync();
+
+        Assert.False(vm.IsKeptByWindows);
+        Assert.Equal("Couldn't disconnect", vm.StatusText);
+        _time.Advance(BluetoothDeviceViewModel.FailedDisplayTime);
+        await Wait.UntilAsync(() => vm.State == ConnectionState.Connected);
+    }
+
+    [Fact]
+    public async Task Low_energy_device_that_disconnects_is_a_plain_success()
+    {
+        var info = Devices.Bt("a", connected: true);
+        var vm = Create(info);
+        _service.Handler = (_, _) =>
+        {
+            vm.Update(info with { IsConnected = false });
+            return Task.FromResult(ConnectResult.Ok);
+        };
+
+        await vm.ToggleAsync();
+
+        Assert.Equal(ConnectionState.Disconnected, vm.State);
+        Assert.False(vm.IsKeptByWindows);
+        Assert.Null(vm.Error);
+    }
+
+    [Fact]
     public async Task No_response_times_out_as_failure()
     {
         var vm = Create(Devices.Bt("a"));

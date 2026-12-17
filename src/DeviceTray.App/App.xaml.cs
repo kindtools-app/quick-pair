@@ -295,6 +295,20 @@ public partial class App : Application
         int renderIndex = Array.FindIndex(e.Args, a => string.Equals(a, "--render-flyout", StringComparison.OrdinalIgnoreCase));
         if (renderIndex >= 0 && renderIndex + 1 < e.Args.Length)
         {
+            // --click-device <id>: click a Bluetooth row first (e.g. demo-bt-mouse shows the "can't disconnect" state)
+            int clickIndex = Array.FindIndex(e.Args, a => string.Equals(a, "--click-device", StringComparison.OrdinalIgnoreCase));
+            if (clickIndex >= 0 && clickIndex + 1 < e.Args.Length)
+            {
+                string clickId = e.Args[clickIndex + 1];
+                var clickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; // after the demo devices appear
+                clickTimer.Tick += (_, _) =>
+                {
+                    clickTimer.Stop();
+                    _ = _flyoutViewModel?.BluetoothDevices.FirstOrDefault(d => d.Id == clickId)?.ToggleAsync();
+                };
+                clickTimer.Start();
+            }
+
             RenderFlyoutAndExit(e.Args[renderIndex + 1]);
             return;
         }

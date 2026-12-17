@@ -74,6 +74,8 @@
                         <StackPanel>
                             <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding StatusText}" />
+                            <TextBlock Text="{Binding Error}" MaxWidth="280" TextWrapping="Wrap"
+                                       Visibility="{Binding Error, Converter={StaticResource NullToCollapsed}}" />
                             <TextBlock Text="{Binding ActionText}" Opacity="0.7" />
                         </StackPanel>
                     </Button.ToolTip>

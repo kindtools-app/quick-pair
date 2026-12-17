@@ -87,6 +87,8 @@
   <data name="Bt_Disconnect" xml:space="preserve"><value>Disconnetti</value></data>
   <data name="Bt_DisconnectFailed" xml:space="preserve"><value>Disconnessione non riuscita</value></data>
   <data name="Bt_Disconnecting" xml:space="preserve"><value>Disconnessione…</value></data>
+  <data name="Bt_LeCantDisconnect" xml:space="preserve"><value>Windows non consente alle app di disconnettere i dispositivi Bluetooth LE (come un mouse). Si disconnette da solo quando lo spegni.</value></data>
+  <data name="Bt_LeCantDisconnectShort" xml:space="preserve"><value>Impossibile disconnettere</value></data>
   <data name="Bt_NoResponse" xml:space="preserve"><value>Il dispositivo non risponde. Verifica che sia acceso e nel raggio d’azione.</value></data>
   <data name="Bt_NotAccepted" xml:space="preserve"><value>Il dispositivo non ha accettato la connessione.</value></data>
   <data name="Bt_NotConnected" xml:space="preserve"><value>Non connesso</value></data>

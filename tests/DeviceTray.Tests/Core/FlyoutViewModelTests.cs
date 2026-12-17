@@ -112,15 +112,38 @@ public sealed class FlyoutViewModelTests : IDisposable
 
         Assert.Equal(["b"], _vm.BluetoothDevices.Select(d => d.Id));
         Assert.Empty(_vm.OutputDevices);
-        Assert.Equal(2, _vm.HiddenCount);
-        Assert.True(_vm.HasHiddenDevices);
+        Assert.Equal(1, _vm.HiddenBluetooth.Count);
+        Assert.Equal(1, _vm.HiddenPlayback.Count);
+        Assert.True(_vm.HiddenBluetooth.HasHidden);
 
-        _vm.ShowHidden = true;
+        _vm.HiddenBluetooth.ToggleCommand.Execute(null);
         Assert.Equal(2, _vm.BluetoothDevices.Count);
         Assert.True(_vm.BluetoothDevices.Single(d => d.Id == "a").IsHidden);
+        Assert.Empty(_vm.OutputDevices); // only the Bluetooth section shows its hidden devices
 
         _vm.BluetoothDevices.Single(d => d.Id == "a").ToggleHiddenCommand.Execute(null);
-        Assert.Equal(1, _vm.HiddenCount);
+        Assert.Equal(0, _vm.HiddenBluetooth.Count);
+        Assert.False(_vm.HiddenBluetooth.HasHidden);
+    }
+
+    [Fact]
+    public void Each_section_counts_and_shows_only_its_own_hidden_devices()
+    {
+        PublishBt(Devices.Bt("a", "Alpha"));
+        PublishAudio(Devices.Out("o1", "Speakers", isDefault: true), Devices.Out("o2", "Monitor"), Devices.In("i1", "Mic", isDefault: true));
+
+        _vm.OutputDevices.Single(d => d.Id == "o2").ToggleHiddenCommand.Execute(null);
+        _vm.InputDevices.Single(d => d.Id == "i1").ToggleHiddenCommand.Execute(null);
+
+        Assert.False(_vm.HiddenBluetooth.HasHidden);
+        Assert.Equal(1, _vm.HiddenPlayback.Count);
+        Assert.Equal(1, _vm.HiddenRecording.Count);
+        Assert.Equal("Show hidden devices (1)", _vm.HiddenPlayback.Text);
+
+        _vm.HiddenRecording.ToggleCommand.Execute(null);
+        Assert.Equal(["i1"], _vm.InputDevices.Select(d => d.Id));
+        Assert.Equal(["o1"], _vm.OutputDevices.Select(d => d.Id));
+        Assert.Equal("Hide hidden devices", _vm.HiddenRecording.Text);
     }
 
     [Fact]
