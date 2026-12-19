@@ -50,6 +50,7 @@ public partial class App : Application
     private IBluetoothService? _bluetooth;
     private IAudioService? _audio;
     private IWifiService? _wifi;
+    private IUsbPowerSettings? _usbPower;
 
     /// <summary>Read-only view of Volume Leveler (for the coming "Apps" section); null in demo mode.</summary>
     private LevelerLink? _leveler;
@@ -160,9 +161,12 @@ public partial class App : Application
             var wifi = new WinRtWifiService();
             wifi.Error += (_, message) => Log.Error(message);
             _wifi = wifi;
+            var usbPower = new DeviceTray.Platform.Power.UsbPowerSettings();
+            usbPower.Info += (_, message) => Log.Info(message);
+            _usbPower = usbPower;
         }
 
-        _flyoutViewModel = new FlyoutViewModel(_bluetooth, _audio, _settings, new WpfDispatcher(Dispatcher), wifi: _wifi);
+        _flyoutViewModel = new FlyoutViewModel(_bluetooth, _audio, _settings, new WpfDispatcher(Dispatcher), wifi: _wifi, usbPower: _usbPower);
         _flyoutViewModel.OutputSwitched += OnOutputSwitched;
         _flyoutViewModel.PropertyChanged += (_, _) => ScheduleTooltipUpdate();
         _flyoutViewModel.BluetoothDevices.CollectionChanged += (_, _) => ScheduleTooltipUpdate();
@@ -182,7 +186,9 @@ public partial class App : Application
             _startup = new RunKeyStartupRegistration(Environment.ProcessPath ?? string.Empty, RunValueName, BackgroundArgument, Strings.Get);
         }
 
-        if (!_demo)
+        // A separate data folder (DEVICETRAY_DATA: tests, screenshots) is a test run: it must not move the user's
+        // autostart entry to the test exe.
+        if (!_demo && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(DataFiles.OverrideVariable)))
         {
             TryRepairStartup();
         }
@@ -193,6 +199,7 @@ public partial class App : Application
         _settingsViewModel = new SettingsViewModel(_settings, _startup, binder.Apply)
         {
             SettingsFilePath = _store.FilePath,
+            UsbPower = _usbPower,
             ShowUpdateSettings = !packaged,
         };
         _settingsViewModel.LanguageChanged += (_, _) => ApplyLanguage();
@@ -618,6 +625,7 @@ public partial class App : Application
             return;
         }
 
+        _settingsViewModel.RefreshUsbSleep();
         if (_settingsWindow is null)
         {
             _settingsWindow = new SettingsWindow(_settingsViewModel, suspended =>

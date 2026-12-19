@@ -33,6 +33,15 @@ public sealed class WinRtBluetoothService : IBluetoothService
     /// Extra attempts to find the radio when the adapter just appeared or reading it failed: an adapter that was just
     /// enabled (e.g. in Device Manager) is often not ready yet, and without a retry the app would stay on "no adapter".
     /// </summary>
+    /// <summary>
+    /// After the radio turns on, the audio endpoints of paired devices take a few seconds to appear; a connect that finds
+    /// none in this window says "still starting" instead of "this device has no Bluetooth audio".
+    /// </summary>
+    private static readonly TimeSpan RadioStartupWindow = TimeSpan.FromSeconds(20);
+
+    /// <summary>A switch Windows takes longer than this to answer usually means the adapter is not responding.</summary>
+    private static readonly TimeSpan SlowSwitch = TimeSpan.FromSeconds(3);
+
     private static readonly TimeSpan[] RadioRetryDelays = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(10)];
 
     private readonly object _gate = new();
@@ -53,6 +62,15 @@ public sealed class WinRtBluetoothService : IBluetoothService
     private Radio? _radio;
     private Core.Models.RadioState _radioState = Core.Models.RadioState.Unknown;
     private bool _started;
+
+    /// <summary>Environment.TickCount64 of the last "turn on" we sent, or of the radio last turning on (0 = never).</summary>
+    private long _radioStartedAt;
+
+    /// <summary>A "turn on" request is still waiting for Windows' answer.</summary>
+    private volatile bool _turningOn;
+
+    /// <summary>The radio went to "disabled" right after it was turned on: the adapter failed (see AdapterFailed).</summary>
+    private volatile bool _adapterFailed;
     private int _radioInitGeneration;
     private volatile bool _disposed;
 
@@ -109,7 +127,7 @@ public sealed class WinRtBluetoothService : IBluetoothService
             return ConnectResult.Fail(Strings.Get("Bt_NotPaired"));
         }
 
-        if (_radioState is Core.Models.RadioState.Off or Core.Models.RadioState.Disabled or Core.Models.RadioState.NotPresent)
+        if (_radioState is Core.Models.RadioState.Off or Core.Models.RadioState.Disabled or Core.Models.RadioState.NotPresent or Core.Models.RadioState.AdapterFailed)
         {
             return ConnectResult.Fail(Strings.Get("Bt_TurnOnFirst"));
         }
@@ -117,6 +135,11 @@ public sealed class WinRtBluetoothService : IBluetoothService
         if ((info.HasAudio || DeviceClassifier.IsAudioKind(info.Kind)) && info.ContainerId is { } container)
         {
             var result = await Task.Run(() => _audioConnector.Connect(container), cancellationToken).ConfigureAwait(false);
+            if (result.NoAudioConnection && IsRadioStarting())
+            {
+                result = ConnectResult.Fail(Strings.Get("Bt_StillStarting"));
+            }
+
             Info?.Invoke(this, $"Connect \"{info.Name}\": audio profiles {Describe(result)}");
             return result;
         }
@@ -265,8 +288,29 @@ public sealed class WinRtBluetoothService : IBluetoothService
 
             Info?.Invoke(this, $"Bluetooth switch: sending {target} (radio was {before})");
             var started = Environment.TickCount64;
-            var status = await radio.SetStateAsync(target);
-            Info?.Invoke(this, $"Bluetooth switch: Windows answered {status} after {Environment.TickCount64 - started} ms, radio now {radio.State}");
+            if (turnOn)
+            {
+                Volatile.Write(ref _radioStartedAt, started);
+                _turningOn = true;
+            }
+
+            RadioAccessStatus status;
+            try
+            {
+                status = await radio.SetStateAsync(target);
+            }
+            finally
+            {
+                _turningOn = false;
+            }
+
+            long took = Environment.TickCount64 - started;
+            Info?.Invoke(this, $"Bluetooth switch: Windows answered {status} after {took} ms, radio now {radio.State}");
+            if (took > SlowSwitch.TotalMilliseconds)
+            {
+                Info?.Invoke(this, "Bluetooth switch: Windows answered unusually slowly; the adapter may not be responding (System event log, source BTHUSB)");
+            }
+
             UpdateRadioState(radio);
             return status == RadioAccessStatus.Allowed;
         }
@@ -549,6 +593,8 @@ public sealed class WinRtBluetoothService : IBluetoothService
             Error?.Invoke(this, "Reading audio endpoints failed: " + ex.Message);
         }
 
+        bool radioOff = _radioState is Core.Models.RadioState.Off or Core.Models.RadioState.Disabled
+            or Core.Models.RadioState.AdapterFailed or Core.Models.RadioState.NotPresent;
         List<BluetoothDeviceInfo> list;
         bool newlyConnected;
         lock (_gate)
@@ -557,7 +603,11 @@ public sealed class WinRtBluetoothService : IBluetoothService
             foreach (var d in _devices.Values)
             {
                 int? battery = _battery.TryGetValue(d.Id, out var b) ? b : null;
-                list.Add(AepProperties.ToInfo(d.Id, d.Name, ToDictionary(d.Properties), audio, battery));
+                var info = AepProperties.ToInfo(d.Id, d.Name, ToDictionary(d.Properties), audio, battery);
+
+                // With the radio off nothing can be connected, but Windows does not always send the "disconnected"
+                // update (e.g. when the link was still closing as the radio went off), so the device stayed "connected".
+                list.Add(radioOff && info.IsConnected ? info with { IsConnected = false } : info);
             }
 
             var connected = new HashSet<string>(list.Where(i => i.IsConnected).Select(i => i.Id), StringComparer.OrdinalIgnoreCase);
@@ -797,16 +847,64 @@ public sealed class WinRtBluetoothService : IBluetoothService
     private static string Describe(Exception ex) =>
         $"{ex.GetType().Name} 0x{ex.HResult:X8}{(string.IsNullOrWhiteSpace(ex.Message) ? string.Empty : " " + ex.Message.Trim())}";
 
-    private void UpdateRadioState(Radio radio) => SetRadioState(radio.State switch
+    private void UpdateRadioState(Radio radio) => SetRadioState(MapRadioState(radio.State));
+
+    /// <summary>
+    /// Windows' state, except that "disabled" right after the radio was turned on (and from then on, until it reads
+    /// On or Off again) means the adapter failed, not airplane mode.
+    /// </summary>
+    private Core.Models.RadioState MapRadioState(WinRadioState state)
     {
-        WinRadioState.On => Core.Models.RadioState.On,
-        WinRadioState.Off => Core.Models.RadioState.Off,
-        WinRadioState.Disabled => Core.Models.RadioState.Disabled,
-        _ => Core.Models.RadioState.Unknown,
-    });
+        switch (state)
+        {
+            case WinRadioState.On:
+                _adapterFailed = false;
+                if (_radioState is Core.Models.RadioState.Off or Core.Models.RadioState.Disabled or Core.Models.RadioState.AdapterFailed && !_turningOn)
+                {
+                    Volatile.Write(ref _radioStartedAt, Environment.TickCount64);
+                }
+
+                return Core.Models.RadioState.On;
+            case WinRadioState.Off:
+                _adapterFailed = false;
+                return Core.Models.RadioState.Off;
+            case WinRadioState.Disabled:
+                if (!_adapterFailed && IsRadioStarting())
+                {
+                    _adapterFailed = true;
+                    Info?.Invoke(this, "Bluetooth radio became disabled while turning on: the adapter stopped responding");
+                }
+
+                return _adapterFailed ? Core.Models.RadioState.AdapterFailed : Core.Models.RadioState.Disabled;
+            default:
+                return Core.Models.RadioState.Unknown;
+        }
+    }
+
+    private TimeSpan SinceRadioStarted()
+    {
+        long at = Volatile.Read(ref _radioStartedAt);
+        return at == 0 ? TimeSpan.MaxValue : TimeSpan.FromMilliseconds(Environment.TickCount64 - at);
+    }
+
+    /// <summary>A "turn on" is waiting for Windows, or the radio turned on only moments ago.</summary>
+    private bool IsRadioStarting() => _turningOn || SinceRadioStarted() < RadioStartupWindow;
 
     private void SetRadioState(Core.Models.RadioState state)
     {
+        bool checkAdapter = false;
+        if (state is Core.Models.RadioState.Disabled or Core.Models.RadioState.NotPresent)
+        {
+            if (_adapterFailed)
+            {
+                state = Core.Models.RadioState.AdapterFailed;
+            }
+            else
+            {
+                checkAdapter = _radioState is not (Core.Models.RadioState.Disabled or Core.Models.RadioState.NotPresent);
+            }
+        }
+
         if (_disposed || _radioState == state)
         {
             return;
@@ -814,6 +912,70 @@ public sealed class WinRtBluetoothService : IBluetoothService
 
         _radioState = state;
         RadioStateChanged?.Invoke(this, state);
+        SchedulePublish(); // "connected" is shown only while the radio is on
+        if (checkAdapter)
+        {
+            _ = CheckAdapterHealthAsync(); // after the state is stored: the check only runs while the radio stays off
+        }
+    }
+
+    /// <summary>The Bluetooth device class; its USB or PCI node is the adapter itself.</summary>
+    private const string BluetoothClassAqs = "System.Devices.ClassGuid:=\"{e0cbf06c-cd8b-4647-bb8a-263b43f0f974}\"";
+
+    /// <summary>Device Manager problem codes that are not a failure: disabled by the user (22), not present (24, 45).</summary>
+    private static readonly HashSet<uint> NotAFailure = [0, 22, 24, 45];
+
+    private static readonly TimeSpan[] AdapterHealthChecks = [TimeSpan.Zero, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(60)];
+
+    /// <summary>
+    /// The radio reads "disabled" or vanished: when the adapter's own device node is in error (Windows unloaded its driver,
+    /// e.g. after it stopped responding around sleep), say so instead of pointing at airplane mode. Windows marks the node up to a
+    /// minute after the radio state changes (once the driver gives up), hence the repeated checks over two minutes.
+    /// </summary>
+    private async Task CheckAdapterHealthAsync()
+    {
+        foreach (var delay in AdapterHealthChecks)
+        {
+            if (delay > TimeSpan.Zero)
+            {
+                await Task.Delay(delay).ConfigureAwait(false);
+            }
+
+            if (_disposed || _adapterFailed || _radioState is not (Core.Models.RadioState.Disabled or Core.Models.RadioState.NotPresent))
+            {
+                return;
+            }
+
+            if (await FindFailedAdapterAsync().ConfigureAwait(false) is { } failed)
+            {
+                _adapterFailed = true;
+                Info?.Invoke(this, $"Bluetooth adapter {failed.Name} is in error (Device Manager problem code {failed.Code}): the adapter stopped responding");
+                SetRadioState(_radioState);
+                return;
+            }
+        }
+    }
+
+    private static async Task<(string Name, uint Code)?> FindFailedAdapterAsync()
+    {
+        try
+        {
+            var nodes = await DeviceInformation.FindAllAsync(BluetoothClassAqs, [], DeviceInformationKind.Device);
+            foreach (var node in nodes)
+            {
+                bool isAdapter = node.Id.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase)
+                    || node.Id.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase);
+                if (isAdapter && DevNodeStatus.GetProblemCode(node.Id) is { } code && !NotAFailure.Contains(code))
+                {
+                    return (node.Name, code);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or ArgumentException or UnauthorizedAccessException)
+        {
+        }
+
+        return null;
     }
 
     private sealed class WatcherSlot(string selector)

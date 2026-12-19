@@ -97,11 +97,23 @@
   <data name="Bt_NotPaired" xml:space="preserve"><value>Il dispositivo non è più associato.</value></data>
   <data name="Bt_StillConnected" xml:space="preserve"><value>Il dispositivo è ancora connesso. Windows o un’altra app potrebbe mantenerlo connesso.</value></data>
   <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Attiva prima il Bluetooth.</value></data>
+  <data name="Bt_StillStarting" xml:space="preserve"><value>Il Bluetooth si sta ancora attivando. Riprova tra un momento.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Chiudi</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Windows non ha consentito la modifica.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Dispositivi Bluetooth e audio</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Aggiungi un dispositivo nelle impostazioni Bluetooth</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Il Bluetooth non è disponibile. Disattiva la modalità aereo o controlla l’interruttore wireless.</value></data>
+  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>L’adattatore Bluetooth ha smesso di rispondere durante l’attivazione e Windows l’ha disattivato. Riavvialo in Gestione dispositivi o riavvia il PC.</value></data>
+  <data name="UsbFix_Link" xml:space="preserve"><value>Evita il problema</value></data>
+  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows sospende la porta USB dell’adattatore per risparmiare energia, e alcuni adattatori poi non si riattivano. Quick Pair può disattivare la sospensione selettiva USB quando il PC è collegato alla corrente (le impostazioni a batteria restano invariate). Windows chiederà l’autorizzazione dell’amministratore.</value></data>
+  <data name="UsbFix_Confirm" xml:space="preserve"><value>Disattiva la sospensione USB</value></data>
+  <data name="UsbFix_Done" xml:space="preserve"><value>La sospensione selettiva USB ora è disattivata con il PC collegato alla corrente. Riavvia l’adattatore Bluetooth in Gestione dispositivi o riavvia il PC.</value></data>
+  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Non è stato modificato nulla.</value></data>
+  <data name="UsbFix_Failed" xml:space="preserve"><value>Non è stato possibile modificare l’impostazione di risparmio energia. I dettagli sono nel log.</value></data>
+  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Alcuni adattatori Bluetooth smettono di funzionare quando si attiva il Bluetooth dopo che il PC esce dalla sospensione, perché Windows ha sospeso anche la loro porta USB. Disattivare la sospensione selettiva USB (solo con il PC collegato alla corrente, le impostazioni a batteria restano invariate) lo evita. Windows chiederà l’autorizzazione dell’amministratore.</value></data>
+  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>Sospensione selettiva USB con alimentazione da rete: attiva</value></data>
+  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>Sospensione selettiva USB con alimentazione da rete: disattivata</value></data>
+  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Fatto. La sospensione selettiva USB è disattivata con il PC collegato alla corrente.</value></data>
   <data name="Flyout_BluetoothOff" xml:space="preserve"><value>Il Bluetooth è disattivato</value></data>
   <data name="Flyout_HideHidden" xml:space="preserve"><value>Nascondi dispositivi nascosti</value></data>
   <data name="Flyout_LinkVolumes" xml:space="preserve"><value>Collega i cursori: muoverne uno li muove tutti</value></data>

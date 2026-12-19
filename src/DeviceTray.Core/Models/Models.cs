@@ -42,6 +42,12 @@ public enum RadioState
 
     /// <summary>No usable Bluetooth adapter (missing, or disabled in Device Manager).</summary>
     NotPresent,
+
+    /// <summary>
+    /// The adapter stopped answering while it was being turned on and Windows unloaded its driver (the radio then reads
+    /// "disabled", but airplane mode is not the reason). Stays until the radio reports On or Off again.
+    /// </summary>
+    AdapterFailed,
 }
 
 /// <summary>Immutable snapshot of one paired Bluetooth device.</summary>
@@ -86,11 +92,14 @@ public sealed record AudioEndpointInfo(
 /// The request was refused because Windows itself keeps the device connected (e.g. a Bluetooth LE mouse held by the HID
 /// driver): no app can change that, so the row explains it for longer instead of a plain failure.
 /// </param>
-public sealed record ConnectResult(bool Success, string? Error = null, bool KeptByWindows = false)
+public sealed record ConnectResult(bool Success, string? Error = null, bool KeptByWindows = false, bool NoAudioConnection = false)
 {
     public static ConnectResult Ok { get; } = new(true);
 
     public static ConnectResult Fail(string error) => new(false, error);
 
     public static ConnectResult FailKeptByWindows(string error) => new(false, error, KeptByWindows: true);
+
+    /// <summary>No audio endpoint of the device was found (also while Bluetooth is still starting).</summary>
+    public static ConnectResult FailNoAudioConnection(string error) => new(false, error, NoAudioConnection: true);
 }

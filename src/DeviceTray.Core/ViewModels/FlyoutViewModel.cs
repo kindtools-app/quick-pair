@@ -31,6 +31,10 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     private bool _isRadioBusy;
     private RadioState _wifiState = RadioState.Unknown;
     private bool _isWifiBusy;
+    private readonly IUsbPowerSettings? _usbPower;
+    private bool _isUsbFixExpanded;
+    private bool _isUsbFixBusy;
+    private bool _usbFixDone;
     private string? _notice;
     private ITimer? _noticeTimer;
     private bool _disposed;
@@ -42,7 +46,8 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         IUiDispatcher dispatcher,
         TimeProvider? timeProvider = null,
         TimeSpan? connectTimeout = null,
-        IWifiService? wifi = null)
+        IWifiService? wifi = null,
+        IUsbPowerSettings? usbPower = null)
     {
         _bluetooth = bluetooth;
         _audio = audio;
@@ -53,12 +58,15 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         _radioState = bluetooth.RadioState;
         _wifi = wifi;
         _wifiState = wifi?.State ?? RadioState.NotPresent;
+        _usbPower = usbPower;
 
         ToggleRadioCommand = new AsyncRelayCommand(ToggleRadioAsync, () => CanToggleRadio, ex => ShowNotice(ex.Message));
         HiddenBluetooth = new HiddenSectionViewModel(() => _btById.Values.Count(d => d.IsHidden), RebuildBluetooth);
         HiddenPlayback = new HiddenSectionViewModel(() => _audioById.Values.Count(d => d.Flow == AudioFlow.Render && d.IsHidden), RebuildAudio);
         HiddenRecording = new HiddenSectionViewModel(() => _audioById.Values.Count(d => d.Flow == AudioFlow.Capture && d.IsHidden), RebuildAudio);
         DismissNoticeCommand = new RelayCommand(() => Notice = null);
+        ExpandUsbFixCommand = new RelayCommand(() => IsUsbFixExpanded = true);
+        UsbFixCommand = new AsyncRelayCommand(FixUsbPowerAsync, () => !_isUsbFixBusy, ex => ShowNotice(ex.Message));
         ToggleWifiCommand = new AsyncRelayCommand(ToggleWifiAsync, () => CanToggleWifi, ex => ShowNotice(ex.Message));
         ToggleLinkOutputCommand = new RelayCommand(() => _settings.Update(s => s.LinkOutputVolumes = !s.LinkOutputVolumes));
         ToggleLinkInputCommand = new RelayCommand(() => _settings.Update(s => s.LinkInputVolumes = !s.LinkInputVolumes));
@@ -98,6 +106,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(CanToggleRadio));
                 OnPropertyChanged(nameof(BluetoothBanner));
                 OnPropertyChanged(nameof(HasBluetoothBanner));
+                OnPropertyChanged(nameof(ShowUsbFix));
                 OnPropertyChanged(nameof(BluetoothStatusText));
                 OnPropertyChanged(nameof(ShowNoDevicesHint));
                 ToggleRadioCommand.RaiseCanExecuteChanged();
@@ -136,11 +145,38 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     public string? BluetoothBanner => _radioState switch
     {
         RadioState.Disabled => Strings.Get("Flyout_BluetoothBlocked"),
+        RadioState.AdapterFailed => Strings.Get("Flyout_AdapterFailed"),
         RadioState.NotPresent => Strings.Get("Flyout_NoAdapter"),
         _ => null,
     };
 
     public bool HasBluetoothBanner => BluetoothBanner is not null;
+
+    /// <summary>
+    /// "Prevent this" under the adapter-failed banner: only when Windows' USB selective suspend (the likely cause) is on
+    /// for mains power, and not after the user already turned it off here.
+    /// </summary>
+    public bool ShowUsbFix => _radioState == RadioState.AdapterFailed && !_usbFixDone && _usbPower?.IsSelectiveSuspendOnAc == true;
+
+    /// <summary>The explanation and the confirm button under "Prevent this".</summary>
+    public bool IsUsbFixExpanded
+    {
+        get => _isUsbFixExpanded;
+        set
+        {
+            if (SetProperty(ref _isUsbFixExpanded, value))
+            {
+                OnPropertyChanged(nameof(ShowUsbFixLink));
+            }
+        }
+    }
+
+    /// <summary>The "Prevent this" link opens the explanation once and makes way for it (a second click does not hide it again).</summary>
+    public bool ShowUsbFixLink => !_isUsbFixExpanded;
+
+    public RelayCommand ExpandUsbFixCommand { get; }
+
+    public AsyncRelayCommand UsbFixCommand { get; }
 
     /// <summary>"On" / "Off" next to the Bluetooth header while the switch is shown.</summary>
     public string BluetoothStatusText => Strings.Get(_radioState == RadioState.On ? "Wifi_On" : "Wifi_Off");
@@ -587,6 +623,41 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         HiddenBluetooth.Refresh();
         HiddenPlayback.Refresh();
         HiddenRecording.Refresh();
+    }
+
+    private async Task FixUsbPowerAsync()
+    {
+        if (_usbPower is null)
+        {
+            return;
+        }
+
+        _isUsbFixBusy = true;
+        UsbFixCommand.RaiseCanExecuteChanged();
+        try
+        {
+            var result = await _usbPower.DisableSelectiveSuspendOnAcAsync().ConfigureAwait(true);
+            switch (result)
+            {
+                case UsbPowerResult.Done:
+                    _usbFixDone = true;
+                    IsUsbFixExpanded = false;
+                    OnPropertyChanged(nameof(ShowUsbFix));
+                    ShowNotice(Strings.Get("UsbFix_Done"), TimeSpan.FromSeconds(15));
+                    break;
+                case UsbPowerResult.Cancelled:
+                    ShowNotice(Strings.Get("UsbFix_Cancelled"));
+                    break;
+                default:
+                    ShowNotice(Strings.Get("UsbFix_Failed"));
+                    break;
+            }
+        }
+        finally
+        {
+            _isUsbFixBusy = false;
+            UsbFixCommand.RaiseCanExecuteChanged();
+        }
     }
 
     private async Task ToggleRadioAsync()

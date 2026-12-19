@@ -97,11 +97,23 @@
   <data name="Bt_NotPaired" xml:space="preserve"><value>Das Gerät ist nicht mehr gekoppelt.</value></data>
   <data name="Bt_StillConnected" xml:space="preserve"><value>Das Gerät ist noch verbunden. Möglicherweise hält Windows oder eine andere App die Verbindung.</value></data>
   <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Schalten Sie zuerst Bluetooth ein.</value></data>
+  <data name="Bt_StillStarting" xml:space="preserve"><value>Bluetooth wird noch eingeschaltet. Versuchen Sie es gleich noch einmal.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Schließen</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Windows hat die Änderung nicht zugelassen.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Bluetooth- und Audiogeräte</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Gerät in den Bluetooth-Einstellungen hinzufügen</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Bluetooth ist nicht verfügbar. Schalten Sie den Flugzeugmodus aus oder prüfen Sie den Funkschalter.</value></data>
+  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>Der Bluetooth-Adapter hat beim Einschalten nicht mehr reagiert, und Windows hat ihn abgeschaltet. Starten Sie ihn im Geräte-Manager neu oder starten Sie den PC neu.</value></data>
+  <data name="UsbFix_Link" xml:space="preserve"><value>Verhindern</value></data>
+  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows versetzt den USB-Anschluss des Adapters zum Energiesparen in den Ruhezustand, und manche Adapter wachen daraus nicht mehr auf. Quick Pair kann das selektive USB-Energiesparen im Netzbetrieb ausschalten (die Akku-Einstellungen bleiben unverändert). Windows fragt nach Administratorrechten.</value></data>
+  <data name="UsbFix_Confirm" xml:space="preserve"><value>USB-Ruhezustand ausschalten</value></data>
+  <data name="UsbFix_Done" xml:space="preserve"><value>Das selektive USB-Energiesparen ist im Netzbetrieb jetzt aus. Starten Sie den Bluetooth-Adapter im Geräte-Manager neu oder starten Sie den PC neu.</value></data>
+  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Es wurde nichts geändert.</value></data>
+  <data name="UsbFix_Failed" xml:space="preserve"><value>Die Energieeinstellung konnte nicht geändert werden. Details stehen im Protokoll.</value></data>
+  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Manche Bluetooth-Adapter funktionieren nicht mehr, wenn Bluetooth nach dem Aufwachen des PCs eingeschaltet wird, weil Windows auch ihren USB-Anschluss in den Ruhezustand versetzt hat. Das Ausschalten des selektiven USB-Energiesparens (nur im Netzbetrieb, die Akku-Einstellungen bleiben unverändert) verhindert das. Windows fragt nach Administratorrechten.</value></data>
+  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>Selektives USB-Energiesparen im Netzbetrieb: ein</value></data>
+  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>Selektives USB-Energiesparen im Netzbetrieb: aus</value></data>
+  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Fertig. Das selektive USB-Energiesparen ist im Netzbetrieb aus.</value></data>
   <data name="Flyout_BluetoothOff" xml:space="preserve"><value>Bluetooth ist ausgeschaltet</value></data>
   <data name="Flyout_HideHidden" xml:space="preserve"><value>Ausgeblendete Geräte verbergen</value></data>
   <data name="Flyout_LinkVolumes" xml:space="preserve"><value>Regler koppeln: einer bewegt alle</value></data>

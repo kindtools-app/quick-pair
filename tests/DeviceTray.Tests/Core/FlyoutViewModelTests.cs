@@ -314,6 +314,7 @@ public sealed class FlyoutViewModelTests : IDisposable
     [Theory]
     [InlineData(RadioState.NotPresent, "No Bluetooth adapter")]
     [InlineData(RadioState.Disabled, "airplane mode")]
+    [InlineData(RadioState.AdapterFailed, "stopped responding")]
     public void Unusable_radio_shows_banner_without_toggle(RadioState state, string banner)
     {
         PublishBt(Devices.Bt("a"));

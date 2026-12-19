@@ -49,7 +49,7 @@ public sealed class BluetoothAudioConnector
 
     private ConnectResult Send(Guid containerId, uint propertyId) => Mta.Run(() =>
     {
-        ConnectResult result = ConnectResult.Fail(Strings.Get("Audio_NoBluetoothAudio"));
+        ConnectResult result = ConnectResult.FailNoAudioConnection(Strings.Get("Audio_NoBluetoothAudio"));
         WithEnumerator(enumerator =>
         {
             var filters = FindFilterIds(enumerator, containerId);

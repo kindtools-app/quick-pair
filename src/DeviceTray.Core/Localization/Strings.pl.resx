@@ -97,11 +97,23 @@
   <data name="Bt_NotPaired" xml:space="preserve"><value>Urządzenie nie jest już sparowane.</value></data>
   <data name="Bt_StillConnected" xml:space="preserve"><value>Urządzenie jest nadal połączone. Może je utrzymywać Windows lub inna aplikacja.</value></data>
   <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Najpierw włącz Bluetooth.</value></data>
+  <data name="Bt_StillStarting" xml:space="preserve"><value>Bluetooth jeszcze się włącza. Spróbuj za chwilę.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Zamknij</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Windows nie pozwolił na zmianę.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Urządzenia Bluetooth i audio</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Dodaj urządzenie w ustawieniach Bluetooth</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Bluetooth jest niedostępny. Wyłącz tryb samolotowy lub sprawdź przełącznik sieci bezprzewodowej.</value></data>
+  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>Adapter Bluetooth przestał odpowiadać przy włączaniu i Windows go wyłączył. Uruchom go ponownie w Menedżerze urządzeń albo zrestartuj komputer.</value></data>
+  <data name="UsbFix_Link" xml:space="preserve"><value>Zapobiegaj temu</value></data>
+  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows usypia port USB adaptera, żeby oszczędzać energię, a niektóre adaptery się po tym nie budzą. Quick Pair może wyłączyć selektywne wstrzymywanie USB przy zasilaniu z sieci (ustawienia baterii zostają bez zmian). Windows poprosi o zgodę administratora.</value></data>
+  <data name="UsbFix_Confirm" xml:space="preserve"><value>Wyłącz usypianie USB</value></data>
+  <data name="UsbFix_Done" xml:space="preserve"><value>Selektywne wstrzymywanie USB jest teraz wyłączone przy zasilaniu z sieci. Uruchom ponownie adapter Bluetooth w Menedżerze urządzeń albo zrestartuj komputer.</value></data>
+  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Nic nie zostało zmienione.</value></data>
+  <data name="UsbFix_Failed" xml:space="preserve"><value>Nie udało się zmienić ustawienia zasilania. Szczegóły są w logu.</value></data>
+  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Niektóre adaptery Bluetooth przestają działać, gdy włączasz Bluetooth po wybudzeniu komputera, bo Windows uśpił też ich port USB. Wyłączenie selektywnego wstrzymywania USB (tylko przy zasilaniu z sieci, ustawienia baterii zostają bez zmian) temu zapobiega. Windows poprosi o zgodę administratora.</value></data>
+  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>Selektywne wstrzymywanie USB przy zasilaniu z sieci: włączone</value></data>
+  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>Selektywne wstrzymywanie USB przy zasilaniu z sieci: wyłączone</value></data>
+  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Gotowe. Selektywne wstrzymywanie USB jest wyłączone przy zasilaniu z sieci.</value></data>
   <data name="Flyout_BluetoothOff" xml:space="preserve"><value>Bluetooth jest wyłączony</value></data>
   <data name="Flyout_HideHidden" xml:space="preserve"><value>Ukryj ukryte urządzenia</value></data>
   <data name="Flyout_LinkVolumes" xml:space="preserve"><value>Połącz suwaki: przesunięcie jednego przesuwa wszystkie</value></data>

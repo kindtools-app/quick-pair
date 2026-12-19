@@ -2,6 +2,28 @@ using DeviceTray.Core.Models;
 
 namespace DeviceTray.Core.Services;
 
+public enum UsbPowerResult
+{
+    Done,
+
+    /// <summary>The user declined the administrator prompt; nothing changed.</summary>
+    Cancelled,
+    Failed,
+}
+
+/// <summary>
+/// "USB selective suspend" in the Windows power plan. Some Bluetooth adapters (seen with Intel AX200) do not wake up
+/// after Windows suspends their USB port and then fail when Bluetooth is turned on.
+/// </summary>
+public interface IUsbPowerSettings
+{
+    /// <summary>Whether selective suspend is on for mains power; null when it cannot be read.</summary>
+    bool? IsSelectiveSuspendOnAc { get; }
+
+    /// <summary>Turns it off for mains power only (asks for administrator permission).</summary>
+    Task<UsbPowerResult> DisableSelectiveSuspendOnAcAsync();
+}
+
 /// <summary>Paired Bluetooth devices and the Bluetooth radio. Events may be raised on any thread.</summary>
 public interface IBluetoothService : IDisposable
 {

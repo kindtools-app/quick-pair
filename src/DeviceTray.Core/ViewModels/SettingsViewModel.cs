@@ -184,6 +184,76 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string SettingsFilePath { get; init; } = string.Empty;
 
+    // ---- USB selective suspend (prevents Bluetooth adapters failing after sleep) ----------------------------------
+
+    private string? _usbSleepResult;
+    private bool _isUsbSleepBusy;
+    private AsyncRelayCommand? _disableUsbSleepCommand;
+
+    /// <summary>The power-plan setting; null hides the row (demo, tests).</summary>
+    public IUsbPowerSettings? UsbPower { get; init; }
+
+    /// <summary>The row is shown only when the setting can be read.</summary>
+    public bool ShowUsbSleep => UsbPower?.IsSelectiveSuspendOnAc is not null;
+
+    public string UsbSleepStatusText =>
+        Strings.Get(UsbPower?.IsSelectiveSuspendOnAc == false ? "Settings_UsbSleepOff" : "Settings_UsbSleepOn");
+
+    /// <summary>What the last attempt did; null before any.</summary>
+    public string? UsbSleepResult
+    {
+        get => _usbSleepResult;
+        private set
+        {
+            if (SetProperty(ref _usbSleepResult, value))
+            {
+                OnPropertyChanged(nameof(HasUsbSleepResult));
+            }
+        }
+    }
+
+    public bool HasUsbSleepResult => _usbSleepResult is not null;
+
+    public AsyncRelayCommand DisableUsbSleepCommand => _disableUsbSleepCommand ??= new AsyncRelayCommand(
+        DisableUsbSleepAsync,
+        () => !_isUsbSleepBusy && UsbPower?.IsSelectiveSuspendOnAc == true,
+        ex => UsbSleepResult = ex.Message);
+
+    /// <summary>Re-reads the power setting (it may have been changed outside Quick Pair) when the window opens.</summary>
+    public void RefreshUsbSleep()
+    {
+        OnPropertyChanged(nameof(ShowUsbSleep));
+        OnPropertyChanged(nameof(UsbSleepStatusText));
+        DisableUsbSleepCommand.RaiseCanExecuteChanged();
+    }
+
+    private async Task DisableUsbSleepAsync()
+    {
+        if (UsbPower is null)
+        {
+            return;
+        }
+
+        _isUsbSleepBusy = true;
+        DisableUsbSleepCommand.RaiseCanExecuteChanged();
+        try
+        {
+            var result = await UsbPower.DisableSelectiveSuspendOnAcAsync().ConfigureAwait(true);
+            UsbSleepResult = Strings.Get(result switch
+            {
+                UsbPowerResult.Done => "Settings_UsbSleepDone",
+                UsbPowerResult.Cancelled => "UsbFix_Cancelled",
+                _ => "UsbFix_Failed",
+            });
+        }
+        finally
+        {
+            _isUsbSleepBusy = false;
+            OnPropertyChanged(nameof(UsbSleepStatusText));
+            DisableUsbSleepCommand.RaiseCanExecuteChanged();
+        }
+    }
+
     /// <summary>Re-reads every text after the UI language changed (hotkey errors are produced again in the new language).</summary>
     public void RefreshTexts()
     {

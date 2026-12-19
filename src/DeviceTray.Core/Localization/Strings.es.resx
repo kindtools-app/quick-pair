@@ -97,11 +97,23 @@
   <data name="Bt_NotPaired" xml:space="preserve"><value>El dispositivo ya no está emparejado.</value></data>
   <data name="Bt_StillConnected" xml:space="preserve"><value>El dispositivo sigue conectado. Puede que Windows u otra aplicación lo mantenga conectado.</value></data>
   <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Activa primero el Bluetooth.</value></data>
+  <data name="Bt_StillStarting" xml:space="preserve"><value>El Bluetooth todavía se está activando. Inténtalo de nuevo en un momento.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Descartar</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Windows no permitió el cambio.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Dispositivos Bluetooth y de audio</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Agregar un dispositivo en la configuración de Bluetooth</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>El Bluetooth no está disponible. Desactiva el modo avión o revisa el interruptor inalámbrico.</value></data>
+  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>El adaptador Bluetooth dejó de responder al activarse y Windows lo desactivó. Reinícialo en el Administrador de dispositivos o reinicia el equipo.</value></data>
+  <data name="UsbFix_Link" xml:space="preserve"><value>Evitarlo</value></data>
+  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows suspende el puerto USB del adaptador para ahorrar energía, y algunos adaptadores no se reactivan después. Quick Pair puede desactivar la suspensión selectiva de USB cuando el equipo está conectado a la corriente (la configuración con batería no cambia). Windows pedirá permiso de administrador.</value></data>
+  <data name="UsbFix_Confirm" xml:space="preserve"><value>Desactivar la suspensión USB</value></data>
+  <data name="UsbFix_Done" xml:space="preserve"><value>La suspensión selectiva de USB ahora está desactivada con el equipo conectado a la corriente. Reinicia el adaptador Bluetooth en el Administrador de dispositivos o reinicia el equipo.</value></data>
+  <data name="UsbFix_Cancelled" xml:space="preserve"><value>No se ha cambiado nada.</value></data>
+  <data name="UsbFix_Failed" xml:space="preserve"><value>No se pudo cambiar la configuración de energía. Consulta el registro para más detalles.</value></data>
+  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Algunos adaptadores Bluetooth dejan de funcionar al activar el Bluetooth después de que el equipo sale de la suspensión, porque Windows también suspendió su puerto USB. Desactivar la suspensión selectiva de USB (solo con el equipo conectado a la corriente; la configuración con batería no cambia) lo evita. Windows pedirá permiso de administrador.</value></data>
+  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>Suspensión selectiva de USB con corriente: activada</value></data>
+  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>Suspensión selectiva de USB con corriente: desactivada</value></data>
+  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Listo. La suspensión selectiva de USB está desactivada con el equipo conectado a la corriente.</value></data>
   <data name="Flyout_BluetoothOff" xml:space="preserve"><value>El Bluetooth está desactivado</value></data>
   <data name="Flyout_HideHidden" xml:space="preserve"><value>Ocultar dispositivos ocultos</value></data>
   <data name="Flyout_LinkVolumes" xml:space="preserve"><value>Vincular los controles: mover uno mueve todos</value></data>

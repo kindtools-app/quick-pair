@@ -97,11 +97,23 @@
   <data name="Bt_NotPaired" xml:space="preserve"><value>L’appareil n’est plus associé.</value></data>
   <data name="Bt_StillConnected" xml:space="preserve"><value>L’appareil est toujours connecté. Windows ou une autre application le maintient peut-être connecté.</value></data>
   <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Activez d’abord le Bluetooth.</value></data>
+  <data name="Bt_StillStarting" xml:space="preserve"><value>Le Bluetooth est encore en cours d’activation. Réessayez dans un instant.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Fermer</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Windows n’a pas autorisé la modification.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Appareils Bluetooth et audio</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Ajouter un appareil dans les paramètres Bluetooth</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Le Bluetooth n’est pas disponible. Désactivez le mode Avion ou vérifiez l’interrupteur sans fil.</value></data>
+  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>L’adaptateur Bluetooth a cessé de répondre pendant son activation et Windows l’a désactivé. Redémarrez-le dans le Gestionnaire de périphériques ou redémarrez le PC.</value></data>
+  <data name="UsbFix_Link" xml:space="preserve"><value>Éviter ce problème</value></data>
+  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows met en veille le port USB de l’adaptateur pour économiser l’énergie, et certains adaptateurs ne se réveillent pas ensuite. Quick Pair peut désactiver la suspension sélective USB lorsque le PC est sur secteur (les réglages sur batterie restent inchangés). Windows demandera l’autorisation d’un administrateur.</value></data>
+  <data name="UsbFix_Confirm" xml:space="preserve"><value>Désactiver la veille USB</value></data>
+  <data name="UsbFix_Done" xml:space="preserve"><value>La suspension sélective USB est désormais désactivée sur secteur. Redémarrez l’adaptateur Bluetooth dans le Gestionnaire de périphériques ou redémarrez le PC.</value></data>
+  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Rien n’a été modifié.</value></data>
+  <data name="UsbFix_Failed" xml:space="preserve"><value>Le réglage d’alimentation n’a pas pu être modifié. Les détails sont dans le journal.</value></data>
+  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Certains adaptateurs Bluetooth cessent de fonctionner quand le Bluetooth est activé après la sortie de veille du PC, car Windows a aussi mis leur port USB en veille. Désactiver la suspension sélective USB (sur secteur uniquement, les réglages sur batterie restent inchangés) l’évite. Windows demandera l’autorisation d’un administrateur.</value></data>
+  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>Suspension sélective USB sur secteur : activée</value></data>
+  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>Suspension sélective USB sur secteur : désactivée</value></data>
+  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Terminé. La suspension sélective USB est désactivée sur secteur.</value></data>
   <data name="Flyout_BluetoothOff" xml:space="preserve"><value>Le Bluetooth est désactivé</value></data>
   <data name="Flyout_HideHidden" xml:space="preserve"><value>Masquer les appareils masqués</value></data>
   <data name="Flyout_LinkVolumes" xml:space="preserve"><value>Lier les curseurs : en bouger un les bouge tous</value></data>

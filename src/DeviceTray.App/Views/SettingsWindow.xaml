@@ -203,6 +203,24 @@
                                    Text="{Binding RenamedCountText}" />
                         <Button Grid.Column="1" Style="{StaticResource Button.Standard}" Content="{svc:Tr Settings_RestoreNames}" Command="{Binding ResetNamesCommand}" />
                     </Grid>
+                    <!-- USB selective suspend: some Bluetooth adapters do not wake up after sleep -->
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding ShowUsbSleep, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                   Text="{svc:Tr Settings_UsbSleepHint}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Text.Base}" VerticalAlignment="Center" TextWrapping="Wrap"
+                                       Text="{Binding UsbSleepStatusText}" />
+                            <Button Grid.Column="1" Style="{StaticResource Button.Standard}" Content="{svc:Tr UsbFix_Confirm}"
+                                    Command="{Binding DisableUsbSleepCommand}" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Text="{Binding UsbSleepResult}"
+                                   Visibility="{Binding HasUsbSleepResult, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

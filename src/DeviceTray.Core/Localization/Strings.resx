@@ -97,11 +97,23 @@
   <data name="Bt_NotPaired" xml:space="preserve"><value>The device is no longer paired.</value></data>
   <data name="Bt_StillConnected" xml:space="preserve"><value>The device is still connected. Windows or another app may be keeping it connected.</value></data>
   <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Turn on Bluetooth first.</value></data>
+  <data name="Bt_StillStarting" xml:space="preserve"><value>Bluetooth is still turning on. Try again in a moment.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Windows did not allow the change.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Bluetooth and audio devices</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Add a device in Bluetooth settings</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Bluetooth is unavailable. Turn off airplane mode or check the wireless switch.</value></data>
+  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>The Bluetooth adapter stopped responding while turning on, and Windows switched it off. Restart the adapter in Device Manager, or restart the PC.</value></data>
+  <data name="UsbFix_Link" xml:space="preserve"><value>Prevent this</value></data>
+  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows puts the adapter's USB port to sleep to save power, and some adapters do not wake up from it. Quick Pair can turn off USB selective suspend while the PC runs on mains power (battery settings stay as they are). Windows will ask for administrator permission.</value></data>
+  <data name="UsbFix_Confirm" xml:space="preserve"><value>Turn off USB sleep</value></data>
+  <data name="UsbFix_Done" xml:space="preserve"><value>USB selective suspend is now off on mains power. Restart the Bluetooth adapter in Device Manager, or restart the PC.</value></data>
+  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Nothing was changed.</value></data>
+  <data name="UsbFix_Failed" xml:space="preserve"><value>The power setting could not be changed. See the log for details.</value></data>
+  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Some Bluetooth adapters stop working when Bluetooth is turned on after the PC wakes from sleep, because Windows also put their USB port to sleep. Turning off USB selective suspend (on mains power only, battery settings stay as they are) prevents this. Windows will ask for administrator permission.</value></data>
+  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>USB selective suspend on mains power: on</value></data>
+  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>USB selective suspend on mains power: off</value></data>
+  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Done. USB selective suspend is off on mains power.</value></data>
   <data name="Flyout_BluetoothOff" xml:space="preserve"><value>Bluetooth is turned off</value></data>
   <data name="Flyout_HideHidden" xml:space="preserve"><value>Hide hidden devices</value></data>
   <data name="Flyout_LinkVolumes" xml:space="preserve"><value>Link the sliders: moving one moves all of them</value></data>

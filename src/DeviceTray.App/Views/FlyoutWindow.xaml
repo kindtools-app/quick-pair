@@ -322,8 +322,22 @@
 
                     <Border Margin="8,2,8,4" Padding="12,8" CornerRadius="6" Background="{DynamicResource Brush.Notice}"
                             Visibility="{Binding HasBluetoothBanner, Converter={StaticResource BoolToVisibility}}">
-                        <TextBlock Style="{StaticResource Text.Base}" FontSize="{StaticResource FontSize.Caption}" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource Brush.NoticeText}" Text="{Binding BluetoothBanner}" />
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Base}" FontSize="{StaticResource FontSize.Caption}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Brush.NoticeText}" Text="{Binding BluetoothBanner}" />
+                            <!-- Adapter failed: offer to turn off USB selective suspend (the usual cause) -->
+                            <StackPanel Visibility="{Binding ShowUsbFix, Converter={StaticResource BoolToVisibility}}">
+                                <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="-6,4,0,0"
+                                        Visibility="{Binding ShowUsbFixLink, Converter={StaticResource BoolToVisibility}}"
+                                        Content="{svc:Tr UsbFix_Link}" Command="{Binding ExpandUsbFixCommand}" />
+                                <StackPanel Visibility="{Binding IsUsbFixExpanded, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock Style="{StaticResource Text.Base}" FontSize="{StaticResource FontSize.Caption}" TextWrapping="Wrap"
+                                               Margin="0,6,0,6" Foreground="{DynamicResource Brush.NoticeText}" Text="{svc:Tr UsbFix_Explain}" />
+                                    <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="-6,0,0,0"
+                                            Content="{svc:Tr UsbFix_Confirm}" Command="{Binding UsbFixCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
                     </Border>
 
                     <ItemsControl ItemsSource="{Binding BluetoothDevices}" ItemTemplate="{StaticResource BluetoothRow}" Focusable="False" />
