@@ -174,6 +174,7 @@ public partial class App : Application
         _flyoutViewModel.Apps = CreateAppsSection();
         _flyout = new FlyoutWindow { DataContext = _flyoutViewModel };
         _flyout.SettingsRequested += (_, _) => ShowSettings();
+        _flyout.CreateHandle(); // before the tray icon and hotkeys exist, see CreateHandle
 
         if (packaged)
         {
@@ -485,7 +486,7 @@ public partial class App : Application
 
     private void ToggleFlyout(PixelPoint? anchor)
     {
-        if (_flyout is null)
+        if (_flyout is null || _flyout.IsOpening)
         {
             return;
         }

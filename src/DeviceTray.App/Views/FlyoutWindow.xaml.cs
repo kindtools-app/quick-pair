@@ -28,6 +28,7 @@ public partial class FlyoutWindow : Window
     private double _dpi = 96;
     private long _hiddenAt;
     private bool _positioning;
+    private bool _opening;
 
     public FlyoutWindow()
     {
@@ -52,6 +53,16 @@ public partial class FlyoutWindow : Window
         PreviewKeyDown += OnPreviewKeyDown;
     }
 
+    /// <summary>
+    /// Creates the native window ahead of the first <see cref="ShowAt"/>. Call it at startup, before anything can open
+    /// the flyout: a second tray click handled while WPF is still creating the window creates a second one, and a later
+    /// Show() then fails with "The root Visual of a VisualTarget cannot have a parent".
+    /// </summary>
+    public void CreateHandle() => _hwnd = new WindowInteropHelper(this).EnsureHandle();
+
+    /// <summary>True while <see cref="ShowAt"/> runs (another tray click may be delivered in the middle of it).</summary>
+    public bool IsOpening => _opening;
+
     /// <summary>Raised when the gear button is clicked.</summary>
     public event EventHandler? SettingsRequested;
 
@@ -60,6 +71,24 @@ public partial class FlyoutWindow : Window
 
     /// <summary>Shows the flyout next to <paramref name="anchor"/> (tray click) or the tray corner of the monitor under the cursor (hotkey).</summary>
     public void ShowAt(PixelPoint? anchor)
+    {
+        if (_opening)
+        {
+            return; // e.g. the second click of a double click, delivered while the first one is still opening the flyout
+        }
+
+        _opening = true;
+        try
+        {
+            ShowAtCore(anchor);
+        }
+        finally
+        {
+            _opening = false;
+        }
+    }
+
+    private void ShowAtCore(PixelPoint? anchor)
     {
         _anchor = anchor;
         NativeMethods.GetCursorPos(out var cursor);
@@ -83,7 +112,7 @@ public partial class FlyoutWindow : Window
         {
             if (_hwnd == IntPtr.Zero)
             {
-                _hwnd = new WindowInteropHelper(this).EnsureHandle();
+                CreateHandle();
             }
 
             // No flicker: a layered window shows its last frame (the old flyout, at the old place) for a moment
