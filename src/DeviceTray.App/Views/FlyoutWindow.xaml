@@ -238,6 +238,48 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!-- Section header: click folds the section (DataContext = SectionViewModel, Tag = icon, Content = title) -->
+        <Style x:Key="SectionToggle" TargetType="ToggleButton">
+            <Setter Property="IsChecked" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="AutomationProperties.HelpText" Value="{Binding Summary}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Margin" Value="4,0,4,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="8,5">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Text.Icon}" Text="{TemplateBinding Tag}" Margin="0,0,8,0" />
+                                <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Style="{StaticResource Text.Icon}" Text="&#xE70D;" FontSize="10" Margin="8,0,0,0"
+                                           Foreground="{DynamicResource Brush.TextSecondary}" RenderTransformOrigin="0.5,0.5" />
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Text.Header}" Text="{TemplateBinding Content}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="Info" Style="{StaticResource Text.Secondary}" Text="{Binding Summary}" ToolTip="{Binding Summary}" Margin="10,0,0,0"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Visibility="{Binding Summary, Converter={StaticResource NullToCollapsed}}" />
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter TargetName="Chevron" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <RotateTransform Angle="-90" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Pressed}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- "Show hidden devices (N)" link under a section (DataContext = HiddenSectionViewModel); only while something is hidden -->
         <Style x:Key="HiddenLink" TargetType="Button" BasedOn="{StaticResource Button.Link}">
             <Setter Property="HorizontalAlignment" Value="Left" />
@@ -302,18 +344,13 @@
                             Visibility="{Binding ShowWifi, Converter={StaticResource BoolToVisibility}}" />
 
                     <!-- Bluetooth -->
-                    <Grid Margin="12,8,12,4">
+                    <Grid Margin="0,4,12,2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE702;" Margin="0,0,8,0" />
-                            <TextBlock Style="{StaticResource Text.Header}" Text="Bluetooth" />
-                            <!-- On / Off here, not in a banner below: the flyout keeps its height when the switch flips -->
-                            <TextBlock Style="{StaticResource Text.Secondary}" Text="{Binding BluetoothStatusText}" Margin="10,0,0,0" VerticalAlignment="Center"
-                                       Visibility="{Binding ShowRadioToggle, Converter={StaticResource BoolToVisibility}}" />
-                        </StackPanel>
+                        <!-- On / Off in the header, not in a banner below: the flyout keeps its height when the switch flips -->
+                        <ToggleButton x:Name="BluetoothHeader" Style="{StaticResource SectionToggle}" DataContext="{Binding BluetoothSection}" Tag="&#xE702;" Content="Bluetooth" />
                         <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
                                   IsChecked="{Binding IsRadioOn, Mode=OneWay}" Command="{Binding ToggleRadioCommand}"
                                   Visibility="{Binding ShowRadioToggle, Converter={StaticResource BoolToVisibility}}"
@@ -340,27 +377,26 @@
                         </StackPanel>
                     </Border>
 
-                    <ItemsControl ItemsSource="{Binding BluetoothDevices}" ItemTemplate="{StaticResource BluetoothRow}" Focusable="False" />
+                    <StackPanel Visibility="{Binding BluetoothSection.IsExpanded, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl x:Name="BluetoothList" ItemsSource="{Binding BluetoothDevices}" ItemTemplate="{StaticResource BluetoothRow}" Focusable="False" />
 
-                    <StackPanel Margin="12,2,12,4" Visibility="{Binding ShowNoDevicesHint, Converter={StaticResource BoolToVisibility}}">
-                        <TextBlock Style="{StaticResource Text.Secondary}" Text="{svc:Tr Flyout_NoDevices}" />
-                        <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="-6,0,0,0"
-                                Content="{svc:Tr Flyout_AddDevice}" Click="OnOpenBluetoothSettings" />
+                        <StackPanel Margin="12,2,12,4" Visibility="{Binding ShowNoDevicesHint, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Style="{StaticResource Text.Secondary}" Text="{svc:Tr Flyout_NoDevices}" />
+                            <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="-6,0,0,0"
+                                    Content="{svc:Tr Flyout_AddDevice}" Click="OnOpenBluetoothSettings" />
+                        </StackPanel>
+                        <Button DataContext="{Binding HiddenBluetooth}" Style="{StaticResource HiddenLink}" />
                     </StackPanel>
-                    <Button DataContext="{Binding HiddenBluetooth}" Style="{StaticResource HiddenLink}" />
 
                     <Border Height="1" Margin="12,8" Background="{DynamicResource Brush.Separator}" />
 
                     <!-- Playback -->
-                    <Grid Margin="12,0,6,4">
+                    <Grid Margin="0,0,6,2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE767;" Margin="0,0,8,0" />
-                            <TextBlock Style="{StaticResource Text.Header}" Text="{svc:Tr Flyout_Playback}" />
-                        </StackPanel>
+                        <ToggleButton x:Name="PlaybackHeader" Style="{StaticResource SectionToggle}" DataContext="{Binding PlaybackSection}" Tag="&#xE767;" Content="{svc:Tr Flyout_Playback}" />
                         <Button Grid.Column="1" Command="{Binding ToggleLinkOutputCommand}" ToolTip="{Binding OutputLinkTip}"
                                 Visibility="{Binding ShowOutputLink, Converter={StaticResource BoolToVisibility}}">
                             <Button.Style>
@@ -374,77 +410,56 @@
                             </Button.Style>
                         </Button>
                     </Grid>
-                    <ItemsControl ItemsSource="{Binding OutputDevices}" ItemTemplate="{StaticResource AudioRow}" Focusable="False" />
-                    <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Flyout_NoPlayback}"
-                               Visibility="{Binding HasOutputDevices, Converter={StaticResource InverseBoolToVisibility}}" />
-                    <Button DataContext="{Binding HiddenPlayback}" Style="{StaticResource HiddenLink}" />
+                    <StackPanel Visibility="{Binding PlaybackSection.IsExpanded, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl ItemsSource="{Binding OutputDevices}" ItemTemplate="{StaticResource AudioRow}" Focusable="False" />
+                        <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Flyout_NoPlayback}"
+                                   Visibility="{Binding HasOutputDevices, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <Button DataContext="{Binding HiddenPlayback}" Style="{StaticResource HiddenLink}" />
+                    </StackPanel>
                     <!-- Apps (Kindtools Volume Leveler, read-only) -->
                     <StackPanel DataContext="{Binding Apps}"
                                 Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
                         <Border Height="1" Margin="12,8" Background="{DynamicResource Brush.Separator}" />
-                        <Grid Margin="12,0,6,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE71D;" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Style="{StaticResource Text.Header}" Text="{svc:Tr Apps_Header}" VerticalAlignment="Center" />
-                            <!-- Shrinks (ellipsis, full text in the tooltip) so the long "Open Volume Leveler" always fits -->
-                            <TextBlock Grid.Column="2" Text="{Binding LevelingText}" ToolTip="{Binding LevelingText}" Margin="10,0,4,0"
-                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                       Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Secondary}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsLevelingOn}" Value="True">
-                                                <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                            <Button Grid.Column="3" Style="{StaticResource Button.Link}" Content="{svc:Tr Apps_OpenLeveler}"
-                                    Command="{Binding OpenLevelerCommand}"
-                                    Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}" />
-                        </Grid>
-                        <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource LevelerAppRow}" Focusable="False" />
-                        <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Apps_NoApps}"
-                                   Visibility="{Binding ShowNoApps, Converter={StaticResource BoolToVisibility}}" />
-                        <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,2,12,2" Text="{svc:Tr Apps_Footer}"
-                                   Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}" />
-                        <Border Margin="8,2,8,4" Padding="12,8,12,4" CornerRadius="6" Background="{DynamicResource Brush.Notice}"
-                                Visibility="{Binding ShowNotRunning, Converter={StaticResource BoolToVisibility}}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Text.Base}" FontSize="{StaticResource FontSize.Caption}" TextWrapping="Wrap"
-                                           TextTrimming="None" Foreground="{DynamicResource Brush.NoticeText}" Text="{svc:Tr Apps_NotRunning}" />
-                                <WrapPanel Margin="-6,2,0,0">
-                                    <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Apps_Start}" Command="{Binding StartLevelerCommand}"
-                                            Visibility="{Binding CanStart, Converter={StaticResource BoolToVisibility}}" />
-                                    <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Apps_Hide}" Command="{Binding HideSectionCommand}" />
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
-                        <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="6,0,12,2" Content="{svc:Tr Apps_Download}"
-                                Command="{Binding DownloadCommand}"
-                                Visibility="{Binding CanStart, Converter={StaticResource InverseBoolToVisibility}}" />
-                        <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,2,12,4" Text="{Binding Notice}" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource Brush.Error}" Visibility="{Binding Notice, Converter={StaticResource NullToCollapsed}}" />
+                        <ToggleButton x:Name="AppsHeader" Style="{StaticResource SectionToggle}" Tag="&#xE71D;" Content="{svc:Tr Apps_Header}" Margin="4,0,4,2"
+                                      DataContext="{Binding DataContext.AppsSection, RelativeSource={RelativeSource AncestorType=Window}}" />
+                        <StackPanel Visibility="{Binding DataContext.AppsSection.IsExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}">
+                            <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource LevelerAppRow}" Focusable="False" />
+                            <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Apps_NoApps}"
+                                       Visibility="{Binding ShowNoApps, Converter={StaticResource BoolToVisibility}}" />
+                            <WrapPanel Margin="12,0,12,0" Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Style="{StaticResource Text.Secondary}" Text="{svc:Tr Apps_Footer}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button Style="{StaticResource Button.Link}" Padding="4,6" Content="Volume Leveler" ToolTip="{svc:Tr Apps_OpenLeveler}"
+                                        AutomationProperties.Name="{svc:Tr Apps_OpenLeveler}" Command="{Binding OpenLevelerCommand}" />
+                            </WrapPanel>
+                            <Border Margin="8,2,8,4" Padding="12,8,12,4" CornerRadius="6" Background="{DynamicResource Brush.Notice}"
+                                    Visibility="{Binding ShowNotRunning, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Text.Base}" FontSize="{StaticResource FontSize.Caption}" TextWrapping="Wrap"
+                                               TextTrimming="None" Foreground="{DynamicResource Brush.NoticeText}" Text="{svc:Tr Apps_NotRunning}" />
+                                    <WrapPanel Margin="-6,2,0,0">
+                                        <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Apps_Start}" Command="{Binding StartLevelerCommand}"
+                                                Visibility="{Binding CanStart, Converter={StaticResource BoolToVisibility}}" />
+                                        <Button Style="{StaticResource Button.Link}" Content="{svc:Tr Apps_Hide}" Command="{Binding HideSectionCommand}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                            <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Margin="6,0,12,2" Content="{svc:Tr Apps_Download}"
+                                    Command="{Binding DownloadCommand}"
+                                    Visibility="{Binding CanStart, Converter={StaticResource InverseBoolToVisibility}}" />
+                            <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,2,12,4" Text="{Binding Notice}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Brush.Error}" Visibility="{Binding Notice, Converter={StaticResource NullToCollapsed}}" />
+                        </StackPanel>
                     </StackPanel>
 
                     <Border Height="1" Margin="12,8" Background="{DynamicResource Brush.Separator}" />
 
                     <!-- Recording -->
-                    <Grid Margin="12,0,6,4">
+                    <Grid Margin="0,0,6,2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE720;" Margin="0,0,8,0" />
-                            <TextBlock Style="{StaticResource Text.Header}" Text="{svc:Tr Flyout_Recording}" />
-                        </StackPanel>
+                        <ToggleButton x:Name="RecordingHeader" Style="{StaticResource SectionToggle}" DataContext="{Binding RecordingSection}" Tag="&#xE720;" Content="{svc:Tr Flyout_Recording}" />
                         <Button Grid.Column="1" Command="{Binding ToggleLinkInputCommand}" ToolTip="{Binding InputLinkTip}"
                                 Visibility="{Binding ShowInputLink, Converter={StaticResource BoolToVisibility}}">
                             <Button.Style>
@@ -458,10 +473,12 @@
                             </Button.Style>
                         </Button>
                     </Grid>
-                    <ItemsControl ItemsSource="{Binding InputDevices}" ItemTemplate="{StaticResource AudioRow}" Focusable="False" />
-                    <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Flyout_NoRecording}"
-                               Visibility="{Binding HasInputDevices, Converter={StaticResource InverseBoolToVisibility}}" />
-                    <Button DataContext="{Binding HiddenRecording}" Style="{StaticResource HiddenLink}" />
+                    <StackPanel Visibility="{Binding RecordingSection.IsExpanded, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl ItemsSource="{Binding InputDevices}" ItemTemplate="{StaticResource AudioRow}" Focusable="False" />
+                        <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,12,4" Text="{svc:Tr Flyout_NoRecording}"
+                                   Visibility="{Binding HasInputDevices, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <Button DataContext="{Binding HiddenRecording}" Style="{StaticResource HiddenLink}" />
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
 

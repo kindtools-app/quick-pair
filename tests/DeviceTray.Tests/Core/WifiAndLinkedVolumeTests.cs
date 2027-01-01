@@ -105,7 +105,7 @@ public sealed class WifiAndLinkedVolumeTests : IDisposable
         Output("b").Volume = 20;
 
         Assert.Equal(40, Output("a").Volume);
-        Assert.Equal(80, Output("c").Volume);
+        Assert.Equal(85, Output("c").Volume); // 95 + 10 - 20: the part beyond 100 is not lost
     }
 
     [Fact]

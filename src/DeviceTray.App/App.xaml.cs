@@ -63,6 +63,8 @@ public partial class App : Application
     private SettingsWindow? _settingsWindow;
     private OsdWindow? _osd;
     private MiniBarWindow? _miniBar;
+    private DispatcherTimer? _miniBarRefresh;
+    private string _miniBarRefreshReason = string.Empty;
     private TrayIcon? _tray;
     private HotkeyRegistrar? _hotkeys;
     private ThemeManager? _theme;
@@ -201,7 +203,12 @@ public partial class App : Application
         {
             SettingsFilePath = _store.FilePath,
             UsbPower = _usbPower,
+            Displays = NativeMethods.GetDisplays,
+#if SCREENSHOTS
+            ShowUpdateSettings = false, // the Store version has no update check, so its screenshots must not show one
+#else
             ShowUpdateSettings = !packaged,
+#endif
         };
         _settingsViewModel.LanguageChanged += (_, _) => ApplyLanguage();
         _settingsViewModel.PropertyChanged += (_, args) =>
@@ -252,7 +259,7 @@ public partial class App : Application
             _settings.Update(_ => { }); // creates the settings file
             _tray.ShowBalloon(
                 Strings.Get("Balloon_RunningTitle"),
-                $"{Strings.Get("Balloon_RunningText")} {DescribeHotkey(_settings.Current.OpenFlyoutHotkey)}".TrimEnd()
+                $"{Strings.Get("Balloon_RunningText")} {(_settingsViewModel.OpenFlyoutHotkeyError is null ? DescribeHotkey(_settings.Current.OpenFlyoutHotkey) : string.Empty)}".TrimEnd()
                     + "\n" + Strings.Get("Balloon_PinHint"),
                 () => _flyout?.OpenUri("ms-settings:taskbar")); // where Windows lets the user show the icon on the taskbar
         }
@@ -526,20 +533,56 @@ public partial class App : Application
                 ToggleFlyout(null);
                 break;
             case HotkeyAction.CycleOutput:
-                _flyoutViewModel?.CycleOutput();
+                if (_flyoutViewModel is { } vm && vm.CycleOutput() is null && vm.Notice is { } problem)
+                {
+                    ShowOsdError(problem); // the flyout with the message is usually closed
+                }
+
+                break;
+            case HotkeyAction.MuteMicrophone:
+                MuteMicrophone();
                 break;
         }
     }
 
-    private void OnOutputSwitched(object? sender, string name)
+    private void MuteMicrophone()
     {
-        if (_settings?.Current.ShowCycleNotification != true || _flyout?.IsVisible == true)
+        if (_flyoutViewModel is not { } vm)
         {
             return;
         }
 
-        _osd ??= new OsdWindow();
-        _osd.ShowMessage(name);
+        if (vm.ToggleMicrophoneMute() is not { } name)
+        {
+            if (vm.Notice is { } problem)
+            {
+                ShowOsdError(problem, always: true); // the user must know the microphone did not change
+            }
+        }
+        else if (_settings?.Current.ShowCycleNotification == true)
+        {
+            // Also over an open flyout: the recording section may be folded or out of sight.
+            bool muted = vm.IsMicrophoneMuted;
+            Osd.ShowMessage(muted ? DeviceGlyphs.MicOff : "\uE720", name, Strings.Get(muted ? "MiniBar_MicMuted" : "MiniBar_MicOn"), warn: muted);
+        }
+    }
+
+    private OsdWindow Osd => _osd ??= new OsdWindow();
+
+    private void OnOutputSwitched(object? sender, string name)
+    {
+        if (_settings?.Current.ShowCycleNotification == true && _flyout?.IsVisible != true)
+        {
+            Osd.ShowMessage("\uE767", Strings.Get("Osd_PlaybackDevice"), name);
+        }
+    }
+
+    private void ShowOsdError(string text, bool always = false)
+    {
+        if ((always || _settings?.Current.ShowCycleNotification == true) && _flyout?.IsVisible != true)
+        {
+            Osd.ShowMessage("\uE783", string.Empty, text, error: true);
+        }
     }
 
     // ---- Tray menu ----------------------------------------------------------------------------------------------
@@ -627,6 +670,7 @@ public partial class App : Application
         }
 
         _settingsViewModel.RefreshUsbSleep();
+        _settingsViewModel.RefreshDisplays();
         if (_settingsWindow is null)
         {
             _settingsWindow = new SettingsWindow(_settingsViewModel, suspended =>
@@ -704,6 +748,7 @@ public partial class App : Application
         {
             _miniBar = new MiniBarWindow(_flyoutViewModel, _settings);
             _miniBar.OpenRequested += (_, _) => ShowFlyout(null);
+            _miniBar.RefreshRequested += (_, reason) => ScheduleMiniBarRefresh(reason);
             _miniBar.Closed += (_, _) => _miniBar = null;
             _miniBar.Show();
         }
@@ -711,6 +756,48 @@ public partial class App : Application
         {
             _miniBar.Close();
         }
+        else
+        {
+            _miniBar?.ApplySettings();
+        }
+    }
+
+    /// <summary>
+    /// Replaces the mini bar with a new window once the screen has settled (waking a monitor sends several changes in a row).
+    /// Users saw the bar disappear until it was turned off and on in Settings; this does the same for them.
+    /// </summary>
+    private void ScheduleMiniBarRefresh(string reason)
+    {
+        if (_miniBarRefresh?.IsEnabled == true && reason == _miniBarRefreshReason)
+        {
+            return; // already waiting: a reason repeated every second must not push the timer back forever
+        }
+
+        _miniBarRefreshReason = reason;
+        if (_miniBarRefresh is null)
+        {
+            _miniBarRefresh = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+            _miniBarRefresh.Tick += (_, _) =>
+            {
+                if (_miniBar?.IsMouseCaptureWithin == true)
+                {
+                    return; // being dragged or the knob is turned: try again on the next tick
+                }
+
+                _miniBarRefresh.Stop();
+                if (_miniBar is null || IsShuttingDown)
+                {
+                    return;
+                }
+
+                Log.Info("Mini bar recreated: " + _miniBarRefreshReason);
+                _miniBar.Close();
+                UpdateMiniBar();
+            };
+        }
+
+        _miniBarRefresh.Stop();
+        _miniBarRefresh.Start();
     }
 
     private static bool NoRenderArgs(string[] args) =>
@@ -819,12 +906,16 @@ public partial class App : Application
 
     private void ReportHotkeyProblems()
     {
-        var problems = new[] { _settingsViewModel?.OpenFlyoutHotkeyError, _settingsViewModel?.CycleOutputHotkeyError }
-            .Where(p => p is not null)
-            .ToList();
-        if (problems.Count > 0)
+        if (_settingsViewModel?.HotkeyProblems is not { Count: > 0 } problems)
         {
-            _flyoutViewModel?.ShowNotice(string.Join(" ", problems) + " " + Strings.Get("Notice_ChangeInSettings"), TimeSpan.FromSeconds(20));
+            return;
+        }
+
+        string text = string.Join(" ", problems) + " " + Strings.Get("Notice_ChangeInSettings");
+        _flyoutViewModel?.ShowNotice(text, TimeSpan.FromSeconds(20));
+        if (_settings?.Current.IsFirstRun != true) // the first start has its own notification and opens the flyout
+        {
+            _tray?.ShowBalloon(Strings.Get("Balloon_HotkeyTitle"), text, ShowSettings); // the flyout is usually closed
         }
     }
 
@@ -843,7 +934,11 @@ public partial class App : Application
     // ---- Theme / tooltip ----------------------------------------------------------------------------------------
 
     /// <summary>DPI or resolution changed: the tray icon bitmap must be re-rendered at the new size.</summary>
-    private void OnDisplaySettingsChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => _tray?.Rerender());
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() =>
+    {
+        _tray?.Rerender();
+        _settingsViewModel?.RefreshDisplays();
+    });
 
     private void OnThemeChanged()
     {
@@ -877,7 +972,7 @@ public partial class App : Application
         }
 
         _tray.SetTooltip(_flyoutViewModel.BuildTooltip());
-        _tray.SetState(ThemeManager.IsTaskbarLight, _flyoutViewModel.AnyBluetoothConnected);
+        _tray.SetState(ThemeManager.IsTaskbarLight, _flyoutViewModel.AnyBluetoothConnected, _flyoutViewModel.IsMicrophoneMuted);
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

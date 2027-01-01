@@ -171,6 +171,40 @@ internal static partial class NativeMethods
 
     public static bool IsKeyDown(int virtualKey) => (GetKeyState(virtualKey) & 0x8000) != 0;
 
+    // ---- Screen on/off (mini bar) --------------------------------------------------------------------------------------
+
+    private const int WM_POWERBROADCAST = 0x0218;
+    private const int PBT_POWERSETTINGCHANGE = 0x8013;
+    private static readonly Guid GuidConsoleDisplayState = new("6FE69556-704A-47A0-8F24-C28D936FDA47");
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    private static partial IntPtr RegisterPowerSettingNotification(IntPtr recipient, in Guid setting, uint flags);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool UnregisterPowerSettingNotification(IntPtr handle);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool IsWindowVisible(IntPtr hwnd);
+
+    /// <summary>The window gets a message (see <see cref="TryGetDisplayState"/>) when the screen turns off or on.</summary>
+    public static IntPtr RegisterDisplayStateNotification(IntPtr hwnd) => RegisterPowerSettingNotification(hwnd, GuidConsoleDisplayState, 0);
+
+    public static bool TryGetDisplayState(int message, IntPtr wParam, IntPtr lParam, out bool off)
+    {
+        // POWERBROADCAST_SETTING: GUID (16 bytes), data length (4), data (here a DWORD: 0 = off, 1 = on, 2 = dimmed)
+        off = false;
+        if (message != WM_POWERBROADCAST || wParam != PBT_POWERSETTINGCHANGE || lParam == IntPtr.Zero
+            || Marshal.PtrToStructure<Guid>(lParam) != GuidConsoleDisplayState)
+        {
+            return false;
+        }
+
+        off = Marshal.ReadInt32(lParam, 20) == 0;
+        return true;
+    }
+
     // ---- Foreground window watching (mini bar) -----------------------------------------------------------------------
 
     public static readonly IntPtr HWND_TOPMOST = new(-1);
@@ -223,6 +257,68 @@ internal static partial class NativeMethods
     }
 
     /// <summary>The whole monitor (taskbar included) that holds the window, in pixels.</summary>
+    /// <summary>The connected monitors with the id kept in the settings.</summary>
+    public static IReadOnlyList<DisplayInfo> GetDisplays()
+    {
+        var displays = new List<DisplayInfo>();
+        EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (monitor, _, _, _) =>
+        {
+            var info = new MONITORINFOEX { Size = Marshal.SizeOf<MONITORINFOEX>() };
+            if (GetMonitorInfoEx(monitor, ref info))
+            {
+                var device = new DISPLAY_DEVICE { Size = Marshal.SizeOf<DISPLAY_DEVICE>() };
+                string id = EnumDisplayDevices(info.Device, 0, ref device, EDD_GET_DEVICE_INTERFACE_NAME) ? device.DeviceId ?? string.Empty : string.Empty;
+                string digits = new([.. info.Device.Where(char.IsAsciiDigit)]);
+                displays.Add(new DisplayInfo(id, int.TryParse(digits, out int number) ? number : displays.Count + 1, info.Monitor.ToPixelRect(), (info.Flags & 1) != 0));
+            }
+
+            return true;
+        }, IntPtr.Zero);
+        return displays;
+    }
+
+    private const uint EDD_GET_DEVICE_INTERFACE_NAME = 1;
+
+    private delegate bool MonitorEnumProc(IntPtr monitor, IntPtr dc, IntPtr rect, IntPtr data);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct MONITORINFOEX
+    {
+        public int Size;
+        public RECT Monitor;
+        public RECT WorkArea;
+        public uint Flags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string Device;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct DISPLAY_DEVICE
+    {
+        public int Size;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string DeviceName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string DeviceString;
+        public uint StateFlags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string? DeviceId;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string DeviceKey;
+    }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorEnumProc callback, IntPtr data);
+
+    [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW", CharSet = CharSet.Unicode)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetMonitorInfoEx(IntPtr monitor, ref MONITORINFOEX info);
+
+    [DllImport("user32.dll", EntryPoint = "EnumDisplayDevicesW", CharSet = CharSet.Unicode)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool EnumDisplayDevices(string device, uint index, ref DISPLAY_DEVICE info, uint flags);
+
     public static PixelRect GetMonitorOfWindow(IntPtr hwnd)
     {
         var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };

@@ -12,7 +12,7 @@ using DeviceTray.Core.ViewModels;
 namespace DeviceTray.App.Views;
 
 /// <summary>
-/// The mini bar at the right edge of the primary screen: Bluetooth switch, paired devices (lit when connected) and a
+/// The mini bar at the right or left edge of the main screen or another chosen one: Bluetooth switch, paired devices (lit when connected) and a
 /// volume knob for the default output. It folds into a thin tab when the mouse leaves, unless pinned. The grip opens
 /// the flyout on click and moves the bar up or down when dragged; the position is kept in the settings.
 /// The window never takes focus, so using it doesn't pull focus from the app you are working in.
@@ -36,6 +36,14 @@ public partial class MiniBarWindow : Window
     private IntPtr _foregroundHook;
     private IntPtr _lastForeground;
     private bool _hiddenForFullScreen;
+    private bool _refreshAfterFullScreen;
+    private IntPtr _powerNotification;
+    private bool _displayOff;
+    private PixelRect _loggedPlace;
+    private ScreenEdge _edge = ScreenEdge.Right;
+    private bool _pinned;
+    private string _monitorId = string.Empty;
+    private PixelPoint? _monitorPoint;
 
     public MiniBarWindow(FlyoutViewModel viewModel, SettingsManager settings)
     {
@@ -60,8 +68,11 @@ public partial class MiniBarWindow : Window
             NativeMethods.HideFromAltTab(hwnd);
             long style = NativeMethods.GetWindowLongPtr(hwnd, NativeMethods.GWL_EXSTYLE).ToInt64();
             NativeMethods.SetWindowLongPtr(hwnd, NativeMethods.GWL_EXSTYLE, new IntPtr(style | WS_EX_NOACTIVATE));
+            HwndSource.FromHwnd(hwnd)?.AddHook(OnWindowMessage);
+            _powerNotification = NativeMethods.RegisterDisplayStateNotification(hwnd);
         };
-        SizeChanged += (_, _) => PlaceVertically();
+        SizeChanged += (_, _) => Place();
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(Place); // moved to a monitor with another scale
         MouseEnter += (_, _) => _foldTimer.Stop();
         MouseLeave += (_, _) =>
         {
@@ -71,13 +82,29 @@ public partial class MiniBarWindow : Window
             }
         };
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
-        Closed += (_, _) => Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
+        Microsoft.Win32.SystemEvents.SessionSwitch += OnSessionSwitch;
+        Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;
+        Closed += (_, _) =>
+        {
+            Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
+            Microsoft.Win32.SystemEvents.SessionSwitch -= OnSessionSwitch;
+            Microsoft.Win32.SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+            if (_powerNotification != IntPtr.Zero)
+            {
+                NativeMethods.UnregisterPowerSettingNotification(_powerNotification);
+                _powerNotification = IntPtr.Zero;
+            }
+        };
 
         // Windows can push a topmost window below normal ones (it happened under Claude desktop), so the bar takes its
         // place on top back whenever another app becomes active, and steps aside while that app is full screen.
         _onForeground = (_, _, _, _, _, _, _) => Dispatcher.BeginInvoke(CheckForeground);
         _fullScreenTimer = new DispatcherTimer { Interval = FullScreenPoll };
-        _fullScreenTimer.Tick += (_, _) => CheckForeground(); // a video or game can go full screen without a focus change
+        _fullScreenTimer.Tick += (_, _) =>
+        {
+            CheckForeground(); // a video or game can go full screen without a focus change
+            CheckPlace();
+        };
         Loaded += (_, _) =>
         {
             _foregroundHook = NativeMethods.SetWinEventHook(
@@ -95,6 +122,8 @@ public partial class MiniBarWindow : Window
             }
         };
 
+        _pinned = Pinned;
+        ShowEdge();
         UpdatePinButton();
         if (!Pinned)
         {
@@ -105,22 +134,203 @@ public partial class MiniBarWindow : Window
     /// <summary>Raised when the grip is clicked (not dragged): open the full flyout.</summary>
     public event EventHandler? OpenRequested;
 
+    /// <summary>Raised (with the reason) when the screen came back or changed: the owner replaces the window with a new one.</summary>
+    public event EventHandler<string>? RefreshRequested;
+
     private bool Pinned => _settings.Current.MiniBarPinned;
 
     /// <summary>Re-reads texts after the UI language changed.</summary>
     public void RefreshTexts() => UpdatePinButton();
 
-    private static Rect WorkArea => SystemParameters.WorkArea;
+    private bool LeftEdge => _settings.Current.MiniBarEdge == ScreenEdge.Left;
 
-    private void PlaceVertically()
+    /// <summary>Follows changes made in the Settings window: edge, monitor, folding.</summary>
+    public void ApplySettings()
     {
-        var area = WorkArea;
-        double height = ActualHeight > 0 ? ActualHeight : 200;
-        Left = area.Right - Width;
-        Top = area.Top + ((area.Height - height) * _settings.Current.MiniBarPosition);
+        if (_pinned != Pinned)
+        {
+            _pinned = Pinned;
+            UpdatePinButton();
+            if (Pinned)
+            {
+                Expand();
+            }
+            else if (!IsMouseOver)
+            {
+                _foldTimer.Start();
+            }
+        }
+
+        if (_edge != _settings.Current.MiniBarEdge || _monitorId != _settings.Current.MiniBarMonitor)
+        {
+            ShowEdge();
+            Place();
+        }
     }
 
-    private void OnDisplayChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(PlaceVertically);
+    /// <summary>Turns the bar towards the middle of the screen: round corners, tab, sliding direction, tooltips.</summary>
+    private void ShowEdge()
+    {
+        _edge = _settings.Current.MiniBarEdge;
+        var side = LeftEdge ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        Host.HorizontalAlignment = Bar.HorizontalAlignment = Tab.HorizontalAlignment = side;
+        Bar.CornerRadius = LeftEdge ? new CornerRadius(0, 12, 12, 0) : new CornerRadius(12, 0, 0, 12);
+        Bar.BorderThickness = LeftEdge ? new Thickness(0, 1, 1, 1) : new Thickness(1, 1, 0, 1);
+        Tab.CornerRadius = LeftEdge ? new CornerRadius(0, 4, 4, 0) : new CornerRadius(4, 0, 0, 4);
+        Resources["TipPlacement"] = LeftEdge ? System.Windows.Controls.Primitives.PlacementMode.Right : System.Windows.Controls.Primitives.PlacementMode.Left;
+        if (!_expanded)
+        {
+            Slide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+            Slide.X = FoldedOffset;
+        }
+    }
+
+    private double FoldedOffset => (Bar.Width + 2) * (LeftEdge ? -1 : 1);
+
+    /// <summary>The chosen monitor, or the main one while it is disconnected.</summary>
+    private (PixelRect Monitor, PixelRect WorkArea, double Dpi) BarMonitor
+    {
+        get
+        {
+            // Looked up once and again after a display change: this runs every second.
+            if (_monitorPoint is null || _monitorId != _settings.Current.MiniBarMonitor)
+            {
+                _monitorId = _settings.Current.MiniBarMonitor;
+                _monitorPoint = _monitorId.Length > 0 && DisplayPicker.Find(NativeMethods.GetDisplays(), _monitorId) is { Bounds: var b }
+                    ? new PixelPoint(b.Left + (b.Width / 2), b.Top + (b.Height / 2))
+                    : new PixelPoint(0, 0);
+            }
+
+            return NativeMethods.GetMonitorFromPoint(_monitorPoint.Value.X, _monitorPoint.Value.Y);
+        }
+    }
+
+    /// <summary>
+    /// The bar's monitor's work area in this window's DIPs, asked from Windows every time. SystemParameters.WorkArea is
+    /// cached and uses the DPI the app started with, which is wrong after a monitor was switched off, replaced or rescaled.
+    /// </summary>
+    private Rect WorkArea
+    {
+        get
+        {
+            var (_, area, monitorDpi) = BarMonitor;
+            double scale = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformToDevice.M11 ?? (monitorDpi / 96.0);
+            return new Rect(area.Left / scale, area.Top / scale, area.Width / scale, area.Height / scale);
+        }
+    }
+
+    private void Place()
+    {
+        var area = WorkArea;
+        FitDeviceList(area.Height);
+        double height = ActualHeight > 0 ? ActualHeight : 200;
+        Left = LeftEdge ? area.Left : area.Right - Width;
+        Top = area.Top + (Math.Max(0, area.Height - height) * _settings.Current.MiniBarPosition);
+    }
+
+    /// <summary>With more devices than fit on the screen the list scrolls (mouse wheel), so the knob and the pin stay reachable.</summary>
+    private void FitDeviceList(double workHeight)
+    {
+        if (ActualHeight <= 0)
+        {
+            return;
+        }
+
+        const double rowHeight = 44; // Button.Round with its margin
+        // From the parts, not from the window: Windows itself cuts a window that is higher than the screen.
+        double rest = Bar.Margin.Top + Bar.Margin.Bottom + Bar.Padding.Top + Bar.Padding.Bottom + Bar.BorderThickness.Top + Bar.BorderThickness.Bottom
+            + BarPanel.Children.Cast<UIElement>().Where(c => c != DeviceScroller).Sum(c => c.DesiredSize.Height);
+        double max = rest + DeviceScroller.ExtentHeight <= workHeight
+            ? double.PositiveInfinity
+            : MiniBarList.MaxHeight(workHeight, rest, rowHeight);
+        if (!DeviceScroller.MaxHeight.Equals(max))
+        {
+            DeviceScroller.MaxHeight = max;
+        }
+    }
+
+    private void OnDisplayChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() =>
+    {
+        _monitorPoint = null;
+        Place();
+        RequestRefresh("display settings changed");
+    });
+
+    // ---- Coming back after the screen was off or changed -----------------------------------------------------------
+
+    private void OnSessionSwitch(object? sender, Microsoft.Win32.SessionSwitchEventArgs e)
+    {
+        if (e.Reason is Microsoft.Win32.SessionSwitchReason.SessionUnlock or Microsoft.Win32.SessionSwitchReason.ConsoleConnect
+            or Microsoft.Win32.SessionSwitchReason.RemoteConnect)
+        {
+            Dispatcher.BeginInvoke(() => RequestRefresh("session " + e.Reason));
+        }
+    }
+
+    private void OnPowerModeChanged(object? sender, Microsoft.Win32.PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == Microsoft.Win32.PowerModes.Resume)
+        {
+            Dispatcher.BeginInvoke(() => RequestRefresh("resumed from sleep"));
+        }
+    }
+
+    private IntPtr OnWindowMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (NativeMethods.TryGetDisplayState(message, wParam, lParam, out bool off))
+        {
+            bool cameBack = _displayOff && !off;
+            _displayOff = off;
+            if (cameBack)
+            {
+                RequestRefresh("screen turned back on");
+            }
+        }
+
+        return IntPtr.Zero;
+    }
+
+    private void RequestRefresh(string reason)
+    {
+        if (_hiddenForFullScreen)
+        {
+            _refreshAfterFullScreen = true; // don't put a new bar over the game
+            return;
+        }
+
+        RefreshRequested?.Invoke(this, reason);
+    }
+
+    /// <summary>Puts the bar back when it isn't visible at its place although it should be (logged, to learn why it happens).</summary>
+    private void CheckPlace()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero || _hiddenForFullScreen || _displayOff || Grip.IsMouseCaptured || !NativeMethods.GetWindowRect(hwnd, out var rect))
+        {
+            return;
+        }
+
+        if (!NativeMethods.IsWindowVisible(hwnd))
+        {
+            RequestRefresh("the window was hidden");
+            return;
+        }
+
+        var (_, area, _) = BarMonitor;
+        var bar = rect.ToPixelRect();
+        if (MiniBarPlacement.IsMisplaced(bar, area, _settings.Current.MiniBarPosition, LeftEdge))
+        {
+            var place = MiniBarPlacement.Compute(area, bar.Width, bar.Height, _settings.Current.MiniBarPosition, LeftEdge);
+            if (bar != _loggedPlace)
+            {
+                _loggedPlace = bar;
+                Services.Log.Info($"Mini bar was at {bar}, work area {area}: moved back to {place}");
+            }
+
+            NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, place.X, place.Y, 0, 0,
+                NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+        }
+    }
 
     // ---- Staying on top / stepping aside for full screen ----------------------------------------------------------
 
@@ -165,6 +375,12 @@ public partial class MiniBarWindow : Window
         {
             _hiddenForFullScreen = false;
             Show();
+            if (_refreshAfterFullScreen)
+            {
+                _refreshAfterFullScreen = false;
+                RequestRefresh("screen changed during a full-screen app");
+            }
+
             reassert = true;
         }
 
@@ -199,7 +415,7 @@ public partial class MiniBarWindow : Window
 
         _expanded = false;
         Tab.IsHitTestVisible = true;
-        double offset = Bar.Width + 2;
+        double offset = FoldedOffset;
         if (!animate)
         {
             Slide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
@@ -233,11 +449,7 @@ public partial class MiniBarWindow : Window
     private void OnPinClick(object sender, RoutedEventArgs e)
     {
         _settings.Update(s => s.MiniBarPinned = !s.MiniBarPinned);
-        UpdatePinButton();
-        if (!Pinned && !IsMouseOver)
-        {
-            _foldTimer.Start();
-        }
+        ApplySettings();
     }
 
     private void UpdatePinButton()
@@ -246,9 +458,7 @@ public partial class MiniBarWindow : Window
         string tip = Strings.Get(Pinned ? "MiniBar_Unpin" : "MiniBar_Pin");
         PinButton.ToolTip = tip;
         System.Windows.Automation.AutomationProperties.SetName(PinButton, tip);
-        PinButton.Foreground = Pinned
-            ? (System.Windows.Media.Brush)FindResource("Brush.Accent")
-            : (System.Windows.Media.Brush)FindResource("Brush.TextSecondary");
+        PinButton.SetResourceReference(ForegroundProperty, Pinned ? "Brush.Accent" : "Brush.TextSecondary"); // follows a theme change
     }
 
     // ---- Grip: click = open flyout, drag = move -------------------------------------------------------------------

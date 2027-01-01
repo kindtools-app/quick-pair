@@ -101,6 +101,17 @@ public sealed class LocalizationTests
         return set.Cast<System.Collections.DictionaryEntry>().ToDictionary(e => (string)e.Key, e => (string)e.Value!);
     }
 
+    /// <summary>The resx files are generated from tools/strings: a text missing there would vanish with the next run.</summary>
+    [Fact]
+    public void The_translation_table_has_every_text()
+    {
+        string table = File.ReadAllText(Path.Combine(FindSourceRoot(), "..", "tools", "strings", "strings_table.py"));
+        var keys = System.Text.RegularExpressions.Regex.Matches(table, "^\"(\\w+)\": \\(", System.Text.RegularExpressions.RegexOptions.Multiline)
+            .Select(m => m.Groups[1].Value).ToHashSet();
+
+        Assert.Empty(Entries(CultureInfo.InvariantCulture).Keys.Except(keys));
+    }
+
     private static string FindSourceRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

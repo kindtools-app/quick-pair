@@ -6,7 +6,7 @@ using DeviceTray.App.Native;
 
 namespace DeviceTray.App.Views;
 
-/// <summary>Small non-activating notice shown after switching the output device with the hotkey.</summary>
+/// <summary>Small non-activating notice shown after a hotkey switched the output device or muted the microphone.</summary>
 public partial class OsdWindow : Window
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1.6) };
@@ -18,9 +18,18 @@ public partial class OsdWindow : Window
         SourceInitialized += (_, _) => NativeMethods.HideFromAltTab(new WindowInteropHelper(this).Handle);
     }
 
-    public void ShowMessage(string text)
+    /// <param name="caption">Small text above, e.g. what kind of device changed.</param>
+    /// <param name="warn">Icon in the "muted" color.</param>
+    /// <param name="error">The text is a sentence that explains why nothing was done: shown whole and a bit longer.</param>
+    public void ShowMessage(string glyph, string caption, string text, bool warn = false, bool error = false)
     {
+        Glyph.Text = glyph;
+        Glyph.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, warn ? "Brush.Muted" : "Brush.Text");
+        Caption.Text = caption;
         Message.Text = text;
+        Message.TextWrapping = error ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        Caption.Visibility = error ? Visibility.Collapsed : Visibility.Visible;
+        _timer.Interval = TimeSpan.FromSeconds(error ? 5 : 1.6);
         _timer.Stop();
         Root.BeginAnimation(OpacityProperty, null);
         Root.Opacity = 1;

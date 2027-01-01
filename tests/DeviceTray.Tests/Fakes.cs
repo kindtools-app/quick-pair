@@ -75,6 +75,10 @@ internal sealed class FakeAudioService : IAudioService
 
     public Exception? ThrowOnSetDefault { get; set; }
 
+    public Exception? ThrowOnSetVolume { get; set; }
+
+    public Exception? ThrowOnSetMute { get; set; }
+
     public void Start()
     {
     }
@@ -89,9 +93,25 @@ internal sealed class FakeAudioService : IAudioService
         DefaultRequests.Add(endpointId);
     }
 
-    public void SetVolume(string endpointId, float volume) => VolumeRequests.Add((endpointId, volume));
+    public void SetVolume(string endpointId, float volume)
+    {
+        if (ThrowOnSetVolume is { } ex)
+        {
+            throw ex;
+        }
 
-    public void SetMute(string endpointId, bool muted) => MuteRequests.Add((endpointId, muted));
+        VolumeRequests.Add((endpointId, volume));
+    }
+
+    public void SetMute(string endpointId, bool muted)
+    {
+        if (ThrowOnSetMute is { } ex)
+        {
+            throw ex;
+        }
+
+        MuteRequests.Add((endpointId, muted));
+    }
 
     public void Publish(params AudioEndpointInfo[] endpoints)
     {

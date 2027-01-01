@@ -36,6 +36,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     private bool _isUsbFixBusy;
     private bool _usbFixDone;
     private string? _notice;
+    private AppsSectionViewModel? _apps;
     private ITimer? _noticeTimer;
     private bool _disposed;
 
@@ -60,6 +61,10 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         _wifiState = wifi?.State ?? RadioState.NotPresent;
         _usbPower = usbPower;
 
+        BluetoothSection = new SectionViewModel("bluetooth", settings, BluetoothSummary);
+        PlaybackSection = new SectionViewModel("playback", settings, expanded => expanded ? null : AudioSummary(DefaultOutput));
+        AppsSection = new SectionViewModel("apps", settings, _ => Apps is { IsConnected: true } apps ? apps.LevelingText : null);
+        RecordingSection = new SectionViewModel("recording", settings, expanded => expanded ? null : AudioSummary(DefaultInput));
         ToggleRadioCommand = new AsyncRelayCommand(ToggleRadioAsync, () => CanToggleRadio, ex => ShowNotice(ex.Message));
         HiddenBluetooth = new HiddenSectionViewModel(() => _btById.Values.Count(d => d.IsHidden), RebuildBluetooth);
         HiddenPlayback = new HiddenSectionViewModel(() => _audioById.Values.Count(d => d.Flow == AudioFlow.Render && d.IsHidden), RebuildAudio);
@@ -88,7 +93,28 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     public ObservableCollection<BluetoothDeviceViewModel> BluetoothDevices { get; } = [];
 
     /// <summary>The "Apps" section (Kindtools Volume Leveler); null hides it.</summary>
-    public AppsSectionViewModel? Apps { get; set; }
+    public AppsSectionViewModel? Apps
+    {
+        get => _apps;
+        set
+        {
+            _apps = value;
+            if (value is not null)
+            {
+                value.PropertyChanged += (_, _) => AppsSection.Refresh();
+            }
+        }
+    }
+
+    // ---- Foldable sections
+
+    public SectionViewModel BluetoothSection { get; }
+
+    public SectionViewModel PlaybackSection { get; }
+
+    public SectionViewModel AppsSection { get; }
+
+    public SectionViewModel RecordingSection { get; }
 
     public ObservableCollection<AudioDeviceViewModel> OutputDevices { get; } = [];
 
@@ -109,6 +135,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(ShowUsbFix));
                 OnPropertyChanged(nameof(BluetoothStatusText));
                 OnPropertyChanged(nameof(ShowNoDevicesHint));
+                BluetoothSection.Refresh();
                 ToggleRadioCommand.RaiseCanExecuteChanged();
                 foreach (var vm in _btById.Values)
                 {
@@ -288,6 +315,38 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     /// <summary>Default recording device (the mini bar's microphone mute button).</summary>
     public AudioDeviceViewModel? DefaultInput => _audioById.Values.FirstOrDefault(a => a.Flow == AudioFlow.Capture && a.IsDefault);
 
+    /// <summary>
+    /// What programs record from: the default microphone and, when it is another one, the default for calls
+    /// (Teams and Discord use that one).
+    /// </summary>
+    private List<AudioDeviceViewModel> Microphones =>
+        [.. _audioById.Values.Where(a => a.Flow == AudioFlow.Capture && (a.IsDefault || a.IsDefaultCommunications))];
+
+    /// <summary>Nothing can be heard through the default microphones (drives the red dot on the tray icon).</summary>
+    public bool IsMicrophoneMuted => Microphones is { Count: > 0 } microphones && microphones.All(m => m.IsMuted);
+
+    /// <summary>
+    /// Mutes the default microphones, or turns them back on when they are all muted. Returns their names, or null when
+    /// there is no microphone or Windows refused (the reason is in <see cref="Notice"/>); <see cref="IsMicrophoneMuted"/> tells the result.
+    /// </summary>
+    public string? ToggleMicrophoneMute()
+    {
+        var microphones = Microphones;
+        if (microphones.Count == 0)
+        {
+            ShowNotice(Strings.Get("MiniBar_NoMic"));
+            return null;
+        }
+
+        bool mute = !IsMicrophoneMuted;
+        foreach (var microphone in microphones)
+        {
+            microphone.IsMuted = mute;
+        }
+
+        return microphones.All(m => m.IsMuted == mute) ? string.Join(", ", microphones.Select(m => m.DisplayName)) : null;
+    }
+
     /// <summary>Starts the services and loads the current state. Call once, on the UI thread.</summary>
     public void Start()
     {
@@ -304,6 +363,11 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
     public string BuildTooltip()
     {
         var sb = new StringBuilder("Quick Pair");
+        if (IsMicrophoneMuted)
+        {
+            sb.Append('\n').Append(Strings.Get("MiniBar_MicMuted"));
+        }
+
         foreach (var bt in _btById.Values.Where(b => b.IsConnected).OrderBy(b => b.DisplayName, StringComparer.CurrentCultureIgnoreCase))
         {
             sb.Append('\n').Append(bt.DisplayName);
@@ -335,23 +399,29 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
             return null;
         }
 
+        bool pending = false;
         string? currentId = DefaultOutput?.Id;
         if (_requestedOutputId is not null
             && _time.GetUtcNow() - _requestedOutputAt < TimeSpan.FromSeconds(3)
             && candidates.Any(c => c.Id == _requestedOutputId))
         {
             currentId = _requestedOutputId;
+            pending = true;
         }
 
         int index = candidates.FindIndex(c => string.Equals(c.Id, currentId, StringComparison.OrdinalIgnoreCase));
         var next = candidates[(index + 1) % candidates.Count];
-        if (candidates.Count == 1 && next.IsDefault)
+        if (candidates.Count == 1 && next.IsDefault && !pending)
         {
             OutputSwitched?.Invoke(this, next.DisplayName);
             return next;
         }
 
-        RequestDefault(next);
+        if (!RequestDefault(next))
+        {
+            return null;
+        }
+
         OutputSwitched?.Invoke(this, next.DisplayName);
         return next;
     }
@@ -371,6 +441,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
 
         Apps?.RefreshTexts();
         RaiseHiddenChanged();
+        RefreshSections();
         OnAllPropertiesChanged();
     }
 
@@ -475,6 +546,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
             {
                 var created = new AudioDeviceViewModel(info, _audio, _settings, msg => ShowNotice(msg));
                 created.UserVolumeChanged += OnUserVolumeChanged;
+                created.PropertyChanged += OnAudioDeviceChanged;
                 _audioById[info.Id] = created;
             }
         }
@@ -482,6 +554,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         foreach (var id in _audioById.Keys.Where(id => !seen.Contains(id)).ToList())
         {
             _audioById[id].UserVolumeChanged -= OnUserVolumeChanged;
+            _audioById[id].PropertyChanged -= OnAudioDeviceChanged;
             _audioById.Remove(id);
         }
 
@@ -509,9 +582,8 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
                 && !e.IsDefault
                 && !_knownOutputIds.Contains(e.Id)
                 && _settings.IsAutoSwitch(e.Id));
-            if (appeared is not null && _audioById.TryGetValue(appeared.Id, out var target))
+            if (appeared is not null && _audioById.TryGetValue(appeared.Id, out var target) && RequestDefault(target))
             {
-                RequestDefault(target);
                 ShowNotice(Strings.Format("Flyout_SwitchedTo", target.DisplayName));
                 OutputSwitched?.Invoke(this, target.DisplayName);
             }
@@ -521,13 +593,49 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         RebuildAudio();
         OnPropertyChanged(nameof(DefaultOutput));
         OnPropertyChanged(nameof(DefaultInput));
+        OnPropertyChanged(nameof(IsMicrophoneMuted));
+        PlaybackSection.Refresh();
+        RecordingSection.Refresh();
     }
 
-    private void RequestDefault(AudioDeviceViewModel device)
+    private void OnAudioDeviceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(AudioDeviceViewModel.IsMuted) or nameof(AudioDeviceViewModel.VolumeText))
+        {
+            (sender is AudioDeviceViewModel { IsOutput: true } ? PlaybackSection : RecordingSection).Refresh();
+            if (e.PropertyName == nameof(AudioDeviceViewModel.IsMuted))
+            {
+                OnPropertyChanged(nameof(IsMicrophoneMuted));
+            }
+        }
+    }
+
+    private string? BluetoothSummary(bool expanded) => !ShowRadioToggle ? null
+        : expanded || !IsRadioOn ? BluetoothStatusText
+        : Strings.Format("Flyout_ConnectedCount", _btById.Values.Count(d => d.IsConnected && !d.IsHidden));
+
+    private static string? AudioSummary(AudioDeviceViewModel? device) => device is null ? null
+        : device.IsMuted ? $"{device.DisplayName} · {Strings.Get("Flyout_MutedShort")}"
+        : Strings.Format("Flyout_DeviceVolume", device.DisplayName, device.VolumeText);
+
+    private void RefreshSections()
+    {
+        BluetoothSection.Refresh();
+        PlaybackSection.Refresh();
+        AppsSection.Refresh();
+        RecordingSection.Refresh();
+    }
+
+    private bool RequestDefault(AudioDeviceViewModel device)
+    {
+        if (!device.RequestDefault())
+        {
+            return false;
+        }
+
         _requestedOutputId = device.Id;
         _requestedOutputAt = _time.GetUtcNow();
-        device.SetAsDefault();
+        return true;
     }
 
     private void RebuildAll()
@@ -543,6 +651,7 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         BluetoothDevices.SyncTo(visible);
         OnPropertyChanged(nameof(ShowNoDevicesHint));
         OnPropertyChanged(nameof(AnyBluetoothConnected));
+        BluetoothSection.Refresh();
         RaiseHiddenChanged();
     }
 
@@ -724,5 +833,6 @@ public sealed class FlyoutViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(InputLinkTip));
         OnPropertyChanged(nameof(ShowWifi));
         RebuildAll();
+        RefreshSections();
     }
 }

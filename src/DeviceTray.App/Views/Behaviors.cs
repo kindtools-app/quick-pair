@@ -135,6 +135,9 @@ public static class SliderBehavior
     public static readonly DependencyProperty WheelChangeProperty = DependencyProperty.RegisterAttached(
         "WheelChange", typeof(double), typeof(SliderBehavior), new PropertyMetadata(0.0, OnChanged));
 
+    private static readonly DependencyProperty StepsProperty = DependencyProperty.RegisterAttached(
+        "Steps", typeof(DeviceTray.Core.Layout.WheelSteps), typeof(SliderBehavior));
+
     public static double GetWheelChange(DependencyObject d) => (double)d.GetValue(WheelChangeProperty);
 
     public static void SetWheelChange(DependencyObject d, double value) => d.SetValue(WheelChangeProperty, value);
@@ -156,8 +159,18 @@ public static class SliderBehavior
     private static void OnWheel(object sender, MouseWheelEventArgs e)
     {
         var slider = (Slider)sender;
-        double step = GetWheelChange(slider) * (e.Delta / 120.0);
-        slider.Value = Math.Clamp(slider.Value + step, slider.Minimum, slider.Maximum);
+        if (slider.GetValue(StepsProperty) is not DeviceTray.Core.Layout.WheelSteps steps)
+        {
+            steps = new DeviceTray.Core.Layout.WheelSteps();
+            slider.SetValue(StepsProperty, steps);
+        }
+
+        int step = steps.Add(e.Delta, GetWheelChange(slider));
+        if (step != 0)
+        {
+            slider.Value = Math.Clamp(slider.Value + step, slider.Minimum, slider.Maximum);
+        }
+
         e.Handled = true;
     }
 }

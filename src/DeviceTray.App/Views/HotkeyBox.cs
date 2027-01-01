@@ -16,6 +16,8 @@ public sealed class HotkeyBox : TextBox
     public static readonly DependencyProperty HotkeyTextProperty = DependencyProperty.Register(
         nameof(HotkeyText), typeof(string), typeof(HotkeyBox), new PropertyMetadata(string.Empty, (d, _) => ((HotkeyBox)d).ShowCurrent()));
 
+    private readonly HotkeyRecorder _recorder = new();
+
     public HotkeyBox()
     {
         IsReadOnly = true;
@@ -25,6 +27,7 @@ public sealed class HotkeyBox : TextBox
         Cursor = Cursors.Hand;
         GotKeyboardFocus += (_, _) =>
         {
+            _recorder.Reset();
             RecordingChanged?.Invoke(this, true);
             Text = Strings.Get("HotkeyBox_Press");
         };
@@ -49,13 +52,8 @@ public sealed class HotkeyBox : TextBox
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
-        var key = e.Key switch
-        {
-            Key.System => e.SystemKey,
-            Key.ImeProcessed => e.ImeProcessedKey,
-            Key.DeadCharProcessed => e.DeadCharProcessedKey,
-            _ => e.Key,
-        };
+        var key = RealKey(e);
+        _recorder.KeyDown(KeyInterop.VirtualKeyFromKey(key), CurrentModifiers());
 
         if (key == Key.Tab || (key == Key.Escape && CurrentModifiers() == HotkeyModifiers.None))
         {
@@ -91,11 +89,24 @@ public sealed class HotkeyBox : TextBox
     protected override void OnPreviewKeyUp(KeyEventArgs e)
     {
         e.Handled = true;
+        if (IsKeyboardFocused && _recorder.KeyUp(KeyInterop.VirtualKeyFromKey(RealKey(e)), CurrentModifiers()) is { } taken)
+        {
+            HotkeyRecorded?.Invoke(this, taken.ToString()); // trying to register it tells the user it is in use
+        }
+
         if (IsKeyboardFocused && CurrentModifiers() == HotkeyModifiers.None)
         {
             Text = Strings.Get("HotkeyBox_Press");
         }
     }
+
+    private static Key RealKey(KeyEventArgs e) => e.Key switch
+    {
+        Key.System => e.SystemKey,
+        Key.ImeProcessed => e.ImeProcessedKey,
+        Key.DeadCharProcessed => e.DeadCharProcessedKey,
+        _ => e.Key,
+    };
 
     private static HotkeyModifiers CurrentModifiers()
     {

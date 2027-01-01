@@ -62,7 +62,7 @@ New-Item -ItemType Directory -Force $work | Out-Null
 function New-Render([string]$lang, $shot, [int]$index) {
     $data = Join-Path $work "data-$lang-$index"
     New-Item -ItemType Directory -Force $data | Out-Null
-    Set-Content (Join-Path $data 'settings.json') -Encoding UTF8 -Value ('{"Language":"' + $lang + '","Theme":"' + $shot.Theme + '"}')
+    Set-Content (Join-Path $data 'settings.json') -Encoding UTF8 -Value ('{"Language":"' + $lang + '","Theme":"' + $shot.Theme + '","ShowAppsSection":false}') # Volume Leveler stays out of the Store pictures
     $png = Join-Path $work "$lang-$index.png"
     $env:DEVICETRAY_DATA = $data
     try {

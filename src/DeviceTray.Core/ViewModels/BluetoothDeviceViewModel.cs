@@ -152,8 +152,10 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
             _targetReached?.TrySetResult();
         }
 
-        if (!IsBusy && _state != ConnectionState.Failed)
+        // A failure message gives way as soon as the device connects or disconnects after all (e.g. switched on a bit later).
+        if (!IsBusy && (_state != ConnectionState.Failed || old.IsConnected != info.IsConnected))
         {
+            Error = null;
             State = info.IsConnected ? ConnectionState.Connected : ConnectionState.Disconnected;
         }
 
@@ -291,6 +293,7 @@ public sealed class BluetoothDeviceViewModel : DeviceItemViewModel, IDisposable
 
         if (generation == _generation && _state == ConnectionState.Failed)
         {
+            Error = null; // the mini bar's tooltip would keep showing it
             State = _info.IsConnected ? ConnectionState.Connected : ConnectionState.Disconnected;
         }
     }

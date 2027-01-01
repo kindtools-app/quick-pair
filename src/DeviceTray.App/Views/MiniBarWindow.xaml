@@ -21,6 +21,8 @@
         AutomationProperties.Name="{svc:Tr Menu_MiniBar}">
     <Window.Resources>
         <local:NullToCollapsedConverter x:Key="NullToCollapsed" />
+        <!-- Towards the middle of the screen: replaced when the bar sits at the left edge -->
+        <PlacementMode x:Key="TipPlacement">Left</PlacementMode>
         <!-- Round icon button; accent background when "on" (Tag = True) -->
         <Style x:Key="Button.Round" TargetType="Button">
             <Setter Property="Width" Value="38" />
@@ -33,7 +35,7 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
-            <Setter Property="ToolTipService.Placement" Value="Left" />
+            <Setter Property="ToolTipService.Placement" Value="{DynamicResource TipPlacement}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -66,7 +68,7 @@
         </Style>
 
         <DataTemplate x:Key="MiniDevice" DataType="{x:Type vm:BluetoothDeviceViewModel}">
-            <Grid>
+            <Grid x:Name="Item">
                 <Button Style="{StaticResource Button.Round}" Command="{Binding ToggleCommand}" Tag="{Binding IsConnected}"
                         Content="{Binding Glyph}" AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.HelpText="{Binding StatusText}"
                         ToolTipService.ShowOnDisabled="True">
@@ -83,6 +85,12 @@
                 <TextBlock Style="{StaticResource Spinner}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
             </Grid>
+            <DataTemplate.Triggers>
+                <!-- "Show hidden devices" is a look into the flyout's list; the bar never shows them -->
+                <DataTrigger Binding="{Binding IsHidden}" Value="True">
+                    <Setter TargetName="Item" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
     </Window.Resources>
 
@@ -99,10 +107,10 @@
             <Border.RenderTransform>
                 <TranslateTransform x:Name="Slide" />
             </Border.RenderTransform>
-            <StackPanel HorizontalAlignment="Center">
+            <StackPanel x:Name="BarPanel" HorizontalAlignment="Center">
                 <!-- Grip: click opens the flyout, drag moves the bar -->
                 <Border x:Name="Grip" Width="44" Height="30" CornerRadius="6" Background="Transparent" Cursor="SizeNS"
-                        ToolTip="{svc:Tr MiniBar_Grip}" ToolTipService.Placement="Left"
+                        ToolTip="{svc:Tr MiniBar_Grip}" ToolTipService.Placement="{DynamicResource TipPlacement}"
                         MouseLeftButtonDown="OnGripDown" MouseMove="OnGripMove" MouseLeftButtonUp="OnGripUp">
                     <Canvas Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <!-- The Quick Pair "Q" mark (same shape as the tray icon) -->
@@ -118,7 +126,9 @@
 
                 <Border Height="1" Width="32" Margin="0,5" Background="{DynamicResource Brush.Separator}" />
 
-                <ItemsControl ItemsSource="{Binding BluetoothDevices}" ItemTemplate="{StaticResource MiniDevice}" Focusable="False" />
+                <ScrollViewer x:Name="DeviceScroller" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding BluetoothDevices}" ItemTemplate="{StaticResource MiniDevice}" Focusable="False" />
+                </ScrollViewer>
 
                 <Border Height="1" Width="32" Margin="0,5" Background="{DynamicResource Brush.Separator}"
                         Visibility="{Binding DefaultOutput, Converter={StaticResource NullToCollapsed}}" />
@@ -129,7 +139,7 @@
                                   TrackBrush="{DynamicResource Brush.Separator}" ValueBrush="{DynamicResource Brush.Accent}"
                                   MutedBrush="{DynamicResource Brush.Muted}" Foreground="{DynamicResource Brush.Text}"
                                   AutomationProperties.Name="{Binding VolumeLabel}"
-                                  ToolTip="" ToolTipService.Placement="Left" ToolTipOpening="OnKnobToolTip"
+                                  ToolTip="" ToolTipService.Placement="{DynamicResource TipPlacement}" ToolTipOpening="OnKnobToolTip"
                                   UserChanged="OnKnobChanged"
                                   Visibility="{Binding RelativeSource={RelativeSource Self}, Path=DataContext, Converter={StaticResource NullToCollapsed}}" />
 
@@ -179,7 +189,7 @@
                 </Button>
 
                 <Button x:Name="PinButton" Style="{StaticResource Button.Icon}" Width="30" Height="28" FontSize="13" Margin="0,4,0,0"
-                        Foreground="{DynamicResource Brush.TextSecondary}" Click="OnPinClick" ToolTipService.Placement="Left" />
+                        Foreground="{DynamicResource Brush.TextSecondary}" Click="OnPinClick" ToolTipService.Placement="{DynamicResource TipPlacement}" />
             </StackPanel>
         </Border>
     </Grid>

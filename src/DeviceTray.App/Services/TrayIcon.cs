@@ -9,7 +9,7 @@ namespace DeviceTray.App.Services;
 
 /// <summary>
 /// Notification-area icon. The Quick Pair mark is rendered at the taskbar's DPI in white or black to match the taskbar theme,
-/// with an accent dot while any Bluetooth device is connected. WinForms re-adds the icon after Explorer restarts.
+/// with an accent dot while any Bluetooth device is connected and a red one while the microphone is muted. WinForms re-adds the icon after Explorer restarts.
 /// </summary>
 internal sealed class TrayIcon : IDisposable
 {
@@ -18,6 +18,7 @@ internal sealed class TrayIcon : IDisposable
     private IntPtr _iconHandle;
     private bool _lightTaskbar;
     private bool _connected;
+    private bool _microphoneMuted;
     private Action? _balloonAction;
 
     public TrayIcon()
@@ -43,15 +44,16 @@ internal sealed class TrayIcon : IDisposable
         _notifyIcon.Text = text.Length > 127 ? text[..127] : text;
     }
 
-    public void SetState(bool lightTaskbar, bool anyConnected)
+    public void SetState(bool lightTaskbar, bool anyConnected, bool microphoneMuted)
     {
-        if (lightTaskbar == _lightTaskbar && anyConnected == _connected)
+        if (lightTaskbar == _lightTaskbar && anyConnected == _connected && microphoneMuted == _microphoneMuted)
         {
             return;
         }
 
         _lightTaskbar = lightTaskbar;
         _connected = anyConnected;
+        _microphoneMuted = microphoneMuted;
         Render();
     }
 
@@ -99,7 +101,8 @@ internal sealed class TrayIcon : IDisposable
         var (_, _, dpi) = NativeMethods.GetMonitorFromPoint(0, 0);
         int size = Math.Max(16, (int)Math.Round(16 * dpi / 96.0));
         var color = _lightTaskbar ? Color.FromArgb(0x1A, 0x1A, 0x1A) : Color.White;
-        Color? dot = _connected ? (_lightTaskbar ? Color.FromArgb(0x00, 0x5F, 0xB8) : Color.FromArgb(0x60, 0xCD, 0xFF)) : null;
+        Color? dot = _microphoneMuted ? (_lightTaskbar ? Color.FromArgb(0xC4, 0x2B, 0x1C) : Color.FromArgb(0xFF, 0x5F, 0x5F))
+            : _connected ? (_lightTaskbar ? Color.FromArgb(0x00, 0x5F, 0xB8) : Color.FromArgb(0x60, 0xCD, 0xFF)) : null;
         using var bitmap = QuickPairGlyph.Render(size, color, dot);
 
         // Swap first, then free the old HICON (the shell may still be drawing it).

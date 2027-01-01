@@ -24,7 +24,7 @@
   <data name="About_ReportProblem" xml:space="preserve"><value>Problem melden</value></data>
   <data name="About_Skip" xml:space="preserve"><value>Diese Version überspringen</value></data>
   <data name="About_SupportButton" xml:space="preserve"><value>Auf Ko-fi unterstützen</value></data>
-  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair ist kostenlos. Wenn es Ihnen täglich ein paar Klicks spart, können Sie mir einen Kaffee spendieren. Das hält die App am Leben.</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair ist kostenlos. Wenn es Ihnen im Alltag hilft, können Sie mir einen Kaffee spendieren. Das hält die App am Leben.</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Bluetooth- und Audiogeräte mit einem Klick. Kostenlos, ohne Werbung, ohne Tracking.</value></data>
   <data name="About_Title" xml:space="preserve"><value>Über Quick Pair</value></data>
   <data name="About_UpToDate" xml:space="preserve"><value>Sie haben die neueste Version.</value></data>
@@ -34,7 +34,7 @@
   <data name="Action_CycleOutput" xml:space="preserve"><value>Wiedergabegerät wechseln</value></data>
   <data name="Action_OpenFlyout" xml:space="preserve"><value>Bereich öffnen</value></data>
   <data name="Apps_Download" xml:space="preserve"><value>Noch nicht installiert? Volume Leveler kostenlos holen</value></data>
-  <data name="Apps_Footer" xml:space="preserve"><value>App-Lautstärken stellen Sie in Volume Leveler ein.</value></data>
+  <data name="Apps_Footer" xml:space="preserve"><value>App-Lautstärken stellen Sie hier ein:</value></data>
   <data name="Apps_Header" xml:space="preserve"><value>Apps</value></data>
   <data name="Apps_Hide" xml:space="preserve"><value>Diesen Bereich ausblenden</value></data>
   <data name="Apps_Level" xml:space="preserve"><value>angeglichen</value></data>
@@ -68,6 +68,7 @@
   <data name="Audio_SetDefault" xml:space="preserve"><value>Als Standardgerät festlegen</value></data>
   <data name="Audio_UnknownDevice" xml:space="preserve"><value>Unbekanntes Gerät</value></data>
   <data name="Audio_VolumeOf" xml:space="preserve"><value>Lautstärke von {0}</value></data>
+  <data name="Balloon_HotkeyTitle" xml:space="preserve"><value>Eine Tastenkombination funktioniert nicht</value></data>
   <data name="Balloon_PinHint" xml:space="preserve"><value>Tipp: Ziehen Sie das Symbol aus ^ auf die Taskleiste, damit es sichtbar bleibt. Hier klicken für die Windows-Einstellung.</value></data>
   <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Oder drücken Sie überall {0}.</value></data>
   <data name="Balloon_RunningText" xml:space="preserve"><value>Klicken Sie auf das Quick-Pair-Symbol im Infobereich.</value></data>
@@ -96,27 +97,22 @@
   <data name="Bt_NotDisconnected" xml:space="preserve"><value>Das Gerät hat die Verbindung nicht getrennt.</value></data>
   <data name="Bt_NotPaired" xml:space="preserve"><value>Das Gerät ist nicht mehr gekoppelt.</value></data>
   <data name="Bt_StillConnected" xml:space="preserve"><value>Das Gerät ist noch verbunden. Möglicherweise hält Windows oder eine andere App die Verbindung.</value></data>
-  <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Schalten Sie zuerst Bluetooth ein.</value></data>
   <data name="Bt_StillStarting" xml:space="preserve"><value>Bluetooth wird noch eingeschaltet. Versuchen Sie es gleich noch einmal.</value></data>
+  <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Schalten Sie zuerst Bluetooth ein.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Schließen</value></data>
+  <data name="Edge_Left" xml:space="preserve"><value>Links</value></data>
+  <data name="Edge_Right" xml:space="preserve"><value>Rechts</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Windows hat die Änderung nicht zugelassen.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Bluetooth- und Audiogeräte</value></data>
+  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>Der Bluetooth-Adapter hat beim Einschalten nicht mehr reagiert, und Windows hat ihn abgeschaltet. Starten Sie ihn im Geräte-Manager neu oder starten Sie den PC neu.</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Gerät in den Bluetooth-Einstellungen hinzufügen</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Bluetooth ist nicht verfügbar. Schalten Sie den Flugzeugmodus aus oder prüfen Sie den Funkschalter.</value></data>
-  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>Der Bluetooth-Adapter hat beim Einschalten nicht mehr reagiert, und Windows hat ihn abgeschaltet. Starten Sie ihn im Geräte-Manager neu oder starten Sie den PC neu.</value></data>
-  <data name="UsbFix_Link" xml:space="preserve"><value>Verhindern</value></data>
-  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows versetzt den USB-Anschluss des Adapters zum Energiesparen in den Ruhezustand, und manche Adapter wachen daraus nicht mehr auf. Quick Pair kann das selektive USB-Energiesparen im Netzbetrieb ausschalten (die Akku-Einstellungen bleiben unverändert). Windows fragt nach Administratorrechten.</value></data>
-  <data name="UsbFix_Confirm" xml:space="preserve"><value>USB-Ruhezustand ausschalten</value></data>
-  <data name="UsbFix_Done" xml:space="preserve"><value>Das selektive USB-Energiesparen ist im Netzbetrieb jetzt aus. Starten Sie den Bluetooth-Adapter im Geräte-Manager neu oder starten Sie den PC neu.</value></data>
-  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Es wurde nichts geändert.</value></data>
-  <data name="UsbFix_Failed" xml:space="preserve"><value>Die Energieeinstellung konnte nicht geändert werden. Details stehen im Protokoll.</value></data>
-  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Manche Bluetooth-Adapter funktionieren nicht mehr, wenn Bluetooth nach dem Aufwachen des PCs eingeschaltet wird, weil Windows auch ihren USB-Anschluss in den Ruhezustand versetzt hat. Das Ausschalten des selektiven USB-Energiesparens (nur im Netzbetrieb, die Akku-Einstellungen bleiben unverändert) verhindert das. Windows fragt nach Administratorrechten.</value></data>
-  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>Selektives USB-Energiesparen im Netzbetrieb: ein</value></data>
-  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>Selektives USB-Energiesparen im Netzbetrieb: aus</value></data>
-  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Fertig. Das selektive USB-Energiesparen ist im Netzbetrieb aus.</value></data>
   <data name="Flyout_BluetoothOff" xml:space="preserve"><value>Bluetooth ist ausgeschaltet</value></data>
+  <data name="Flyout_ConnectedCount" xml:space="preserve"><value>Verbunden: {0}</value></data>
+  <data name="Flyout_DeviceVolume" xml:space="preserve"><value>{0} · {1} %</value></data>
   <data name="Flyout_HideHidden" xml:space="preserve"><value>Ausgeblendete Geräte verbergen</value></data>
   <data name="Flyout_LinkVolumes" xml:space="preserve"><value>Regler koppeln: einer bewegt alle</value></data>
+  <data name="Flyout_MutedShort" xml:space="preserve"><value>stumm</value></data>
   <data name="Flyout_NoAdapter" xml:space="preserve"><value>Kein Bluetooth-Adapter gefunden. Schließen Sie einen an oder aktivieren Sie ihn im Geräte-Manager.</value></data>
   <data name="Flyout_NoDevices" xml:space="preserve"><value>Noch keine gekoppelten Geräte.</value></data>
   <data name="Flyout_NoPlayback" xml:space="preserve"><value>Keine Wiedergabegeräte.</value></data>
@@ -167,6 +163,10 @@
   <data name="MiniBar_Pin" xml:space="preserve"><value>Geöffnet anheften</value></data>
   <data name="MiniBar_Unpin" xml:space="preserve"><value>Lösen: bei Nichtgebrauch einklappen</value></data>
   <data name="MiniBar_Volume" xml:space="preserve"><value>{0}: {1} %. Mit dem Mausrad drehen oder ziehen; klicken schaltet stumm.</value></data>
+  <data name="Monitor_Disconnected" xml:space="preserve"><value>Gewählter Monitor (getrennt)</value></data>
+  <data name="Monitor_Item" xml:space="preserve"><value>Monitor {0} · {1} × {2}</value></data>
+  <data name="Monitor_Main" xml:space="preserve"><value>Hauptmonitor (automatisch)</value></data>
+  <data name="Monitor_Primary" xml:space="preserve"><value>Hauptmonitor</value></data>
   <data name="Notice_ChangeInSettings" xml:space="preserve"><value>Ändern Sie sie in den Einstellungen.</value></data>
   <data name="Notice_Error" xml:space="preserve"><value>Etwas ist schiefgelaufen: {0}</value></data>
   <data name="Notice_LoadFailed" xml:space="preserve"><value>Einige Geräte konnten nicht geladen werden. Details stehen im Protokoll.</value></data>
@@ -179,10 +179,15 @@
   <data name="Settings_Devices" xml:space="preserve"><value>Geräte</value></data>
   <data name="Settings_DevicesHint" xml:space="preserve"><value>Klicken Sie im Bereich mit der rechten Maustaste auf ein Gerät, um es umzubenennen, auszublenden, oben anzuheften oder beim Verbinden automatisch dorthin zu wechseln.</value></data>
   <data name="Settings_Flyout" xml:space="preserve"><value>Bereich</value></data>
+  <data name="Settings_FoldMiniBar" xml:space="preserve"><value>Einklappen, wenn ich sie nicht benutze</value></data>
+  <data name="Settings_FoldMiniBarHint" xml:space="preserve"><value>Am Rand bleibt eine schmale Lasche.</value></data>
   <data name="Settings_General" xml:space="preserve"><value>Allgemein</value></data>
   <data name="Settings_HiddenCount" xml:space="preserve"><value>Ausgeblendete Geräte: {0}</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Settings_LanguageHint" xml:space="preserve"><value>Wird sofort übernommen.</value></data>
+  <data name="Settings_MiniBarEdge" xml:space="preserve"><value>Rand</value></data>
+  <data name="Settings_MiniBarMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="Settings_MuteMicrophone" xml:space="preserve"><value>Mikrofon stummschalten oder einschalten</value></data>
   <data name="Settings_OpenFlyout" xml:space="preserve"><value>Bereich öffnen</value></data>
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Einstellungsordner öffnen</value></data>
   <data name="Settings_OpenLog" xml:space="preserve"><value>Protokoll öffnen</value></data>
@@ -197,9 +202,9 @@
   <data name="Settings_ShowApps" xml:space="preserve"><value>Apps aus Kindtools Volume Leveler anzeigen</value></data>
   <data name="Settings_ShowAppsHint" xml:space="preserve"><value>Wenn Volume Leveler läuft, zeigt der Bereich die Apps mit Ton und ihre Angleichung. Nur lesend, nur auf diesem Computer.</value></data>
   <data name="Settings_ShowBattery" xml:space="preserve"><value>Akkustand von Bluetooth-Geräten anzeigen</value></data>
-  <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Hinweis anzeigen, wenn das Wiedergabegerät per Tastenkombination wechselt</value></data>
-  <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Mini-Leiste am rechten Bildschirmrand anzeigen</value></data>
-  <data name="Settings_ShowMiniBarHint" xml:space="preserve"><value>Ihre Bluetooth-Geräte und ein Lautstärkeregler, immer griffbereit. Sie klappt zu einer kleinen Lasche ein, bis Sie darauf zeigen.</value></data>
+  <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Hinweis nach einer Tastenkombination für Ton oder Mikrofon anzeigen</value></data>
+  <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Mini-Leiste am Bildschirmrand anzeigen</value></data>
+  <data name="Settings_ShowMiniBarHint" xml:space="preserve"><value>Ihre Bluetooth-Geräte, das Mikrofon und ein Lautstärkeregler.</value></data>
   <data name="Settings_ShowSliders" xml:space="preserve"><value>Lautstärkeregler anzeigen</value></data>
   <data name="Settings_ShowWifi" xml:space="preserve"><value>WLAN-Schalter anzeigen</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Mit Windows starten</value></data>
@@ -208,6 +213,10 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Design</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>„System“ folgt der Farbe der Windows-Taskleiste.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Quick Pair-Einstellungen</value></data>
+  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Fertig. Das selektive USB-Energiesparen ist im Netzbetrieb aus.</value></data>
+  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Manche Bluetooth-Adapter funktionieren nicht mehr, wenn Bluetooth nach dem Aufwachen des PCs eingeschaltet wird, weil Windows auch ihren USB-Anschluss in den Ruhezustand versetzt hat. Das Ausschalten des selektiven USB-Energiesparens (nur im Netzbetrieb, die Akku-Einstellungen bleiben unverändert) verhindert das. Windows fragt nach Administratorrechten.</value></data>
+  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>Selektives USB-Energiesparen im Netzbetrieb: aus</value></data>
+  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>Selektives USB-Energiesparen im Netzbetrieb: ein</value></data>
   <data name="Settings_VolumeSound" xml:space="preserve"><value>Sanfter Ton nach einer Lautstärkeänderung</value></data>
   <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Ertönt in der gerade eingestellten Lautstärke, wenn Sie den Wiedergaberegler oder den Drehknopf der Mini-Leiste loslassen.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Der Autostart wird durch eine Richtlinie Ihrer Organisation gesteuert.</value></data>
@@ -217,6 +226,12 @@
   <data name="Theme_Light" xml:space="preserve"><value>Hell</value></data>
   <data name="Theme_System" xml:space="preserve"><value>System</value></data>
   <data name="Tooltip_Output" xml:space="preserve"><value>Ausgabe: {0}</value></data>
+  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Es wurde nichts geändert.</value></data>
+  <data name="UsbFix_Confirm" xml:space="preserve"><value>USB-Ruhezustand ausschalten</value></data>
+  <data name="UsbFix_Done" xml:space="preserve"><value>Das selektive USB-Energiesparen ist im Netzbetrieb jetzt aus. Starten Sie den Bluetooth-Adapter im Geräte-Manager neu oder starten Sie den PC neu.</value></data>
+  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows versetzt den USB-Anschluss des Adapters zum Energiesparen in den Ruhezustand, und manche Adapter wachen daraus nicht mehr auf. Quick Pair kann das selektive USB-Energiesparen im Netzbetrieb ausschalten (die Akku-Einstellungen bleiben unverändert). Windows fragt nach Administratorrechten.</value></data>
+  <data name="UsbFix_Failed" xml:space="preserve"><value>Die Energieeinstellung konnte nicht geändert werden. Details stehen im Protokoll.</value></data>
+  <data name="UsbFix_Link" xml:space="preserve"><value>Verhindern</value></data>
   <data name="Wifi_Blocked" xml:space="preserve"><value>Durch Flugzeugmodus oder Schalter gesperrt</value></data>
   <data name="Wifi_Off" xml:space="preserve"><value>Aus</value></data>
   <data name="Wifi_OffFailed" xml:space="preserve"><value>WLAN konnte nicht ausgeschaltet werden.</value></data>

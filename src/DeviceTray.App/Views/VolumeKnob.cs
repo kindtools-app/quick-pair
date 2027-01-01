@@ -39,6 +39,7 @@ public sealed class VolumeKnob : FrameworkElement
     private const double SweepAngle = 270;
     private const double DragPixelsPerPoint = 2;
 
+    private readonly DeviceTray.Core.Layout.WheelSteps _wheel = new();
     private Point? _dragStart;
     private double _dragStartValue;
     private bool _dragged;
@@ -141,7 +142,7 @@ public sealed class VolumeKnob : FrameworkElement
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);
-        ChangeBy(WheelStep * (e.Delta / 120.0));
+        ChangeBy(_wheel.Add(e.Delta, WheelStep));
         e.Handled = true;
     }
 

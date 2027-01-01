@@ -17,22 +17,25 @@ The mini bar: folded, expanded and pinned.
 ## Features
 
 - **Tray flyout** – left-click the Quick Pair icon (a "Q") in the notification area (or press **Win+Shift+B**). It opens next to the tray on whichever edge the taskbar is on, on the monitor you clicked, at that monitor's DPI. It follows the Windows light/dark theme and accent color, and high-contrast mode.
+- **Foldable sections** – click the *Bluetooth*, *Playback*, *Apps* or *Recording* heading to fold that section. The heading keeps a one-line summary (such as the default device and its volume), and the app remembers what is folded.
 - **Bluetooth devices** – every paired device with a type icon, its connection state and **battery %** when Windows knows it. The list updates live. **Click a device to connect or disconnect it.**
   - Audio devices (headphones, headsets, speakers) connect the same way the Sound control panel's *Connect* does. The app sends `KSPROPERTY_ONESHOT_RECONNECT` / `DISCONNECT` through `IKsControl` to the Bluetooth audio driver's kernel-streaming filters. If a headset still stays connected after that (some keep another profile open), the app drops the whole Bluetooth link with `IOCTL_BTH_DISCONNECT_DEVICE`, like *Disconnect* in Windows Settings.
   - Bluetooth LE devices: the app opens a GATT session with *maintain connection*. Disconnecting closes that session; an LE mouse or keyboard that Windows itself keeps connected can't be disconnected by any app, so the row says *Can't disconnect* and explains why.
   - The row shows *Connecting… / Couldn't connect* (the reason is in a tooltip) and recovers by itself.
   - When Bluetooth is off the flyout says so and offers an on/off switch. It also tells you when there is no adapter, or when airplane mode or a hardware switch blocks Bluetooth.
   - If the adapter stops responding (Device Manager shows it in error, often after the PC wakes from sleep), the flyout says so instead of blaming airplane mode. It offers to turn off *USB selective suspend* on mains power, the usual cause; the same button is in Settings → Devices. Windows asks for administrator permission (`powercfg`), battery settings stay as they are.
-- **Mini bar** (Settings → Panel, or the tray menu) – a slim bar at the right screen edge with the Bluetooth switch, your paired devices (lit when connected; click to connect or disconnect) and a **volume knob** for the default playback device: turn it with the mouse wheel or drag it, click it to mute. Below it, a **microphone button** mutes or unmutes the default recording device (red when muted). It folds into a small tab until you point at it; the pin keeps it open. Click the Q at the top to open the full panel, drag it to move the bar up or down.
+- **Mini bar** (Settings → Panel, or the tray menu) – a slim bar at the right or left screen edge with the Bluetooth switch, your paired devices (lit when connected; click to connect or disconnect) and a **volume knob** for the default playback device: turn it with the mouse wheel or drag it, click it to mute. Below it, a **microphone button** mutes or unmutes the default recording device (red when muted). It folds into a small tab until you point at it; the pin keeps it open. Click the Q at the top to open the full panel, drag it to move the bar up or down. With more than one monitor you choose which one it appears on; while that monitor is disconnected, the bar moves to the main one. It comes back by itself after the screen was off or changed.
 - **Wi-Fi switch** – turns the Wi-Fi radio on or off, like the tile in Windows quick settings. Shown only when the PC has Wi-Fi; Settings can hide it.
 - **Audio** – lists active playback and recording devices and ticks the default.
   - **Click a device to make it the default for all roles** (console, multimedia, communications). This uses the same `IPolicyConfig` interface Windows itself uses.
-  - Each device has a volume slider (the mouse wheel works on it) and a mute button.
+  - Each device has a volume slider (the mouse wheel works on it) and a mute button. Moving the slider of a muted playback device turns its sound back on; a muted microphone stays muted until you unmute it yourself. Scrolling the panel doesn't change a volume the pointer happens to pass over.
   - **Link the sliders**: the chain button next to *Playback* or *Recording* links that section's sliders, so moving one moves the others by the same amount. Click it again to move them separately.
   - *Switch to this device when it connects*: right-click a playback device to turn it on. Your headset then becomes the default output as soon as it shows up.
 - **Hotkeys** (configurable, with conflict detection):
   - **Win+Shift+B** opens the flyout.
   - **Win+Shift+O** switches to the next playback device and shows a short on-screen notice.
+  - **Mute or unmute the microphone** (not set by default; choose one in Settings, for example Win+Alt+A). It mutes the default recording device and the one Windows uses for calls. While the microphone is muted, the tray icon has a red dot.
+  - When another app already uses one of the hotkeys, a notification says so at start.
 - **Per-device customization** (right-click any device):
   - Add to favorites (pinned to the top).
   - Rename (inline).
@@ -53,7 +56,7 @@ Works on Windows 10 (1809+) and Windows 11, x64.
 
 ## Install / run
 
-- **[Microsoft Store](https://apps.microsoft.com/detail/9MTWZ31TKXH9)** (recommended): signed, updates itself.
+- **Microsoft Store** (recommended): signed, updates itself.
 - **Portable zip** from GitHub Releases: unzip the `Quick Pair` folder anywhere (also a USB stick); settings stay in its `Data` folder. Windows SmartScreen may warn on first start because the exe isn't code-signed: *More info → Run anyway*. Compare the file with `SHA256SUMS.txt` from the release.
 
 1. Copy `QuickPair.exe` anywhere (it is self-contained: no .NET installation needed).
@@ -79,7 +82,7 @@ Requires the .NET 10 SDK.
 ```powershell
 git submodule update --init   # shared Kindtools code in external/kindtools-common
 dotnet build
-dotnet test tests/DeviceTray.Tests             # 272 tests; "Hardware" ones are read-only
+dotnet test tests/DeviceTray.Tests             # 409 tests; "Hardware" ones are read-only
 dotnet test tests/DeviceTray.Tests --filter "Category!=Hardware"
 ./publish.ps1                                  # tests + dist\<version>\: exe, portable zip, MSIX, SHA256SUMS.txt
 ```
@@ -109,7 +112,7 @@ Some implementation notes:
   - If the device reaches the target state early, the request completes early.
   - If the device is unpaired mid-request, the request is cancelled quietly.
 - **DeviceWatcher lifecycle.** When a watcher aborts (Bluetooth stack restart, adapter unplugged) it is restarted. Devices it reported stay listed until the new run has finished enumerating, so the list doesn't flicker empty.
-- **Hotkeys.** `RegisterHotKey` with `MOD_NOREPEAT` detects conflicts with other apps and between the app's own two hotkeys. Ctrl+Alt+letter is rejected because Ctrl+Alt acts as AltGr on Polish, German and other layouts and would block typing ą, ł, @…. Our own hotkeys are really unregistered while you record a new one.
+- **Hotkeys.** `RegisterHotKey` with `MOD_NOREPEAT` detects conflicts with other apps and between the app's own hotkeys. Ctrl+Alt+letter is rejected because Ctrl+Alt acts as AltGr on Polish, German and other layouts and would block typing ą, ł, @…. Our own hotkeys are really unregistered while you record a new one.
 
 ## Verified vs. not verified
 

@@ -15,6 +15,7 @@ public sealed class AudioDeviceViewModel : DeviceItemViewModel
     private double _volume;
     private bool _isMuted;
     private bool _applyingLinked;
+    private double? _linkedPosition;
 
     public AudioDeviceViewModel(AudioEndpointInfo info, IAudioService service, SettingsManager settings, Action<string>? reportError = null)
         : base(info.Id, info.Name, settings)
@@ -82,9 +83,24 @@ public sealed class AudioDeviceViewModel : DeviceItemViewModel
             {
                 OnPropertyChanged(nameof(VolumeText));
                 OnPropertyChanged(nameof(VolumeGlyph));
-                Try(() => _service.SetVolume(Id, (float)(clamped / 100.0)), "Audio_ErrorVolume");
+                if (!Try(() => _service.SetVolume(Id, (float)(clamped / 100.0)), "Audio_ErrorVolume"))
+                {
+                    _volume = previous; // show what is really set
+                    _linkedPosition = null;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(VolumeText));
+                    OnPropertyChanged(nameof(VolumeGlyph));
+                    return;
+                }
+
                 if (!_applyingLinked)
                 {
+                    _linkedPosition = null;
+                    if (IsOutput && clamped > 0)
+                    {
+                        IsMuted = false; // like Windows; a microphone never turns on by itself
+                    }
+
                     UserVolumeChanged?.Invoke(this, clamped - previous);
                 }
             }
@@ -101,11 +117,19 @@ public sealed class AudioDeviceViewModel : DeviceItemViewModel
         get => _isMuted;
         set
         {
-            if (SetProperty(ref _isMuted, value))
+            if (value == _isMuted)
             {
-                OnPropertyChanged(nameof(VolumeGlyph));
-                Try(() => _service.SetMute(Id, value), value ? "Audio_ErrorMute" : "Audio_ErrorUnmute");
+                return;
             }
+
+            // Only what Windows accepted is shown: a microphone that is still on must never look muted.
+            if (Try(() => _service.SetMute(Id, value), value ? "Audio_ErrorMute" : "Audio_ErrorUnmute"))
+            {
+                _isMuted = value;
+            }
+
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(VolumeGlyph));
         }
     }
 
@@ -127,26 +151,37 @@ public sealed class AudioDeviceViewModel : DeviceItemViewModel
 
     public void SetAsDefault()
     {
-        if (IsDefault)
+        if (!IsDefault)
         {
-            return;
+            RequestDefault();
         }
+    }
 
+    /// <summary>Asks Windows even when this device is still shown as the default: another request may be on its way.</summary>
+    /// <returns>False when Windows refused (the error is already reported).</returns>
+    public bool RequestDefault()
+    {
         if (!Try(() => _service.SetDefault(Id), "Audio_ErrorDefault"))
         {
-            return;
+            return false;
         }
 
         DefaultRequested?.Invoke(this, EventArgs.Empty);
+        return true;
     }
 
-    /// <summary>Moves the volume by <paramref name="delta"/> points because a linked slider moved (clamped to 0..100).</summary>
+    /// <summary>
+    /// Moves the volume by <paramref name="delta"/> points because a linked slider moved (clamped to 0..100). The place
+    /// beyond the end is remembered, so sliders pulled down to 0 and back keep the distance they had.
+    /// </summary>
     public void ApplyLinkedChange(double delta)
     {
         _applyingLinked = true;
         try
         {
-            Volume = _volume + delta;
+            double position = Math.Clamp((_linkedPosition ?? _volume) + delta, -100, 200);
+            _linkedPosition = position;
+            Volume = position;
         }
         finally
         {
@@ -181,6 +216,7 @@ public sealed class AudioDeviceViewModel : DeviceItemViewModel
         if (Math.Abs(percent - _volume) >= 0.5)
         {
             _volume = percent;
+            _linkedPosition = null;
             OnPropertyChanged(nameof(Volume));
             OnPropertyChanged(nameof(VolumeText));
             OnPropertyChanged(nameof(VolumeGlyph));

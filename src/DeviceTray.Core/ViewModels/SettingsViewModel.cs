@@ -1,5 +1,6 @@
 using Kindtools.Common;
 using DeviceTray.Core.Hotkeys;
+using DeviceTray.Core.Layout;
 using DeviceTray.Core.Localization;
 using DeviceTray.Core.Mvvm;
 using DeviceTray.Core.Services;
@@ -27,6 +28,7 @@ public sealed class SettingsViewModel : ObservableObject
         _applyHotkeys = applyHotkeys;
         ClearOpenFlyoutHotkeyCommand = new RelayCommand(() => SetHotkey(HotkeyAction.OpenFlyout, null));
         ClearCycleOutputHotkeyCommand = new RelayCommand(() => SetHotkey(HotkeyAction.CycleOutput, null));
+        ClearMuteMicrophoneHotkeyCommand = new RelayCommand(() => SetHotkey(HotkeyAction.MuteMicrophone, null));
         ResetHotkeysCommand = new RelayCommand(ResetHotkeys);
         ResetHiddenCommand = new RelayCommand(() => _settings.Update(s => s.Hidden.Clear()), () => HiddenCount > 0);
         ResetNamesCommand = new RelayCommand(() => _settings.Update(s => s.DisplayNames.Clear()), () => RenamedCount > 0);
@@ -130,6 +132,82 @@ public sealed class SettingsViewModel : ObservableObject
         set => UpdateBool(value, ShowMiniBar, s => s.ShowMiniBar = value);
     }
 
+    // ---- Mini bar
+
+    /// <summary>The connected monitors (asked again by <see cref="RefreshDisplays"/>).</summary>
+    public Func<IReadOnlyList<DisplayInfo>> Displays { get; init; } = () => [];
+
+    public IReadOnlyList<Choice<ScreenEdge>> EdgeOptions =>
+    [
+        new(ScreenEdge.Right, Strings.Get("Edge_Right")),
+        new(ScreenEdge.Left, Strings.Get("Edge_Left")),
+    ];
+
+    public ScreenEdge MiniBarEdge
+    {
+        get => _settings.Current.MiniBarEdge;
+        set
+        {
+            if (value != MiniBarEdge)
+            {
+                _settings.Update(s => s.MiniBarEdge = value);
+            }
+        }
+    }
+
+    /// <summary>The main monitor, then every connected one. A chosen monitor that is disconnected stays in the list.</summary>
+    public IReadOnlyList<Choice<string>> MonitorOptions
+    {
+        get
+        {
+            var displays = Displays().Where(d => d.Id.Length > 0).OrderBy(d => d.Number).ToList();
+            var options = new List<Choice<string>> { new(string.Empty, Strings.Get("Monitor_Main")) };
+            foreach (var d in displays)
+            {
+                string text = Strings.Format("Monitor_Item", d.Number, d.Bounds.Width, d.Bounds.Height);
+                options.Add(new(d.Id, d.IsPrimary ? $"{text} · {Strings.Get("Monitor_Primary")}" : text));
+            }
+
+            string chosen = _settings.Current.MiniBarMonitor;
+            if (chosen.Length > 0 && DisplayPicker.Find(displays, chosen) is null)
+            {
+                options.Add(new(chosen, Strings.Get("Monitor_Disconnected")));
+            }
+
+            return options;
+        }
+    }
+
+    public string? MiniBarMonitor
+    {
+        get => DisplayPicker.Find(Displays(), _settings.Current.MiniBarMonitor)?.Id ?? _settings.Current.MiniBarMonitor;
+        set
+        {
+            // null: the combo box lets go of its selection while the list is replaced
+            if (value is not null && value != MiniBarMonitor)
+            {
+                _settings.Update(s => s.MiniBarMonitor = value);
+            }
+        }
+    }
+
+    /// <summary>With one monitor there is nothing to choose.</summary>
+    public bool ShowMonitorChoice => MonitorOptions.Count > 2;
+
+    public bool FoldMiniBar
+    {
+        get => !_settings.Current.MiniBarPinned;
+        set => UpdateBool(value, FoldMiniBar, s => s.MiniBarPinned = !value);
+    }
+
+    /// <summary>Monitors were connected, removed or changed, or the window opens.</summary>
+    public void RefreshDisplays()
+    {
+        OnPropertyChanged(nameof(MonitorOptions));
+        OnPropertyChanged(nameof(MiniBarMonitor));
+        OnPropertyChanged(nameof(ShowMonitorChoice));
+    }
+
     public bool VolumeSound
     {
         get => _settings.Current.VolumeSound;
@@ -158,9 +236,16 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string CycleOutputHotkey => Display(_settings.Current.CycleOutputHotkey);
 
+    public string MuteMicrophoneHotkey => Display(_settings.Current.MuteMicrophoneHotkey);
+
     public string? OpenFlyoutHotkeyError => _errors.GetValueOrDefault(HotkeyAction.OpenFlyout);
 
     public string? CycleOutputHotkeyError => _errors.GetValueOrDefault(HotkeyAction.CycleOutput);
+
+    public string? MuteMicrophoneHotkeyError => _errors.GetValueOrDefault(HotkeyAction.MuteMicrophone);
+
+    /// <summary>Every shortcut that does not work, one sentence each.</summary>
+    public IReadOnlyList<string> HotkeyProblems => [.. _errors.OrderBy(e => e.Key).Select(e => e.Value).OfType<string>()];
 
     public int HiddenCount => _settings.Current.Hidden.Count;
 
@@ -175,6 +260,8 @@ public sealed class SettingsViewModel : ObservableObject
     public RelayCommand ClearOpenFlyoutHotkeyCommand { get; }
 
     public RelayCommand ClearCycleOutputHotkeyCommand { get; }
+
+    public RelayCommand ClearMuteMicrophoneHotkeyCommand { get; }
 
     public RelayCommand ResetHotkeysCommand { get; }
 
@@ -317,13 +404,18 @@ public sealed class SettingsViewModel : ObservableObject
 
         _settings.Update(s =>
         {
-            if (action == HotkeyAction.OpenFlyout)
+            string value = normalized ?? string.Empty;
+            switch (action)
             {
-                s.OpenFlyoutHotkey = normalized ?? string.Empty;
-            }
-            else
-            {
-                s.CycleOutputHotkey = normalized ?? string.Empty;
+                case HotkeyAction.OpenFlyout:
+                    s.OpenFlyoutHotkey = value;
+                    break;
+                case HotkeyAction.CycleOutput:
+                    s.CycleOutputHotkey = value;
+                    break;
+                case HotkeyAction.MuteMicrophone:
+                    s.MuteMicrophoneHotkey = value;
+                    break;
             }
         });
         RaiseHotkeys();
@@ -336,6 +428,7 @@ public sealed class SettingsViewModel : ObservableObject
         {
             s.OpenFlyoutHotkey = AppSettings.DefaultOpenFlyoutHotkey;
             s.CycleOutputHotkey = AppSettings.DefaultCycleOutputHotkey;
+            s.MuteMicrophoneHotkey = string.Empty;
         });
         ApplyStoredHotkeys();
     }
@@ -344,6 +437,7 @@ public sealed class SettingsViewModel : ObservableObject
     {
         [HotkeyAction.OpenFlyout] = _settings.Current.OpenFlyoutHotkey,
         [HotkeyAction.CycleOutput] = _settings.Current.CycleOutputHotkey,
+        [HotkeyAction.MuteMicrophone] = _settings.Current.MuteMicrophoneHotkey,
     };
 
     private static string Display(string? hotkey) => string.IsNullOrWhiteSpace(hotkey) ? Strings.Get("Hotkey_None") : hotkey;
@@ -360,6 +454,8 @@ public sealed class SettingsViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(OpenFlyoutHotkey));
         OnPropertyChanged(nameof(CycleOutputHotkey));
+        OnPropertyChanged(nameof(MuteMicrophoneHotkey));
+        OnPropertyChanged(nameof(MuteMicrophoneHotkeyError));
         OnPropertyChanged(nameof(OpenFlyoutHotkeyError));
         OnPropertyChanged(nameof(CycleOutputHotkeyError));
     }
@@ -378,6 +474,9 @@ public sealed class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(VolumeSound));
         OnPropertyChanged(nameof(ShowAppsSection));
         OnPropertyChanged(nameof(ShowMiniBar));
+        OnPropertyChanged(nameof(MiniBarEdge));
+        OnPropertyChanged(nameof(MiniBarMonitor));
+        OnPropertyChanged(nameof(FoldMiniBar));
         OnPropertyChanged(nameof(ShowCycleNotification));
         OnPropertyChanged(nameof(Theme));
         ResetHiddenCommand.RaiseCanExecuteChanged();

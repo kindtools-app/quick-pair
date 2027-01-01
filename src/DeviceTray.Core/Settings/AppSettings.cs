@@ -9,6 +9,13 @@ public enum ThemeMode
     Dark,
 }
 
+/// <summary>Screen edge the mini bar sits at.</summary>
+public enum ScreenEdge
+{
+    Right,
+    Left,
+}
+
 /// <summary>User settings persisted as JSON in settings.json (folder: see <see cref="DataLocation"/>).</summary>
 public sealed class AppSettings
 {
@@ -34,6 +41,12 @@ public sealed class AppSettings
     public string? OpenFlyoutHotkey { get; set; } = DefaultOpenFlyoutHotkey;
 
     public string? CycleOutputHotkey { get; set; } = DefaultCycleOutputHotkey;
+
+    /// <summary>Mutes and unmutes the microphone. Off until the user picks a combination.</summary>
+    public string? MuteMicrophoneHotkey { get; set; } = string.Empty;
+
+    /// <summary>Flyout sections the user folded (see <see cref="ViewModels.SectionViewModel"/>).</summary>
+    public HashSet<string> CollapsedSections { get; set; } = NewSet();
 
     public ThemeMode Theme { get; set; } = ThemeMode.System;
 
@@ -62,16 +75,22 @@ public sealed class AppSettings
     /// <summary>Same as <see cref="LinkOutputVolumes"/>, for recording devices.</summary>
     public bool LinkInputVolumes { get; set; }
 
-    /// <summary>Show the mini bar at the right screen edge.</summary>
+    /// <summary>Show the mini bar at a screen edge.</summary>
     public bool ShowMiniBar { get; set; }
 
     /// <summary>Mini bar stays open instead of folding into a tab when the mouse leaves.</summary>
     public bool MiniBarPinned { get; set; }
 
+    public ScreenEdge MiniBarEdge { get; set; } = ScreenEdge.Right;
+
+    /// <summary>Id of the mini bar's monitor (<see cref="Layout.DisplayInfo.Id"/>). Empty = the main one, also used while the
+    /// chosen monitor is disconnected.</summary>
+    public string MiniBarMonitor { get; set; } = string.Empty;
+
     /// <summary>Vertical position of the mini bar: 0 = top of the work area, 1 = bottom.</summary>
     public double MiniBarPosition { get; set; } = 0.5;
 
-    /// <summary>Show a small on-screen notice after cycling the output device with the hotkey.</summary>
+    /// <summary>Show a small on-screen notice after a hotkey switched the output device or muted the microphone.</summary>
     public bool ShowCycleNotification { get; set; } = true;
 
     /// <summary>UI language code ("en", "pl", …). Empty follows the Windows display language.</summary>
@@ -95,6 +114,8 @@ public sealed class AppSettings
         Favorites = Clean(Favorites);
         Hidden = Clean(Hidden);
         AutoSwitchOutputs = Clean(AutoSwitchOutputs);
+        CollapsedSections = Clean(CollapsedSections);
+        MiniBarMonitor = MiniBarMonitor?.Trim() ?? string.Empty;
         var names = NewMap();
         foreach (var (key, value) in DisplayNames ?? [])
         {
@@ -116,6 +137,11 @@ public sealed class AppSettings
             Theme = ThemeMode.System;
         }
 
+        if (!Enum.IsDefined(MiniBarEdge))
+        {
+            MiniBarEdge = ScreenEdge.Right;
+        }
+
         MiniBarPosition = double.IsFinite(MiniBarPosition) ? Math.Clamp(MiniBarPosition, 0, 1) : 0.5;
         Version = CurrentVersion;
         return this;
@@ -130,6 +156,8 @@ public sealed class AppSettings
         AutoSwitchOutputs = NewSet(AutoSwitchOutputs),
         OpenFlyoutHotkey = OpenFlyoutHotkey,
         CycleOutputHotkey = CycleOutputHotkey,
+        MuteMicrophoneHotkey = MuteMicrophoneHotkey,
+        CollapsedSections = NewSet(CollapsedSections),
         Theme = Theme,
         ShowBattery = ShowBattery,
         ShowVolumeSliders = ShowVolumeSliders,
@@ -141,6 +169,8 @@ public sealed class AppSettings
         LinkInputVolumes = LinkInputVolumes,
         ShowMiniBar = ShowMiniBar,
         MiniBarPinned = MiniBarPinned,
+        MiniBarEdge = MiniBarEdge,
+        MiniBarMonitor = MiniBarMonitor,
         MiniBarPosition = MiniBarPosition,
         ShowCycleNotification = ShowCycleNotification,
         Language = Language,

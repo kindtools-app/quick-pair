@@ -24,7 +24,7 @@
   <data name="About_ReportProblem" xml:space="preserve"><value>Segnala un problema</value></data>
   <data name="About_Skip" xml:space="preserve"><value>Salta questa versione</value></data>
   <data name="About_SupportButton" xml:space="preserve"><value>Sostieni su Ko-fi</value></data>
-  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair è gratuito. Se ti fa risparmiare qualche clic ogni giorno, puoi offrirmi un caffè. Aiuta l’app ad andare avanti.</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair è gratuito. Se ti è utile, puoi offrirmi un caffè. Aiuta l’app ad andare avanti.</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Dispositivi Bluetooth e audio con un clic. Gratis, senza pubblicità né tracciamento.</value></data>
   <data name="About_Title" xml:space="preserve"><value>Informazioni su Quick Pair</value></data>
   <data name="About_UpToDate" xml:space="preserve"><value>Hai la versione più recente.</value></data>
@@ -34,7 +34,7 @@
   <data name="Action_CycleOutput" xml:space="preserve"><value>Cambia dispositivo di uscita</value></data>
   <data name="Action_OpenFlyout" xml:space="preserve"><value>Apri il pannello</value></data>
   <data name="Apps_Download" xml:space="preserve"><value>Non ce l’hai? Scarica Volume Leveler gratis</value></data>
-  <data name="Apps_Footer" xml:space="preserve"><value>Regola il volume delle app in Volume Leveler.</value></data>
+  <data name="Apps_Footer" xml:space="preserve"><value>Regola il volume delle app in</value></data>
   <data name="Apps_Header" xml:space="preserve"><value>App</value></data>
   <data name="Apps_Hide" xml:space="preserve"><value>Nascondi questa sezione</value></data>
   <data name="Apps_Level" xml:space="preserve"><value>livellata</value></data>
@@ -68,6 +68,7 @@
   <data name="Audio_SetDefault" xml:space="preserve"><value>Imposta come dispositivo predefinito</value></data>
   <data name="Audio_UnknownDevice" xml:space="preserve"><value>Dispositivo sconosciuto</value></data>
   <data name="Audio_VolumeOf" xml:space="preserve"><value>Volume di {0}</value></data>
+  <data name="Balloon_HotkeyTitle" xml:space="preserve"><value>Una scorciatoia da tastiera non funziona</value></data>
   <data name="Balloon_PinHint" xml:space="preserve"><value>Suggerimento: trascina l’icona da ^ sulla barra delle applicazioni per vederla sempre. Clic qui per l’impostazione di Windows.</value></data>
   <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Oppure premi {0} ovunque.</value></data>
   <data name="Balloon_RunningText" xml:space="preserve"><value>Fai clic sull’icona di Quick Pair nell’area di notifica.</value></data>
@@ -96,27 +97,22 @@
   <data name="Bt_NotDisconnected" xml:space="preserve"><value>Il dispositivo non si è disconnesso.</value></data>
   <data name="Bt_NotPaired" xml:space="preserve"><value>Il dispositivo non è più associato.</value></data>
   <data name="Bt_StillConnected" xml:space="preserve"><value>Il dispositivo è ancora connesso. Windows o un’altra app potrebbe mantenerlo connesso.</value></data>
-  <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Attiva prima il Bluetooth.</value></data>
   <data name="Bt_StillStarting" xml:space="preserve"><value>Il Bluetooth si sta ancora attivando. Riprova tra un momento.</value></data>
+  <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Attiva prima il Bluetooth.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="Edge_Left" xml:space="preserve"><value>Sinistro</value></data>
+  <data name="Edge_Right" xml:space="preserve"><value>Destro</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Windows non ha consentito la modifica.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Dispositivi Bluetooth e audio</value></data>
+  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>L’adattatore Bluetooth ha smesso di rispondere durante l’attivazione e Windows l’ha disattivato. Riavvialo in Gestione dispositivi o riavvia il PC.</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Aggiungi un dispositivo nelle impostazioni Bluetooth</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Il Bluetooth non è disponibile. Disattiva la modalità aereo o controlla l’interruttore wireless.</value></data>
-  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>L’adattatore Bluetooth ha smesso di rispondere durante l’attivazione e Windows l’ha disattivato. Riavvialo in Gestione dispositivi o riavvia il PC.</value></data>
-  <data name="UsbFix_Link" xml:space="preserve"><value>Evita il problema</value></data>
-  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows sospende la porta USB dell’adattatore per risparmiare energia, e alcuni adattatori poi non si riattivano. Quick Pair può disattivare la sospensione selettiva USB quando il PC è collegato alla corrente (le impostazioni a batteria restano invariate). Windows chiederà l’autorizzazione dell’amministratore.</value></data>
-  <data name="UsbFix_Confirm" xml:space="preserve"><value>Disattiva la sospensione USB</value></data>
-  <data name="UsbFix_Done" xml:space="preserve"><value>La sospensione selettiva USB ora è disattivata con il PC collegato alla corrente. Riavvia l’adattatore Bluetooth in Gestione dispositivi o riavvia il PC.</value></data>
-  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Non è stato modificato nulla.</value></data>
-  <data name="UsbFix_Failed" xml:space="preserve"><value>Non è stato possibile modificare l’impostazione di risparmio energia. I dettagli sono nel log.</value></data>
-  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Alcuni adattatori Bluetooth smettono di funzionare quando si attiva il Bluetooth dopo che il PC esce dalla sospensione, perché Windows ha sospeso anche la loro porta USB. Disattivare la sospensione selettiva USB (solo con il PC collegato alla corrente, le impostazioni a batteria restano invariate) lo evita. Windows chiederà l’autorizzazione dell’amministratore.</value></data>
-  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>Sospensione selettiva USB con alimentazione da rete: attiva</value></data>
-  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>Sospensione selettiva USB con alimentazione da rete: disattivata</value></data>
-  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Fatto. La sospensione selettiva USB è disattivata con il PC collegato alla corrente.</value></data>
   <data name="Flyout_BluetoothOff" xml:space="preserve"><value>Il Bluetooth è disattivato</value></data>
+  <data name="Flyout_ConnectedCount" xml:space="preserve"><value>Connessi: {0}</value></data>
+  <data name="Flyout_DeviceVolume" xml:space="preserve"><value>{0} · {1}%</value></data>
   <data name="Flyout_HideHidden" xml:space="preserve"><value>Nascondi dispositivi nascosti</value></data>
   <data name="Flyout_LinkVolumes" xml:space="preserve"><value>Collega i cursori: muoverne uno li muove tutti</value></data>
+  <data name="Flyout_MutedShort" xml:space="preserve"><value>muto</value></data>
   <data name="Flyout_NoAdapter" xml:space="preserve"><value>Nessun adattatore Bluetooth trovato. Collegane uno o attivalo in Gestione dispositivi.</value></data>
   <data name="Flyout_NoDevices" xml:space="preserve"><value>Ancora nessun dispositivo associato.</value></data>
   <data name="Flyout_NoPlayback" xml:space="preserve"><value>Nessun dispositivo di riproduzione.</value></data>
@@ -167,6 +163,10 @@
   <data name="MiniBar_Pin" xml:space="preserve"><value>Fissa aperta</value></data>
   <data name="MiniBar_Unpin" xml:space="preserve"><value>Sblocca: richiudi quando non in uso</value></data>
   <data name="MiniBar_Volume" xml:space="preserve"><value>{0}: {1}%. Ruota con la rotellina o trascina; fai clic per silenziare.</value></data>
+  <data name="Monitor_Disconnected" xml:space="preserve"><value>Monitor scelto (scollegato)</value></data>
+  <data name="Monitor_Item" xml:space="preserve"><value>Monitor {0} · {1} × {2}</value></data>
+  <data name="Monitor_Main" xml:space="preserve"><value>Principale (automatico)</value></data>
+  <data name="Monitor_Primary" xml:space="preserve"><value>principale</value></data>
   <data name="Notice_ChangeInSettings" xml:space="preserve"><value>Modificala nelle Impostazioni.</value></data>
   <data name="Notice_Error" xml:space="preserve"><value>Si è verificato un problema: {0}</value></data>
   <data name="Notice_LoadFailed" xml:space="preserve"><value>Impossibile caricare alcuni dispositivi. Consulta il registro per i dettagli.</value></data>
@@ -179,10 +179,15 @@
   <data name="Settings_Devices" xml:space="preserve"><value>Dispositivi</value></data>
   <data name="Settings_DevicesHint" xml:space="preserve"><value>Fai clic con il pulsante destro su un dispositivo nel pannello per rinominarlo, nasconderlo, fissarlo in alto o passarvi automaticamente quando si connette.</value></data>
   <data name="Settings_Flyout" xml:space="preserve"><value>Pannello</value></data>
+  <data name="Settings_FoldMiniBar" xml:space="preserve"><value>Richiudi quando non la uso</value></data>
+  <data name="Settings_FoldMiniBarHint" xml:space="preserve"><value>Sul bordo resta una linguetta stretta.</value></data>
   <data name="Settings_General" xml:space="preserve"><value>Generali</value></data>
   <data name="Settings_HiddenCount" xml:space="preserve"><value>Dispositivi nascosti: {0}</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Lingua</value></data>
   <data name="Settings_LanguageHint" xml:space="preserve"><value>Si applica subito.</value></data>
+  <data name="Settings_MiniBarEdge" xml:space="preserve"><value>Bordo</value></data>
+  <data name="Settings_MiniBarMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="Settings_MuteMicrophone" xml:space="preserve"><value>Disattiva o attiva il microfono</value></data>
   <data name="Settings_OpenFlyout" xml:space="preserve"><value>Apri il pannello</value></data>
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Apri la cartella delle impostazioni</value></data>
   <data name="Settings_OpenLog" xml:space="preserve"><value>Apri il registro</value></data>
@@ -197,9 +202,9 @@
   <data name="Settings_ShowApps" xml:space="preserve"><value>Mostra le app di Kindtools Volume Leveler</value></data>
   <data name="Settings_ShowAppsHint" xml:space="preserve"><value>Quando Volume Leveler è in esecuzione, il pannello mostra le app che riproducono audio e il loro livellamento. Sola lettura, solo su questo computer.</value></data>
   <data name="Settings_ShowBattery" xml:space="preserve"><value>Mostra il livello della batteria dei dispositivi Bluetooth</value></data>
-  <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Mostra un avviso quando il dispositivo di uscita cambia tramite scorciatoia</value></data>
-  <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Mostra la mini barra sul bordo destro dello schermo</value></data>
-  <data name="Settings_ShowMiniBarHint" xml:space="preserve"><value>I tuoi dispositivi Bluetooth e una manopola del volume, sempre a portata di mano. Si richiude in una piccola linguetta finché non la indichi.</value></data>
+  <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Mostra un avviso dopo una scorciatoia per audio o microfono</value></data>
+  <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Mostra la mini barra sul bordo dello schermo</value></data>
+  <data name="Settings_ShowMiniBarHint" xml:space="preserve"><value>I tuoi dispositivi Bluetooth, il microfono e una manopola del volume.</value></data>
   <data name="Settings_ShowSliders" xml:space="preserve"><value>Mostra i cursori del volume</value></data>
   <data name="Settings_ShowWifi" xml:space="preserve"><value>Mostra l’interruttore Wi-Fi</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Avvia con Windows</value></data>
@@ -208,6 +213,10 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>«Sistema» segue il colore della barra delle applicazioni di Windows.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Impostazioni di Quick Pair</value></data>
+  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Fatto. La sospensione selettiva USB è disattivata con il PC collegato alla corrente.</value></data>
+  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Alcuni adattatori Bluetooth smettono di funzionare quando si attiva il Bluetooth dopo che il PC esce dalla sospensione, perché Windows ha sospeso anche la loro porta USB. Disattivare la sospensione selettiva USB (solo con il PC collegato alla corrente, le impostazioni a batteria restano invariate) lo evita. Windows chiederà l’autorizzazione dell’amministratore.</value></data>
+  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>Sospensione selettiva USB con alimentazione da rete: disattivata</value></data>
+  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>Sospensione selettiva USB con alimentazione da rete: attiva</value></data>
   <data name="Settings_VolumeSound" xml:space="preserve"><value>Suono delicato dopo una modifica del volume</value></data>
   <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Suona al volume appena impostato, quando rilasci il cursore di riproduzione o la manopola della mini barra.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>L’avvio è gestito da un criterio della tua organizzazione.</value></data>
@@ -217,6 +226,12 @@
   <data name="Theme_Light" xml:space="preserve"><value>Chiaro</value></data>
   <data name="Theme_System" xml:space="preserve"><value>Sistema</value></data>
   <data name="Tooltip_Output" xml:space="preserve"><value>Uscita: {0}</value></data>
+  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Non è stato modificato nulla.</value></data>
+  <data name="UsbFix_Confirm" xml:space="preserve"><value>Disattiva la sospensione USB</value></data>
+  <data name="UsbFix_Done" xml:space="preserve"><value>La sospensione selettiva USB ora è disattivata con il PC collegato alla corrente. Riavvia l’adattatore Bluetooth in Gestione dispositivi o riavvia il PC.</value></data>
+  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows sospende la porta USB dell’adattatore per risparmiare energia, e alcuni adattatori poi non si riattivano. Quick Pair può disattivare la sospensione selettiva USB quando il PC è collegato alla corrente (le impostazioni a batteria restano invariate). Windows chiederà l’autorizzazione dell’amministratore.</value></data>
+  <data name="UsbFix_Failed" xml:space="preserve"><value>Non è stato possibile modificare l’impostazione di risparmio energia. I dettagli sono nel log.</value></data>
+  <data name="UsbFix_Link" xml:space="preserve"><value>Evita il problema</value></data>
   <data name="Wifi_Blocked" xml:space="preserve"><value>Bloccato dalla modalità aereo o da un interruttore</value></data>
   <data name="Wifi_Off" xml:space="preserve"><value>Disattivo</value></data>
   <data name="Wifi_OffFailed" xml:space="preserve"><value>Impossibile disattivare il Wi-Fi.</value></data>

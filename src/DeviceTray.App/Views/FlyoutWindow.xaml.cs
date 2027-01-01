@@ -21,6 +21,9 @@ public partial class FlyoutWindow : Window
     /// <summary>Visual gap between flyout and taskbar/screen edge, in DIPs (shadow margin included in the window).</summary>
     private const double GapDips = 2;
 
+    /// <summary>Frames to wait before the window is shown: two until the new one is handed over, one to draw it, one to be sure.</summary>
+    private const int FramesUntilDrawn = 4;
+
     private IntPtr _hwnd;
     private PixelRect _workArea;
     private TaskbarEdge _edge;
@@ -29,6 +32,8 @@ public partial class FlyoutWindow : Window
     private long _hiddenAt;
     private bool _positioning;
     private bool _opening;
+    private int _showCount;
+    private readonly WheelGesture _wheel = new();
 
     public FlyoutWindow()
     {
@@ -51,6 +56,7 @@ public partial class FlyoutWindow : Window
         };
         DpiChanged += (_, e) => _dpi = e.NewDpi.PixelsPerInchX;
         PreviewKeyDown += OnPreviewKeyDown;
+        Scroller.PreviewMouseWheel += OnListWheel;
     }
 
     /// <summary>
@@ -141,12 +147,7 @@ public partial class FlyoutWindow : Window
         NativeMethods.SetForegroundWindow(_hwnd);
         if (cloaked)
         {
-            // Loaded priority runs after the render pass, so the new (transparent) frame is in place.
-            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
-            {
-                NativeMethods.SetCloaked(_hwnd, false);
-                AnimateIn();
-            });
+            UncloakWhenDrawn();
         }
         else
         {
@@ -156,6 +157,32 @@ public partial class FlyoutWindow : Window
         if (anchor is null)
         {
             FocusFirstItem(); // opened from the keyboard: make arrow keys work right away
+        }
+    }
+
+    /// <summary>
+    /// Shows the window once its new (transparent) frame is on it. The render pass only hands the frame to WPF's render
+    /// thread, which draws it a little later; uncloaking right after the pass now and then showed the old flyout for a moment.
+    /// </summary>
+    private void UncloakWhenDrawn()
+    {
+        int show = ++_showCount;
+        int frames = 0;
+        System.Windows.Media.CompositionTarget.Rendering += OnRendering;
+
+        void OnRendering(object? sender, EventArgs e)
+        {
+            if (show == _showCount && IsVisible && ++frames < FramesUntilDrawn)
+            {
+                return;
+            }
+
+            System.Windows.Media.CompositionTarget.Rendering -= OnRendering;
+            if (show == _showCount && IsVisible)
+            {
+                NativeMethods.SetCloaked(_hwnd, false);
+                AnimateIn();
+            }
         }
     }
 
@@ -169,7 +196,7 @@ public partial class FlyoutWindow : Window
         _hiddenAt = Environment.TickCount64;
         if (DataContext is FlyoutViewModel vm)
         {
-            foreach (var item in vm.BluetoothDevices.Cast<DeviceItemViewModel>().Concat(vm.OutputDevices).Concat(vm.InputDevices))
+            foreach (var item in vm.BluetoothDevices.Cast<DeviceItemViewModel>().Concat(vm.OutputDevices).Concat(vm.InputDevices).ToList()) // a new name re-sorts the lists
             {
                 if (item.IsRenaming)
                 {
@@ -224,11 +251,32 @@ public partial class FlyoutWindow : Window
             new DoubleAnimation(_edge == TaskbarEdge.Left ? -12 : _edge == TaskbarEdge.Right ? 12 : offset, 0, duration) { EasingFunction = ease });
     }
 
+    /// <summary>Scrolling the list goes on when a volume slider comes under the pointer; the volume stays as it was.</summary>
+    private void OnListWheel(object sender, MouseWheelEventArgs e)
+    {
+        bool overSlider = false;
+        for (var element = e.OriginalSource as DependencyObject; element is not null && element != Scroller;
+             element = element is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element))
+        {
+            overSlider |= element is System.Windows.Controls.Slider;
+        }
+
+        if (_wheel.ScrollsOverSlider(Environment.TickCount64, overSlider) && Scroller.ScrollableHeight > 0)
+        {
+            e.Handled = true;
+            Scroller.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent });
+        }
+    }
+
+    /// <summary>The first Bluetooth device, not the first control: that one is the Wi-Fi switch, and Space would turn Wi-Fi off.</summary>
     private void FocusFirstItem()
     {
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
         {
-            MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+            if (!BluetoothList.IsVisible || !BluetoothList.HasItems || !BluetoothList.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)))
+            {
+                BluetoothHeader.Focus();
+            }
         });
     }
 

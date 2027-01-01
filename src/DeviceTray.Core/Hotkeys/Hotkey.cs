@@ -174,9 +174,24 @@ public readonly record struct Hotkey(HotkeyModifiers Modifiers, int VirtualKey)
             return false;
         }
 
+        if (IsNeededEverywhere)
+        {
+            error = Strings.Format("Hotkey_InUse", ToString());
+            return false;
+        }
+
         error = null;
         return true;
     }
+
+    /// <summary>Windows would let us take these, and copying or closing windows would stop working in every program.</summary>
+    private bool IsNeededEverywhere => Modifiers switch
+    {
+        HotkeyModifiers.Control => VirtualKey is 'A' or 'C' or 'F' or 'N' or 'O' or 'P' or 'S' or 'T' or 'V' or 'W' or 'X' or 'Y' or 'Z'
+            or 0x09 or 0x1B, // Tab, Esc
+        HotkeyModifiers.Alt => VirtualKey is 0x73 or 0x09 or 0x1B or 0x20, // F4, Tab, Esc, Space
+        _ => false,
+    };
 
     private static HotkeyModifiers ParseModifier(string token) => token.ToUpperInvariant() switch
     {

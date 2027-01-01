@@ -24,7 +24,7 @@
   <data name="About_ReportProblem" xml:space="preserve"><value>Report a problem</value></data>
   <data name="About_Skip" xml:space="preserve"><value>Skip this version</value></data>
   <data name="About_SupportButton" xml:space="preserve"><value>Support on Ko-fi</value></data>
-  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair is free. If it saves you a few clicks every day, you can buy me a coffee. It keeps the app going.</value></data>
+  <data name="About_SupportText" xml:space="preserve"><value>Quick Pair is free. If you find it useful, you can buy me a coffee. It keeps the app going.</value></data>
   <data name="About_Tagline" xml:space="preserve"><value>Bluetooth and audio devices in one click. Free, no ads, no tracking.</value></data>
   <data name="About_Title" xml:space="preserve"><value>About Quick Pair</value></data>
   <data name="About_UpToDate" xml:space="preserve"><value>You have the latest version.</value></data>
@@ -34,7 +34,7 @@
   <data name="Action_CycleOutput" xml:space="preserve"><value>Cycle output device</value></data>
   <data name="Action_OpenFlyout" xml:space="preserve"><value>Open flyout</value></data>
   <data name="Apps_Download" xml:space="preserve"><value>Don’t have it? Get Volume Leveler for free</value></data>
-  <data name="Apps_Footer" xml:space="preserve"><value>Set app volumes in Volume Leveler.</value></data>
+  <data name="Apps_Footer" xml:space="preserve"><value>Set app volumes in</value></data>
   <data name="Apps_Header" xml:space="preserve"><value>Apps</value></data>
   <data name="Apps_Hide" xml:space="preserve"><value>Hide this section</value></data>
   <data name="Apps_Level" xml:space="preserve"><value>leveled</value></data>
@@ -68,6 +68,7 @@
   <data name="Audio_SetDefault" xml:space="preserve"><value>Set as default device</value></data>
   <data name="Audio_UnknownDevice" xml:space="preserve"><value>Unknown device</value></data>
   <data name="Audio_VolumeOf" xml:space="preserve"><value>Volume of {0}</value></data>
+  <data name="Balloon_HotkeyTitle" xml:space="preserve"><value>A keyboard shortcut does not work</value></data>
   <data name="Balloon_PinHint" xml:space="preserve"><value>Tip: drag the icon from ^ onto the taskbar to keep it visible. Click here for the Windows setting.</value></data>
   <data name="Balloon_RunningHotkey" xml:space="preserve"><value>Or press {0} anywhere.</value></data>
   <data name="Balloon_RunningText" xml:space="preserve"><value>Click the Quick Pair icon in the notification area.</value></data>
@@ -96,27 +97,22 @@
   <data name="Bt_NotDisconnected" xml:space="preserve"><value>The device did not disconnect.</value></data>
   <data name="Bt_NotPaired" xml:space="preserve"><value>The device is no longer paired.</value></data>
   <data name="Bt_StillConnected" xml:space="preserve"><value>The device is still connected. Windows or another app may be keeping it connected.</value></data>
-  <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Turn on Bluetooth first.</value></data>
   <data name="Bt_StillStarting" xml:space="preserve"><value>Bluetooth is still turning on. Try again in a moment.</value></data>
+  <data name="Bt_TurnOnFirst" xml:space="preserve"><value>Turn on Bluetooth first.</value></data>
   <data name="Common_Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Edge_Left" xml:space="preserve"><value>Left</value></data>
+  <data name="Edge_Right" xml:space="preserve"><value>Right</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Windows did not allow the change.</value></data>
   <data name="Flyout_A11yName" xml:space="preserve"><value>Bluetooth and audio devices</value></data>
+  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>The Bluetooth adapter stopped responding while turning on, and Windows switched it off. Restart the adapter in Device Manager, or restart the PC.</value></data>
   <data name="Flyout_AddDevice" xml:space="preserve"><value>Add a device in Bluetooth settings</value></data>
   <data name="Flyout_BluetoothBlocked" xml:space="preserve"><value>Bluetooth is unavailable. Turn off airplane mode or check the wireless switch.</value></data>
-  <data name="Flyout_AdapterFailed" xml:space="preserve"><value>The Bluetooth adapter stopped responding while turning on, and Windows switched it off. Restart the adapter in Device Manager, or restart the PC.</value></data>
-  <data name="UsbFix_Link" xml:space="preserve"><value>Prevent this</value></data>
-  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows puts the adapter's USB port to sleep to save power, and some adapters do not wake up from it. Quick Pair can turn off USB selective suspend while the PC runs on mains power (battery settings stay as they are). Windows will ask for administrator permission.</value></data>
-  <data name="UsbFix_Confirm" xml:space="preserve"><value>Turn off USB sleep</value></data>
-  <data name="UsbFix_Done" xml:space="preserve"><value>USB selective suspend is now off on mains power. Restart the Bluetooth adapter in Device Manager, or restart the PC.</value></data>
-  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Nothing was changed.</value></data>
-  <data name="UsbFix_Failed" xml:space="preserve"><value>The power setting could not be changed. See the log for details.</value></data>
-  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Some Bluetooth adapters stop working when Bluetooth is turned on after the PC wakes from sleep, because Windows also put their USB port to sleep. Turning off USB selective suspend (on mains power only, battery settings stay as they are) prevents this. Windows will ask for administrator permission.</value></data>
-  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>USB selective suspend on mains power: on</value></data>
-  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>USB selective suspend on mains power: off</value></data>
-  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Done. USB selective suspend is off on mains power.</value></data>
   <data name="Flyout_BluetoothOff" xml:space="preserve"><value>Bluetooth is turned off</value></data>
+  <data name="Flyout_ConnectedCount" xml:space="preserve"><value>Connected: {0}</value></data>
+  <data name="Flyout_DeviceVolume" xml:space="preserve"><value>{0} · {1}%</value></data>
   <data name="Flyout_HideHidden" xml:space="preserve"><value>Hide hidden devices</value></data>
   <data name="Flyout_LinkVolumes" xml:space="preserve"><value>Link the sliders: moving one moves all of them</value></data>
+  <data name="Flyout_MutedShort" xml:space="preserve"><value>muted</value></data>
   <data name="Flyout_NoAdapter" xml:space="preserve"><value>No Bluetooth adapter found. Plug one in, or enable it in Device Manager.</value></data>
   <data name="Flyout_NoDevices" xml:space="preserve"><value>No paired devices yet.</value></data>
   <data name="Flyout_NoPlayback" xml:space="preserve"><value>No playback devices.</value></data>
@@ -167,6 +163,10 @@
   <data name="MiniBar_Pin" xml:space="preserve"><value>Pin open</value></data>
   <data name="MiniBar_Unpin" xml:space="preserve"><value>Unpin: fold when not in use</value></data>
   <data name="MiniBar_Volume" xml:space="preserve"><value>{0}: {1}%. Turn with the mouse wheel or drag; click to mute.</value></data>
+  <data name="Monitor_Disconnected" xml:space="preserve"><value>Chosen monitor (disconnected)</value></data>
+  <data name="Monitor_Item" xml:space="preserve"><value>Monitor {0} · {1} × {2}</value></data>
+  <data name="Monitor_Main" xml:space="preserve"><value>Main monitor (automatic)</value></data>
+  <data name="Monitor_Primary" xml:space="preserve"><value>main</value></data>
   <data name="Notice_ChangeInSettings" xml:space="preserve"><value>Change it in Settings.</value></data>
   <data name="Notice_Error" xml:space="preserve"><value>Something went wrong: {0}</value></data>
   <data name="Notice_LoadFailed" xml:space="preserve"><value>Some devices couldn't be loaded. See the log for details.</value></data>
@@ -179,10 +179,15 @@
   <data name="Settings_Devices" xml:space="preserve"><value>Devices</value></data>
   <data name="Settings_DevicesHint" xml:space="preserve"><value>Right-click a device in the flyout to rename it, hide it, pin it to the top or make it switch automatically when it connects.</value></data>
   <data name="Settings_Flyout" xml:space="preserve"><value>Flyout</value></data>
+  <data name="Settings_FoldMiniBar" xml:space="preserve"><value>Fold it while I’m not using it</value></data>
+  <data name="Settings_FoldMiniBarHint" xml:space="preserve"><value>A narrow tab stays at the edge.</value></data>
   <data name="Settings_General" xml:space="preserve"><value>General</value></data>
   <data name="Settings_HiddenCount" xml:space="preserve"><value>Hidden devices: {0}</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Settings_LanguageHint" xml:space="preserve"><value>Applies right away.</value></data>
+  <data name="Settings_MiniBarEdge" xml:space="preserve"><value>Edge</value></data>
+  <data name="Settings_MiniBarMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="Settings_MuteMicrophone" xml:space="preserve"><value>Mute or unmute the microphone</value></data>
   <data name="Settings_OpenFlyout" xml:space="preserve"><value>Open the flyout</value></data>
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Open settings folder</value></data>
   <data name="Settings_OpenLog" xml:space="preserve"><value>Open log</value></data>
@@ -197,9 +202,9 @@
   <data name="Settings_ShowApps" xml:space="preserve"><value>Show apps from Kindtools Volume Leveler</value></data>
   <data name="Settings_ShowAppsHint" xml:space="preserve"><value>When Volume Leveler runs, the flyout lists the apps playing sound and their leveling. Read only, on this computer only.</value></data>
   <data name="Settings_ShowBattery" xml:space="preserve"><value>Show battery level of Bluetooth devices</value></data>
-  <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Show a notice when the output device changes by hotkey</value></data>
-  <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Show the mini bar at the right screen edge</value></data>
-  <data name="Settings_ShowMiniBarHint" xml:space="preserve"><value>Your Bluetooth devices and a volume knob, always at hand. It folds into a small tab until you point at it.</value></data>
+  <data name="Settings_ShowCycleNotice" xml:space="preserve"><value>Show a notice after using a shortcut for sound or the microphone</value></data>
+  <data name="Settings_ShowMiniBar" xml:space="preserve"><value>Show the mini bar at the screen edge</value></data>
+  <data name="Settings_ShowMiniBarHint" xml:space="preserve"><value>Your Bluetooth devices, the microphone and a volume knob.</value></data>
   <data name="Settings_ShowSliders" xml:space="preserve"><value>Show volume sliders</value></data>
   <data name="Settings_ShowWifi" xml:space="preserve"><value>Show the Wi-Fi switch</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
@@ -208,6 +213,10 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Settings_ThemeHint" xml:space="preserve"><value>System follows the Windows taskbar color.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Quick Pair settings</value></data>
+  <data name="Settings_UsbSleepDone" xml:space="preserve"><value>Done. USB selective suspend is off on mains power.</value></data>
+  <data name="Settings_UsbSleepHint" xml:space="preserve"><value>Some Bluetooth adapters stop working when Bluetooth is turned on after the PC wakes from sleep, because Windows also put their USB port to sleep. Turning off USB selective suspend (on mains power only, battery settings stay as they are) prevents this. Windows will ask for administrator permission.</value></data>
+  <data name="Settings_UsbSleepOff" xml:space="preserve"><value>USB selective suspend on mains power: off</value></data>
+  <data name="Settings_UsbSleepOn" xml:space="preserve"><value>USB selective suspend on mains power: on</value></data>
   <data name="Settings_VolumeSound" xml:space="preserve"><value>Soft sound after a volume change</value></data>
   <data name="Settings_VolumeSoundHint" xml:space="preserve"><value>Plays at the volume you just set, when you let go of the playback slider or the mini bar's knob.</value></data>
   <data name="Startup_ByPolicy" xml:space="preserve"><value>Start-up is controlled by your organization's policy.</value></data>
@@ -217,6 +226,12 @@
   <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
   <data name="Theme_System" xml:space="preserve"><value>System</value></data>
   <data name="Tooltip_Output" xml:space="preserve"><value>Output: {0}</value></data>
+  <data name="UsbFix_Cancelled" xml:space="preserve"><value>Nothing was changed.</value></data>
+  <data name="UsbFix_Confirm" xml:space="preserve"><value>Turn off USB sleep</value></data>
+  <data name="UsbFix_Done" xml:space="preserve"><value>USB selective suspend is now off on mains power. Restart the Bluetooth adapter in Device Manager, or restart the PC.</value></data>
+  <data name="UsbFix_Explain" xml:space="preserve"><value>Windows puts the adapter's USB port to sleep to save power, and some adapters do not wake up from it. Quick Pair can turn off USB selective suspend while the PC runs on mains power (battery settings stay as they are). Windows will ask for administrator permission.</value></data>
+  <data name="UsbFix_Failed" xml:space="preserve"><value>The power setting could not be changed. See the log for details.</value></data>
+  <data name="UsbFix_Link" xml:space="preserve"><value>Prevent this</value></data>
   <data name="Wifi_Blocked" xml:space="preserve"><value>Blocked by airplane mode or a switch</value></data>
   <data name="Wifi_Off" xml:space="preserve"><value>Off</value></data>
   <data name="Wifi_OffFailed" xml:space="preserve"><value>Couldn't turn Wi-Fi off.</value></data>

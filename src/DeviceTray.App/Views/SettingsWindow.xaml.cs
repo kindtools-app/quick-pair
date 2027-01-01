@@ -9,12 +9,15 @@ using DeviceTray.App.Services;
 using Kindtools.Common.Windows;
 using DeviceTray.Core;
 using DeviceTray.Core.Hotkeys;
+using DeviceTray.Core.Layout;
 using DeviceTray.Core.ViewModels;
 
 namespace DeviceTray.App.Views;
 
 public partial class SettingsWindow : Window
 {
+    private const double PreferredMaxHeight = 900;
+
     private readonly SettingsViewModel _viewModel;
     private readonly Action<bool> _suspendHotkeys;
 
@@ -30,9 +33,53 @@ public partial class SettingsWindow : Window
 
         OpenFlyoutBox.HotkeyRecorded += (_, text) => _viewModel.SetHotkey(HotkeyAction.OpenFlyout, text);
         CycleOutputBox.HotkeyRecorded += (_, text) => _viewModel.SetHotkey(HotkeyAction.CycleOutput, text);
+        MuteMicrophoneBox.HotkeyRecorded += (_, text) => _viewModel.SetHotkey(HotkeyAction.MuteMicrophone, text);
         OpenFlyoutBox.RecordingChanged += (_, recording) => _suspendHotkeys(recording);
         CycleOutputBox.RecordingChanged += (_, recording) => _suspendHotkeys(recording);
-        SourceInitialized += (_, _) => ApplyTitleBar(dark);
+        MuteMicrophoneBox.RecordingChanged += (_, recording) => _suspendHotkeys(recording);
+        SourceInitialized += (_, _) =>
+        {
+            ApplyTitleBar(dark);
+            FitHeight();
+        };
+        ContentRendered += (_, _) => KeepInside();
+        SizeChanged += (_, _) => KeepInside(); // another language or an error message can make the window grow
+        LocationChanged += (_, _) => FitHeight(); // moved to a lower screen
+        DpiChanged += (_, _) => FitHeight();
+    }
+
+    /// <summary>The work area of the window's monitor, in this window's DIPs.</summary>
+    private Rect WorkArea()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        NativeMethods.GetWindowRect(hwnd, out var rect);
+        var (_, area, _) = NativeMethods.GetMonitorFromPoint((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2);
+        double scale = System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleY;
+        return new Rect(area.Left / scale, area.Top / scale, area.Width / scale, area.Height / scale);
+    }
+
+    private void FitHeight()
+    {
+        double max = WindowFit.MaxHeight(WorkArea().Height, PreferredMaxHeight);
+        if (Math.Abs(max - MaxHeight) > 0.5)
+        {
+            MaxHeight = max;
+        }
+    }
+
+    private void KeepInside()
+    {
+        if (!IsLoaded || WindowState != WindowState.Normal || System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            return; // never pull the window out of the user's hand
+        }
+
+        var area = WorkArea();
+        double top = WindowFit.KeepInside(area.Top, area.Bottom, Top, ActualHeight);
+        if (Math.Abs(top - Top) > 0.5)
+        {
+            Top = top;
+        }
     }
 
     public void ApplyTitleBar(bool dark)

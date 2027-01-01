@@ -1,13 +1,14 @@
 # Kindtools Quick Pair – Privacy Policy
 
-Last updated: 9 December 2026
+Last updated: 31 December 2026
 
 Kindtools Quick Pair (formerly Device Tray) is a small Windows utility by Kindtools. It does not collect, store or send any personal data.
 There are no accounts, no ads, no analytics and no telemetry.
 
 ## What stays on your computer
 
-- **Settings** (favorite, hidden and renamed devices, hotkeys, theme, language) are saved in a `settings.json` file:
+- **Settings** (favorite, hidden and renamed devices, hotkeys, theme, language and
+  other options, including the Windows identifier of the monitor you choose for the mini bar) are saved in a `settings.json` file:
   - portable version (a `Data` folder next to `QuickPair.exe`, as in the portable zip): in that folder;
   - otherwise: in `%APPDATA%\DeviceTray` (Microsoft Store version: in the app's own data folder managed by Windows).
 - **A log file** (`devicetray.log`) with technical messages, used only to diagnose problems. It may contain the names

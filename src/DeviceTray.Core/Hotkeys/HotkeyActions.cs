@@ -5,6 +5,7 @@ public enum HotkeyAction
 {
     OpenFlyout = 1,
     CycleOutput = 2,
+    MuteMicrophone = 3,
 }
 
 public enum HotkeyRegistrationResult
@@ -81,6 +82,7 @@ public sealed class HotkeyBinder(IHotkeyRegistrar registrar)
     {
         HotkeyAction.OpenFlyout => Strings.Get("Action_OpenFlyout"),
         HotkeyAction.CycleOutput => Strings.Get("Action_CycleOutput"),
+        HotkeyAction.MuteMicrophone => Strings.Get("Settings_MuteMicrophone"),
         _ => action.ToString(),
     };
 }

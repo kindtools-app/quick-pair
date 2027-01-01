@@ -10,7 +10,10 @@ public sealed class SettingsManager : IDisposable
     private readonly ISettingsStore _store;
     private readonly TimeProvider _time;
     private readonly TimeSpan _saveDelay;
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(10);
+
     private readonly object _gate = new();
+    private readonly object _saveGate = new(); // one save at a time: a slow older one must not land after a newer one
     private ITimer? _saveTimer;
     private bool _dirty;
 
@@ -97,12 +100,27 @@ public sealed class SettingsManager : IDisposable
 
     private void Save()
     {
+        string? failure;
+        lock (_saveGate)
+        {
+            failure = SaveCore();
+        }
+
+        if (failure is not null)
+        {
+            SaveFailed?.Invoke(this, failure);
+        }
+    }
+
+    /// <returns>The error message, or null when there was nothing to save or it worked.</returns>
+    private string? SaveCore()
+    {
         AppSettings snapshot;
         lock (_gate)
         {
             if (!_dirty)
             {
-                return;
+                return null;
             }
 
             snapshot = Current.Clone();
@@ -112,15 +130,17 @@ public sealed class SettingsManager : IDisposable
         try
         {
             _store.Save(snapshot);
+            return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             lock (_gate)
             {
                 _dirty = true;
+                _saveTimer?.Change(RetryDelay, Timeout.InfiniteTimeSpan); // null after Flush: the app is closing
             }
 
-            SaveFailed?.Invoke(this, ex.Message);
+            return ex.Message;
         }
     }
 
